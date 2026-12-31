@@ -50,6 +50,11 @@ def mentions(text: str, forms: list[str]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", text) for form in forms)
 
 
+def names_too_early(answer: str, characters: list[dict], read_so_far: str) -> bool:
+    """Does the answer name a person who has not appeared yet? Then the model used something it knows from elsewhere."""
+    return any(mentions(answer, c["forms"]) and not mentions(read_so_far, c["forms"]) for c in characters)
+
+
 def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, forms: list[str], limit: int) -> list[dict]:
     """The first and latest passages with the name and the most similar ones, all before the limit."""
     allowed = [i for i, chunk in enumerate(chunks) if chunk["last"] <= limit]
@@ -94,7 +99,6 @@ def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict
     note = llm.cached(prompt, question, NOTE, think=True) or llm.ask(
         prompt, question, NOTE, think=think, purpose="who is this")
     answer = note["answer"] if note else NOT_YET
-    for other in characters:
-        if mentions(answer, other["forms"]) and not mentions(read_so_far, other["forms"]):
-            answer = NOT_YET  # the model used something it knows from elsewhere
+    if names_too_early(answer, characters, read_so_far):
+        answer = NOT_YET
     return {"first_seen": first_seen, "answer": answer}
