@@ -120,18 +120,6 @@
   ]
  },
  {
-  "id": "11-629-1-0-old",
-  "book": "Alice's Adventures in Wonderland",
-  "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
-  "new": [
-   "However, she got up.",
-   "She began to repeat it.",
-   "But her head was so full of the Lobster Quadrille.",
-   "She hardly knew what she was saying.",
-   "The words came very queer indeed."
-  ]
- },
- {
   "id": "2554-1101-5-0-old",
   "book": "Crime and Punishment",
   "original": "And when I had finished, I’d pick out one from the fifth and one from the second thousand and take them again to the light and ask again, ‘Change them, please,’ and put the clerk into such a stew that he would not know how to get rid of me.",
@@ -153,16 +141,6 @@
    "But as he uttered his last explanation, he happened to meet Dounia's eyes.",
    "He saw such anguish in them.",
    "He could not help being checked."
-  ]
- },
- {
-  "id": "11-629-1-0-new",
-  "book": "Alice's Adventures in Wonderland",
-  "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
-  "new": [
-   "However, she got up and began to repeat it.",
-   "But her head was so full of the Lobster Quadrille, that she hardly knew what she was saying.",
-   "The words came very queer indeed."
   ]
  },
  {

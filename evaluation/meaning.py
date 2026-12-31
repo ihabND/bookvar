@@ -85,6 +85,7 @@ def choose_repairs() -> list[dict]:
     if REPAIRS.exists():
         return json.loads(REPAIRS.read_text(encoding="utf-8"))
     found, kept = [], 0
+    checked = {pair["id"] for pair in choose_pairs()}  # the rule was made from these
     llm.offline = True
     try:
         for book_id in HOW_MANY:
@@ -97,6 +98,8 @@ def choose_repairs() -> list[dict]:
                 new = split_text(original, is_speech)
                 if letters(original) == letters(" ".join(new)):
                     kept += 1
+                    continue
+                if id_ in checked:
                     continue
                 pair = {"book": book["title"], "original": original}
                 found.append([{"id": f"{id_}-old", **pair, "new": old}, {"id": f"{id_}-new", **pair, "new": list(new)}])

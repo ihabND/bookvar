@@ -130,9 +130,10 @@ def test_repaired_sentences_are_checked_in_both_versions(tmp_path, monkeypatch, 
     monkeypatch.setattr(meaning, "REPAIRS", tmp_path / "repaired.json")
     monkeypatch.setattr(labels, "PATH", tmp_path / "labels.jsonl")
     monkeypatch.setattr(meaning, "HOW_MANY", {"1": 1})
+    monkeypatch.setattr(meaning, "choose_pairs", lambda: [{"id": "seen"}])
     monkeypatch.setattr(meaning.search, "load_book", lambda _: ({"title": "Test"}, []))
     torn, fine, kept = "He was so tired that he slept.", "He came home and he slept.", "It was so dark that he fell."
-    monkeypatch.setattr(meaning, "long_pieces", lambda _: [("a", torn, False), ("b", fine, False), ("c", kept, False)])
+    monkeypatch.setattr(meaning, "long_pieces", lambda _: [("a", torn, False), ("b", fine, False), ("c", kept, False), ("seen", torn, False)])
     first = {torn: ["He was so tired.", "He slept."], fine: ["He came home.", "He slept."], kept: ["It was so dark.", "He fell."]}
     monkeypatch.setattr(meaning.llm, "cached", lambda system, user, schema: {"sentences": first[user]})
     monkeypatch.setattr(meaning, "same_meaning", lambda original, new: (True, ""))
