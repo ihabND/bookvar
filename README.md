@@ -1,25 +1,115 @@
 # Book Simplifier
 
-Makes Project Gutenberg classics easier to read. You prepare a book once, and readers then open it in the browser.
-Readers can switch on short sentences, modern words, speaker names and hints about who "he" or "she" is. They can click
-a word for its meaning, ask who a character is without spoilers, and have the book read aloud.
+A web reader that makes old classics easier to read, and an AI that answers questions about the story without giving
+away what comes later.
 
-How to set it up, prepare books and host the demo: [docs/setup.md](docs/setup.md).
+![A reader switches on short sentences and modern words, points at “his” to see who is meant, and asks why Dounia wants to marry Luzhin](docs/reader.gif)
+
+Each text is prepared once with a language model. It can be a novel from Project Gutenberg, or a short story or chapter
+that you paste. After that, readers can switch on short sentences, modern words, speaker names and hints about who "he"
+or "she" is. They can click a word for its meaning, have the book read aloud, and ask questions about what they have read
+so far. The original text is always one click away.
+
+## Results
+
+| What was measured | Result | 95% range |
+|---|---|---|
+| Later secrets kept, when a reader in the middle of a novel asks for them | **27 of 27** | 88% to 100% |
+| The same questions to the model alone, without this app | 10 of 27 | 22% to 56% |
+| Questions answered that the text so far can answer | 18 of 22 | 61% to 93% |
+| Hints that name the right person behind "he" and "she", *Alice* / *A Portrait of the Artist* | 77 of 79 / 88 of 97 | 91% to 99% / 83% to 95% |
+| Added speaker names that are right, *Alice* | 32 of 32 | 89% to 100% |
+| Short sentences that keep the meaning, checked by a person before the new rule below | 38 of 44 | 73% to 94% |
+
+The questions come from [Margin](https://github.com/YUStulinu/Margin), the labels for people from
+[LitBank](https://github.com/dbamman/litbank) and
+[PDNC](https://github.com/Priya22/project-dialogism-novel-corpus). The model is Claude Haiku 5.5, which also judged the
+answers.
+
+All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/results.md).
+
+### What the measurements changed
+
+- **A person found a mistake that the model's own check had missed.** In *Alice*, "her head was so full of the Lobster
+  Quadrille, that she hardly knew what she was saying" had become "Her head was so full of the Lobster Quadrille. She
+  hardly knew what she was saying." A rule now refuses such sentences. It changed 94 of about 4,900 split passages.
+- **A better search was tried and not kept.** Keyword search, both kinds of search together, and shorter passages found no
+  more of the 16 test passages in the same amount of text. The simple version stayed.
+- **The agent is worth it only for hard questions.** Its searches find the right passage for 14 of 16 test questions, and
+  one search for 10. On the 49 questions above it answers 18 of 22 and one search 17, with five times as many tokens.
+- **A result that looked wrong was wrong.** Failed model calls had counted as wrong answers, or as kept secrets. Now they
+  are repeated, never stored and never counted.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph once [Once for each book]
+    G[Project Gutenberg book or your own text] --> C[Clean up, chapters and paragraphs]
+    C --> M[Language model: characters, short sentences, modern words, who is meant, summaries]
+    M --> K[Second question: is the meaning the same?]
+    K --> B[(Prepared book)]
+    C --> V[Embeddings] --> B
+  end
+  subgraph reading [While reading]
+    R[Reader in the browser] --> A[Agent]
+    A --> T[Four book tools]
+    T -- only up to the reader's place --> B
+    A --> Q[Every quote is checked against the book]
+    Q --> R
+  end
+  X[Claude Code and other AI programs] -- MCP --> T
+  A -. every model call .-> P[Phoenix traces]
+```
+
+**Ask the book** is an agent. It gets a question and four tools: search passages, look up a person, read paragraphs, and
+read a chapter summary. The first search is always the question itself. Then the model chooses what to look at next, up
+to six times. The answer must come with quotes. The code looks for each quote in the book, and an answer without a real
+quote is replaced by "The story has not explained this yet."
+
+Every question can be traced, step by step, with [Phoenix](https://github.com/Arize-ai/phoenix) or any other OpenTelemetry viewer:
+
+<img src="docs/trace.png" width="300" alt="The trace of one question: three searches, two decisions about the next step, and the answer, with times and tokens">
+
+## Five decisions
+
+1. **The spoiler limit is in the tools, not in the prompt.** The tools return nothing after the reader's place, and the
+   model neither sees nor sets this place. A model that has read the famous novels in training can't be asked nicely to
+   forget them, so its answers are also checked: a real quote is required, and so is that no later character is named.
+2. **The vectors are in a NumPy file, not in a vector database.** *Crime and Punishment* has about 700 passages. One
+   matrix product searches them all in less than a millisecond.
+3. **The agent is a plain loop, without a framework.** It is about 25 lines, every step can be traced, and nothing is
+   hidden when it goes wrong.
+4. **The tests use labels that other people made.** LitBank, PDNC and Margin's questions existed before this app, so they
+   were not chosen to make it look good.
+5. **Two texts and layers, instead of one rewritten book.** The original and the version with short sentences are both
+   kept. Names, modern words and hints lie on top, so each reader switches on only what helps.
 
 ## Known limits
 
 - Hints about who is meant and who speaks are guesses by a model, and some are wrong.
+- The search fails when the text only says "he" and the question uses the name. Then even the agent may not find the
+  passage.
+- The figures for questions are for Claude Haiku. The free local model can answer too, but was not measured.
 - "Always the same name" also changes speech, so "Rodya, wake up" becomes "Raskolnikov, wake up".
 - Some long sentences stay long, because no safe way to split them was found.
 - The dictionary lists general meanings. "Here it means" shows the one that fits the sentence, if there is one.
-- "Who is this" answers can contain a wrong detail. Every answer says so.
 - Letters and verse are treated like normal paragraphs.
+- No study with readers has been done yet. The figures measure the AI, not whether people understand a book better.
+
+## Run it
+
+[docs/setup.md](docs/setup.md) explains how to set it up, prepare books, use the tools in Claude Code, see the traces,
+and run it with Docker. A template for AWS Lambda is included, but it has not been used yet.
 
 ## Credits
 
-Books: [Project Gutenberg](https://www.gutenberg.org). Word frequencies:
+Books: [Project Gutenberg](https://www.gutenberg.org). Labels for the evaluation:
+[LitBank](https://github.com/dbamman/litbank) (CC BY 4.0),
+[PDNC](https://github.com/Priya22/project-dialogism-novel-corpus) (CC BY 4.0) and
+[Margin](https://github.com/YUStulinu/Margin) (MIT). Word frequencies:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0). Dictionary:
 [Open English WordNet](https://en-word.net) (CC BY 4.0). Voice: [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0).
-Fonts: Atkinson Hyperlegible and OpenDyslexic (SIL Open Font License).
+Fonts: Atkinson Hyperlegible, Lexend and OpenDyslexic (SIL Open Font License).
 
 If you publish a simplified book, first remove the Project Gutenberg name and licence from it.
