@@ -49,6 +49,8 @@ The number is the one in the book's Gutenberg address, such as 11 for Alice's Ad
 
 ## Read
 
+Double-click `run_project_local.bat`. It starts the reader and opens it in the browser. Or use the terminal:
+
 ```
 .venv\Scripts\python -m uvicorn app:app
 ```
