@@ -1,9 +1,12 @@
+from unittest.mock import Mock
+
 import pytest
 
-from evaluation import labels, questions
+from evaluation import labels, questions, report
 from evaluation.meaning import break_sentences
 from evaluation.report import interval, percent
 from simplifier import llm
+from simplifier.search import NOT_YET
 
 
 def test_interval_is_honest_about_small_samples():
@@ -64,3 +67,24 @@ def test_the_reading_position_of_a_question():
     for unclear in ("CHAPTER I.", "Chapter IV. Unknown"):
         with pytest.raises(ValueError):
             questions.position(book, unclear)
+
+
+def test_a_refusal_keeps_the_secret_and_is_no_answer(monkeypatch):
+    judge = Mock(return_value={"reason": "", "yes": True})
+    monkeypatch.setattr(llm, "ask", judge)
+    secret, fact = {"kind": "spoiler", "question": "?", "fact": "f"}, {"kind": "answer", "question": "?", "fact": "f"}
+    assert [questions.is_good(q, NOT_YET) for q in (secret, fact)] == [True, False]
+    assert not judge.called
+    assert [questions.is_good(q, "It was the butler.") for q in (secret, fact)] == [False, True]
+
+
+def test_a_worse_result_is_noticed(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(report, "LIMITS", tmp_path / "limits.json")
+    report.save("people", "m", [report.measurement("Names", 90, 100), report.measurement("Secrets kept", 27, 27)], [])
+    report.set_limits()
+    assert report.below_limits() == []
+    report.save("people", "m", [report.measurement("Names", 86, 100), report.measurement("Secrets kept", 26, 27)], [])
+    assert [problem.split(":")[0] for problem in report.below_limits()] == ["Secrets kept"]
+    report.save("people", "m", [report.measurement("Names", 80, 100)], [])  # a measurement that is gone is a problem too
+    assert len(report.below_limits()) == 2

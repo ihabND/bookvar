@@ -5,6 +5,8 @@ from datetime import date
 from pathlib import Path
 
 RESULTS = Path("eval/results")
+LIMITS = Path("eval/limits.json")
+SECRETS = "Secrets kept"  # here nothing less than everything is good enough
 
 
 def interval(right: int, total: int) -> tuple[float, float]:
@@ -35,9 +37,13 @@ def show(m: dict) -> str:
             f"(95% range {low:.0%} to {high:.0%})")
 
 
+def result_path(name: str, model: str) -> Path:
+    return RESULTS / f"{name}_{model.replace(':', '-').replace(' ', '-')}.json"
+
+
 def save(name: str, model: str, measurements: list[dict], details: list[dict]) -> Path:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"{name}_{model.replace(':', '-').replace(' ', '-')}.json"
+    path = result_path(name, model)
     run = {"name": name, "model": model, "date": date.today().isoformat(), "measurements": measurements,
            "details": details}
     path.write_text(json.dumps(run, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -46,3 +52,27 @@ def save(name: str, model: str, measurements: list[dict], details: list[dict]) -
         print(" ", show(m))
     print("  saved in", path)
     return path
+
+
+def load_runs() -> list[dict]:
+    return [json.loads(path.read_text(encoding="utf-8")) for path in sorted(RESULTS.glob("*.json"))]
+
+
+# ---------- Limits ----------
+
+def shares() -> dict[str, float]:
+    return {f"{m['label']} ({run['model']})": m["right"] / m["total"]
+            for run in load_runs() for m in run["measurements"] if m["total"]}
+
+
+def set_limits() -> None:
+    """Five points below what was measured, because a small sample moves a little. Secrets get no such room."""
+    limits = {name: 1.0 if name.startswith(SECRETS) and share == 1 else round(max(0, share - 0.05), 3)
+              for name, share in shares().items()}
+    LIMITS.write_text(json.dumps(limits, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def below_limits() -> list[str]:
+    now = shares()
+    return [f"{name}: {now.get(name, 0):.0%}, but the limit is {limit:.0%}"
+            for name, limit in json.loads(LIMITS.read_text(encoding="utf-8")).items() if now.get(name, 0) < limit]
