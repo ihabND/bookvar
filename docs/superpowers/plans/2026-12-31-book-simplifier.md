@@ -13,9 +13,9 @@
 | 7 | Reader page and settings | Built |
 | 8 | Dictionary popup | Built |
 | 9 | Listening | Built |
-| 10 | Prepare all of Alice with Ollama, as the one full test | Running, about 5 hours |
+| 10 | Prepare all of Alice, as the one full test | Done with Haiku 5.5 in 7 minutes, ready to read |
 
-A fresh reviewer checks the whole code while Alice is being prepared.
+A fresh reviewer checked the whole code; its important findings are fixed.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
