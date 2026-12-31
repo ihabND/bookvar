@@ -51,13 +51,16 @@ function addWords(parent, text, replacements) {
   parent.append(text.slice(position));
 }
 
-function addSentence(parent, sentence, marks, replacements) {
+// What the book has called this person so far: "names" for the full name, "usual" for the short one.
+const nameAt = (id, number, kind) => people[id][kind].findLast(([first]) => first <= number)?.[1] ?? "";
+
+function addSentence(parent, sentence, marks, replacements, number) {
   let position = 0;
   for (const [, start, end, id, kind] of marks) {
     addWords(parent, sentence.slice(position, start), replacements);
     const span = make("span", "", {className: "who", tabIndex: 0});
     span.dataset.id = id;
-    const text = settings.names === "same" && kind === "name" ? people[id].name : sentence.slice(start, end);
+    const text = settings.names === "same" && kind === "name" && nameAt(id, number, "usual") || sentence.slice(start, end);
     addWords(span, text, {});
     parent.append(span);
     position = end;
@@ -78,7 +81,7 @@ function render(paragraph, number) {
   const version = settings.short ? "short" : "original", sentences = paragraph[version];
   const box = make("div", "", {className: "paragraph"});
   box.dataset.number = number;
-  const speaker = settings.speakers && paragraph.speaker ? addSpeaker(sentences, people[paragraph.speaker].name) : {};
+  const speaker = settings.speakers && paragraph.speaker ? addSpeaker(sentences, nameAt(paragraph.speaker, number, "usual")) : {};
   let line;
   sentences.forEach((sentence, index) => {
     if (index === 0 || (settings.breaks && index % 4 === 0)) box.append(line = make("p"));
@@ -86,10 +89,10 @@ function render(paragraph, number) {
     const marks = settings.names === "written" ? [] : paragraph.marks[version].filter(m => m[0] === index);
     const span = make("span", "", {className: "sentence"}), words = settings.modern ? paragraph.words : {};
     if (speaker.index === index) {
-      addSentence(span, sentence.slice(0, speaker.end), marks.filter(m => m[2] <= speaker.end), words);
+      addSentence(span, sentence.slice(0, speaker.end), marks.filter(m => m[2] <= speaker.end), words, number);
       span.append(make("span", speaker.text, {className: "added"}));
       addWords(span, sentence.slice(speaker.end), words);
-    } else addSentence(span, sentence, marks, words);
+    } else addSentence(span, sentence, marks, words, number);
     line.append(span, " ");
   });
   return box;
@@ -260,9 +263,11 @@ $("#settings").addEventListener("input", ({target}) => {
 
 // ---------- Bubble ----------
 
+const numberOf = target => Number(target.closest(".paragraph").dataset.number);
+
 function showBubble(target) {
   const text = target.closest(".new") ? `Original word: ${target.closest(".new").dataset.old}`
-    : target.closest(".who") ? people[target.closest(".who").dataset.id].full_name : "";
+    : target.closest(".who") ? nameAt(target.closest(".who").dataset.id, numberOf(target), "names") : "";
   if (!text) return hideBubble();
   bubble.textContent = text;
   bubble.hidden = false;
@@ -292,7 +297,7 @@ $("#popup").onclick = e => { if (e.target === $("#popup")) $("#popup").close(); 
 
 async function explain({text, number, person, isSelection, place}) {
   const body = make("div"), add = (tag, content, props) => { const e = make(tag, content, props); body.append(e); return e; };
-  $("#popup-title").textContent = person ? person.name : text;
+  $("#popup-title").textContent = person ? nameAt(person.id, number, "usual") : text;
   $("#popup-body").replaceChildren(body);
   $("#popup").showModal();
   placePopup(place);
@@ -329,7 +334,7 @@ function explainWord(target) {
   const word = target.closest(".w"), marked = target.closest(".who");
   if (!word && !marked) return;
   hideBubble();
-  const number = Number(target.closest(".paragraph").dataset.number);
+  const number = numberOf(target);
   explain({text: target.closest(".new")?.dataset.old || word?.textContent, number, person: marked && people[marked.dataset.id],
            place: (marked || word).getClientRects()[0]});
 }

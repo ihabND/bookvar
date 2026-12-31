@@ -6,7 +6,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from simplifier import admin, dictionary, llm, search, speech
+from simplifier import admin, dictionary, llm, people, search, speech
 
 app = FastAPI(title="Book Simplifier", lifespan=admin.lifespan)
 app.include_router(admin.router)
@@ -58,8 +58,11 @@ def list_books() -> list[dict]:
 def get_book(book_id: int) -> dict:
     book, characters = load(book_id)
     chapters = [chapter | {"name": chapter_name(book, chapter)} for chapter in book["chapters"]]
+    first = people.first_places(book["paragraphs"])
+    shown = [{"id": c["id"], "names": people.names_over_time(first, c),
+              "usual": people.names_over_time(first, c | {"full_name": c["name"]})} for c in characters]
     return {"id": book["id"], "title": book["title"], "author": book["author"], "chapters": chapters,
-            "characters": characters}
+            "characters": shown}
 
 
 @app.get("/api/books/{book_id}/words")

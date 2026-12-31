@@ -1,6 +1,9 @@
 """Finds the characters of a book and where they are mentioned."""
 import re
+from bisect import bisect_right
 from collections import Counter, defaultdict
+from functools import cache
+from itertools import accumulate
 
 from simplifier import llm
 from simplifier.search import mentions as is_mentioned
@@ -92,6 +95,36 @@ def print_doubts(people: list[dict], forms: list[tuple[str, int]], text: str) ->
     used = {form for person in people for form in person["forms"]}
     if nobody := [f"{form} {count}" for form, count in forms if count >= 20 and form not in used]:
         print("Names that belong to nobody:", ", ".join(nobody))
+
+
+def first_places(paragraphs: list[dict]):
+    """A function that tells in which paragraph a word or name comes first, or None. It remembers its answers."""
+    texts = [" ".join(p["original"]) for p in paragraphs]
+    text, starts = "\n".join(texts), [0, *accumulate(len(t) + 1 for t in texts)]
+
+    @cache
+    def first(words: str) -> int | None:
+        found = re.search(rf"(?<!\w){re.escape(words)}(?!\w)", text)
+        return bisect_right(starts, found.start()) - 1 if found else None
+
+    return first
+
+
+def names_over_time(first, person: dict) -> list[list]:
+    """[first paragraph, name to show] in order, so that no hint says more than the book has said so far.
+    A longer name counts as revealed when the book has used each of its words."""
+    revealed = [(first(form), 0, form) for form in person["forms"]]
+    for rank, name in enumerate([person["name"], person["full_name"]], 1):
+        words = [first(word) for word in re.findall(r"[\w’-]+", name) if word[0].isupper()]
+        revealed.append((max(words) if words and None not in words else None, rank, name))
+    revealed = [r for r in revealed if r[0] is not None]
+
+    result = []
+    for number in sorted({r[0] for r in revealed}):
+        best = max((r for r in revealed if r[0] <= number), key=lambda r: (r[1], len(r[2])))[2]
+        if not result or result[-1][1] != best:
+            result.append([number, best])
+    return result
 
 
 def name_marks(sentences: list[str], characters: list[dict]) -> tuple[list, list]:

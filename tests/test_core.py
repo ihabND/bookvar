@@ -8,7 +8,15 @@ from app import app
 from simplifier import admin, llm, search
 from simplifier.clean import build_book, split_chapters, split_into_parts
 from simplifier.dictionary import define
-from simplifier.people import find_forms, group_forms, mark_people, name_marks, needs_speaker
+from simplifier.people import (
+    find_forms,
+    first_places,
+    group_forms,
+    mark_people,
+    name_marks,
+    names_over_time,
+    needs_speaker,
+)
 from simplifier.simplify import accept_word, keeps_content, pieces, shorten, summarise
 from simplifier.vocabulary import is_uncommon, measure
 
@@ -159,6 +167,16 @@ def test_nobody_is_named_before_the_book_names_them(monkeypatch):
     assert book["paragraphs"][0]["marks"]["original"] == []
     assert [m[4] for m in book["paragraphs"][1]["marks"]["original"]] == ["name", "pronoun"]
     assert [m[4] for m in book["paragraphs"][1]["marks"]["short"]] == ["name", "pronoun", "pronoun"]
+
+
+def test_a_name_is_shown_only_after_the_book_reveals_it():
+    paragraphs = [{"original": [t]} for t in ["A Rabbit ran by.", "It was cold.", "The White Rabbit!",
+                                              "Mr. Roger White came."]]
+    rabbit = {"name": "White Rabbit", "full_name": "Roger White Rabbit", "forms": ["White Rabbit", "Rabbit"]}
+    first = first_places(paragraphs)
+    assert names_over_time(first, rabbit) == [[0, "Rabbit"], [2, "White Rabbit"], [3, "Roger White Rabbit"]]
+    invented = rabbit | {"full_name": "Sir Humphrey Rabbit"}        # the book never says this
+    assert names_over_time(first, invented) == [[0, "Rabbit"], [2, "White Rabbit"]]
 
 
 def test_who_is_never_sees_later_text():
