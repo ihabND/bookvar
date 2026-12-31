@@ -1,0 +1,118 @@
+"""Turns a raw Project Gutenberg text into chapters, parts, paragraphs and sentences."""
+import re
+import urllib.request
+from functools import lru_cache
+from pathlib import Path
+
+import spacy
+
+MIRROR = "https://gutenberg.pglaf.org/cache/epub/{0}/pg{0}.txt"  # the main site doesn't allow scripts
+PART_WORDS = 1500
+
+START = re.compile(r"\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG.*?\*\*\*", re.S | re.I)
+END = re.compile(r"\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG", re.I)
+ILLUSTRATION = re.compile(r"\[Illustration(?:[^\[\]]|\[[^\[\]]*\])*\]", re.I)
+GROUP = re.compile(r"(PART|BOOK|VOLUME|Part|Book|Volume) ([IVXLCDM]+|\d+)\b.*")
+CHAPTER = re.compile(r"(?:CHAPTER|Chapter) ([IVXLCDM]+|\d+)\b.*|(PRELUDE|PROLOGUE|FINALE|EPILOGUE)\.?")
+
+
+@lru_cache
+def language_model():
+    return spacy.load("en_core_web_sm", disable=["ner"])
+
+
+def download(book_id: str, folder: Path) -> str:
+    path = folder / "raw.txt"
+    if not path.exists():
+        with urllib.request.urlopen(MIRROR.format(book_id), timeout=60) as response:
+            data = response.read()
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def get_field(header: str, name: str) -> str:
+    match = re.search(rf"^{name}: (.+)", header, re.M)
+    return match.group(1).strip() if match else "Unknown"
+
+
+def clean_body(body: str) -> str:
+    body = ILLUSTRATION.sub("", body).replace("_", "")
+    body = re.sub(r'(^|[\s(\[—-])"', r"\1“", body, flags=re.M)  # straight quotes to curly ones
+    return body.replace('"', "”")
+
+
+def split_chapters(body: str) -> list[tuple[str, str]]:
+    prefix, found = "", []
+    for line in body.split("\n"):
+        text = line.strip()
+        if match := GROUP.fullmatch(text):
+            prefix = f"{match[1].title()} {match[2]}, "
+        elif match := CHAPTER.fullmatch(text):
+            title = f"{prefix}Chapter {match[1]}" if match[1] else match[2].title()
+            found.append((title, []))
+        elif found:
+            found[-1][1].append(line)
+    if not found:
+        return [("", body)]
+
+    # the contents page lists every title once before the book really starts
+    titles = [title for title, _ in found]
+    if titles.count(titles[0]) > 1 and len(" ".join(found[0][1]).split()) < 200:
+        found = found[titles.index(titles[0], 1):]
+    return [(title, "\n".join(lines)) for title, lines in found]
+
+
+def split_paragraphs(text: str) -> list[str]:
+    paragraphs = [" ".join(p.split()) for p in re.split(r"\n\s*\n", text)]
+    return [p for p in paragraphs if re.search(r"\w", p)]
+
+
+def split_into_parts(counts: list[int], target: int = PART_WORDS) -> list[list[int]]:
+    """counts holds the words per paragraph. Returns [first, last] paragraph numbers."""
+    running, total = [], 0
+    for count in counts:
+        total += count
+        running.append(total)
+
+    number = max(1, round(total / target))
+    ends = {len(counts) - 1}
+    for n in range(1, number):
+        goal = total * n / number
+        ends.add(min(range(len(counts)), key=lambda i: abs(running[i] - goal)))
+    ends = sorted(ends)
+    return [[start, end] for start, end in zip([0] + [e + 1 for e in ends], ends)]
+
+
+def build_book(raw: str, book_id: str) -> dict:
+    raw = raw.replace("\r\n", "\n")
+    start, end = START.search(raw), END.search(raw)
+    if not start or not end:
+        raise ValueError("This is not a Project Gutenberg text: the START and END lines are missing.")
+
+    chapters, paragraphs = [], []
+    for title, text in split_chapters(clean_body(raw[start.end():end.start()])):
+        found = split_paragraphs(text)
+        if not found:
+            continue
+        offset = len(paragraphs)
+        parts = split_into_parts([len(p.split()) for p in found])
+        chapters.append({"title": title, "summary": "", "parts": [[a + offset, b + offset] for a, b in parts]})
+        paragraphs += found
+
+    header = raw[:start.start()]
+    if chapters[0]["title"] == "":
+        print("Warning: no chapter headings found, so the whole book is one chapter.")
+        chapters[0]["title"] = get_field(header, "Title")
+
+    result = []
+    for doc in language_model().pipe(paragraphs):
+        sentences = [s.text.strip() for s in doc.sents if s.text.strip()]
+        result.append({"original": sentences, "short": sentences, "words": {}, "speaker": None,
+                       "marks": {"original": [], "short": []}})
+    return {"id": book_id, "title": get_field(header, "Title"), "author": get_field(header, "Author"),
+            "vocabulary": {}, "chapters": chapters, "paragraphs": result}
