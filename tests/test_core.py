@@ -159,6 +159,10 @@ def test_a_name_on_its_first_appearance_uses_only_the_text_up_to_there(monkeypat
     assert first["answer"] == search.NOT_YET      # the answer names Mary, who has not appeared yet
     search.who_is("1", "c1", 4)
     assert "murderer" in asked[1] and "ran away" not in asked[1]
+    search.who_is("1", "the John", 4)
+    assert asked[2] == asked[1]                   # the same person
+    search.who_is("1", "a red hat", 3)            # selected text: everything up to the reader's paragraph
+    assert "Mary cried." in asked[3] and "ran away" not in asked[3]
 
 
 def test_dictionary_finds_base_forms():

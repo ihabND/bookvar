@@ -12,6 +12,7 @@ DATA = Path("data")
 CHUNK_CHARACTERS = 2000
 NOT_YET = "The story has not explained this yet."
 NOTE_PROMPT = f"""Tell a reader who a character is, in two or three short sentences with everyday words. Use only the passages. State only what a passage says directly about this person. If you are not sure that a detail is about this person, leave it out. Never add anything you know from elsewhere. If the passages do not help, answer: {NOT_YET}"""
+TEXT_PROMPT = f"""A reader of a novel has selected some words and wants to know who or what they mean. Explain it in two or three short sentences with everyday words. Use only the passages. The last passage ends where the reader is. Never add anything you know from elsewhere. If the passages do not help, answer: {NOT_YET}"""
 NOTE = llm.make_object(answer={"type": "string"})
 
 
@@ -57,31 +58,40 @@ def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, 
     return [chunks[i] for i in sorted({*named[:2], *named[-3:], *similar[:3]})]
 
 
-def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict:
-    """name is a character's id or any text, such as a place. Uses the text before the
-    reader's part. If the name is new in this part, it uses the part up to the first appearance.
-    So each part has one answer for each character, which can be prepared."""
-    book, characters = load_book(book_id)
-    person = next((c for c in characters if name in (c["id"], c["name"], *c["forms"])), {"name": name, "forms": [name]})
-    first_seen = next((i for i, p in enumerate(book["paragraphs"][:paragraph + 1])
-                       if mentions(" ".join(p["original"]), person["forms"])), None)
-    if first_seen is None:
-        return {"first_seen": None, "answer": NOT_YET}
+def find_text(book_id: str, name: str, forms: list[str], limit: int) -> list[str]:
+    chunks, vectors = load_index(book_id)
+    query = llm.embed([f"Who is {name}?"])[0]
+    return [c["text"][:3000] for c in passages(chunks, vectors, query, forms, limit)]
 
+
+def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict:
+    """name is a character's id or name, or any text that the reader has selected."""
+    book, characters = load_book(book_id)
+    name = re.sub(r"^(?:the|an?) ", "", name, flags=re.I)
     part_start = next(a for c in book["chapters"] for a, b in c["parts"] if a <= paragraph <= b)
-    if first_seen < part_start:
-        limit = part_start - 1
-        chunks, vectors = load_index(book_id)
-        query = llm.embed([f"Who is {person['name']}?"])[0]
-        found = [c["text"][:3000] for c in passages(chunks, vectors, query, person["forms"], limit)]
+    person = next((c for c in characters if name in (c["id"], c["name"], *c["forms"])), None)
+    first_seen = next((i for i, p in enumerate(book["paragraphs"][:paragraph + 1])
+                       if mentions(" ".join(p["original"]), person["forms"] if person else [name])), None)
+    if person:
+        if first_seen is None:
+            return {"first_seen": None, "answer": NOT_YET}
+        # The text before the reader's part, or up to the first appearance if the name is new in this part.
+        # So each part has one answer for each character, which can be prepared.
+        limit = part_start - 1 if first_seen < part_start else first_seen
+        found = (find_text(book_id, person["name"], person["forms"], limit) if first_seen < part_start
+                 else [get_text(book, part_start, limit)])
     else:
-        limit = first_seen
-        found = [get_text(book, part_start, limit)]
+        limit = paragraph
+        found = find_text(book_id, name, [name], part_start - 1) + [get_text(book, part_start, limit)[-3000:]]
 
     read_so_far = get_text(book, 0, limit)
-    names = [form for form in person["forms"] if mentions(read_so_far, [form])]
-    question = "\n---\n".join(found) + f"\n\nWho is {' or '.join(names)}?"
-    note = llm.cached(NOTE_PROMPT, question, NOTE, think=True) or llm.ask(NOTE_PROMPT, question, NOTE, think=think)
+    if person:
+        names = [form for form in person["forms"] if mentions(read_so_far, [form])]
+        prompt, question = NOTE_PROMPT, f"Who is {' or '.join(names)}?"
+    else:
+        prompt, question = TEXT_PROMPT, f"Who or what is “{name}”?"
+    question = "\n---\n".join(found) + f"\n\n{question}"
+    note = llm.cached(prompt, question, NOTE, think=True) or llm.ask(prompt, question, NOTE, think=think)
     answer = note["answer"] if note else NOT_YET
     for other in characters:
         if mentions(answer, other["forms"]) and not mentions(read_so_far, other["forms"]):
