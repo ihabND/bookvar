@@ -1,6 +1,6 @@
 """Collects everything the public demo needs in demo-data: books, character notes, recorded questions and the dictionary.
 
-python make_demo.py     asks Ollama for what is still missing, such as a new question in demo/examples.json
+python make_demo.py     asks Claude Haiku for what is still missing, such as a new question in demo/examples.json
 """
 import json
 import shutil
@@ -32,6 +32,7 @@ def use_everything(book_id: str) -> None:
 
 
 def main() -> None:
+    llm.use_claude = True
     books = find_books()
     examples = [e for e in search.read_json(EXAMPLES) if str(e["book"]) in books]
     for book_id in books:

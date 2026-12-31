@@ -31,7 +31,7 @@ CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "-
                   "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
 CLAUDE_AT_ONCE = 16
 CLAUDE_INPUT = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-use_claude = False  # "prepare.py --claude" turns this on
+use_claude = False  # "prepare.py --claude" turns this on, and the reader if Claude Code is installed
 stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
 offline = settings.DEMO  # only stored answers, no model is called
 usage = Counter()  # calls, stored answers, tokens and seconds since the start
@@ -155,8 +155,8 @@ def next_step(messages: list[dict], tools: list) -> dict:
     """Lets the model call tools: {"content": str, "calls": [{"name", "arguments"}]}. No calls means it is done."""
     model = CLAUDE_MODEL if use_claude else MODEL
     with tracing.span("next step", **{"app.purpose": "next step", "gen_ai.request.model": model}) as span:
-        key = make_key(model, messages, [[tool.__name__, tool.__doc__] for tool in tools])
-        stored = load(key)
+        request = messages, [[tool.__name__, tool.__doc__] for tool in tools]
+        stored = next(filter(None, (load(make_key(name, *request)) for name in stored_from)), None)
         span.set_attribute("app.stored", stored is not None)
         if stored:
             count(stored=1)
@@ -167,7 +167,7 @@ def next_step(messages: list[dict], tools: list) -> dict:
         count(seconds=time.perf_counter() - start, failed=step is None)
         if step is None:
             return {"content": "", "calls": []}
-        store(key, json.dumps(step))
+        store(make_key(model, *request), json.dumps(step))
         return step
 
 

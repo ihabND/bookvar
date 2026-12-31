@@ -15,6 +15,24 @@ from simplifier.agent import answer, real_quotes
 from simplifier.tools import BookTools
 
 
+def test_haiku_answers_in_the_app_if_claude_code_is_there(monkeypatch):
+    monkeypatch.setattr(llm, "use_claude", False)
+    for place, expected in (("claude.exe", True), (None, False)):
+        monkeypatch.setattr("app.shutil.which", lambda _, place=place: place)
+        with TestClient(app, base_url="http://127.0.0.1"):
+            assert llm.use_claude is expected
+
+
+def test_a_stored_step_of_either_model_is_used(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    step, messages = {"content": "", "calls": []}, [{"role": "system", "content": "s"}]
+    monkeypatch.setattr(llm, "claude_step", lambda *_: step)
+    with llm.only(llm.CLAUDE_MODEL):
+        llm.next_step(messages, [])
+    monkeypatch.setattr(llm, "offline", True)  # the demo
+    assert llm.next_step(messages, []) == step
+
+
 def test_the_evaluation_sees_what_the_agent_was_shown(tiny_book):
     tools = Watched("1", 8)
     tools.recent()

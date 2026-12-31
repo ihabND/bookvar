@@ -22,8 +22,9 @@ Double-click `run_project_local.bat`. It starts the reader and opens it in the b
 .venv\Scripts\python -m uvicorn app:app
 ```
 
-Then open http://127.0.0.1:8000. Restart this command after you prepare a book again. Reading never costs anything: it
-uses prepared answers, and Ollama for new questions.
+Then open http://127.0.0.1:8000. Restart this command after you prepare a book again. Reading uses prepared answers. For a
+new question, the reader asks Claude Haiku if Claude Code is installed, which counts towards your Claude plan. Otherwise
+Ollama answers, which is free but can take minutes. Ollama always finds the passages.
 
 ## Add and manage books
 

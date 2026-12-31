@@ -1,5 +1,7 @@
 """The reader. Start it with: uvicorn app:app"""
 import json
+import shutil
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
@@ -11,8 +13,17 @@ from pydantic import BaseModel, Field, StringConstraints
 from simplifier import admin, agent, dictionary, llm, people, search, settings, speech, tracing
 from simplifier.tools import BookTools
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Claude Haiku answers new questions in seconds. Without Claude Code, Ollama does it."""
+    llm.use_claude = shutil.which("claude") is not None
+    async with admin.lifespan(app):
+        yield
+
+
 tracing.start()
-app = FastAPI(title="Book Simplifier", lifespan=None if settings.DEMO else admin.lifespan)
+app = FastAPI(title="Book Simplifier", lifespan=None if settings.DEMO else lifespan)
 if not settings.DEMO:
     app.include_router(admin.router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)

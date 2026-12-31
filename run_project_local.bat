@@ -17,7 +17,7 @@ if not errorlevel 1 (
     exit /b 0
 )
 
-rem Ollama answers new questions about the story.
+rem Ollama finds the passages for new questions. It also answers them if Claude Code is not installed.
 tasklist /fi "imagename eq ollama.exe" | find /i "ollama.exe" >nul
 if errorlevel 1 if exist "%LOCALAPPDATA%\Programs\Ollama\ollama app.exe" start "" /min "%LOCALAPPDATA%\Programs\Ollama\ollama app.exe"
 
