@@ -3,11 +3,13 @@
 python prepare.py 11             uses Ollama on this computer: free, but takes hours
 python prepare.py 11 --claude    uses Claude Code: much faster, counts towards your Claude plan
 python prepare.py 11 --parts 1   prepares only the first part, as a trial
+python prepare.py 11 --characters    stops after finding the characters, so that you can correct them first
 """
 import argparse
 import json
 import random
 import sys
+import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -41,8 +43,8 @@ def load_or_find_characters(book: dict, folder: Path) -> list[dict]:
     if not path.exists():  # never overwritten, because the admin can edit it
         text = "\n".join(" ".join(p["original"]) for p in book["paragraphs"])
         forms = people.find_forms(text)
-        characters = people.group_forms(forms, text)
-        if not characters:
+        characters = people.group_forms(forms, text) if forms else []  # a short text may have no names
+        if forms and not characters:
             raise llm.NotAvailable("The model could not group the characters. Run the same command again.")
         people.print_doubts(characters, forms, text)
         path.write_text(json.dumps(characters, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -89,7 +91,7 @@ def prepare_notes(book: dict, characters: list[dict], parts: list[list[int]], th
     llm.run_all("Character notes", lambda q: search.who_is(book["id"], *q, think=think), questions)
 
 
-def prepare(book_id: str, part_limit: int | None, think: bool) -> None:
+def prepare(book_id: str, part_limit: int | None, think: bool, only_characters: bool = False) -> None:
     folder = DATA / book_id
     book = load_or_build(book_id, folder)
     parts = sum(len(c["parts"]) for c in book["chapters"])
@@ -103,6 +105,9 @@ def prepare(book_id: str, part_limit: int | None, think: bool) -> None:
 
     characters = load_or_find_characters(book, folder)
     print(f"{len(characters)} characters. Check them in {folder / 'characters.json'}")
+    if only_characters:
+        print("Characters found.")
+        return
 
     chosen_parts = [part for chapter in book["chapters"] for part in chapter["parts"]][:part_limit]
     paragraphs = book["paragraphs"][:chosen_parts[-1][1] + 1]
@@ -128,12 +133,15 @@ def main() -> None:
     parser.add_argument("--claude", action="store_true", help="use Claude Code instead of Ollama")
     parser.add_argument("--parts", type=int, help="prepare only the first parts, as a trial")
     parser.add_argument("--fast", action="store_true", help="skip the model's thinking time (more mistakes)")
+    parser.add_argument("--characters", action="store_true", help="stop after finding the characters")
     args = parser.parse_args()
     llm.use_claude = args.claude
     try:
-        prepare(str(args.book), args.parts, think=not args.fast)
-    except llm.NotAvailable as problem:
-        sys.exit(str(problem))
+        prepare(str(args.book), args.parts, not args.fast, args.characters)
+    except urllib.error.URLError as problem:
+        sys.exit(f"Problem: The book could not be downloaded. {problem}")
+    except (llm.NotAvailable, ValueError) as problem:
+        sys.exit(f"Problem: {problem}")
     finally:
         if llm.plan_usage:
             print("Used of your Claude plan:", ", ".join(f"{k} {v:.0%}" for k, v in llm.plan_usage.items()))

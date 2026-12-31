@@ -85,6 +85,7 @@ def ask(system: str, user: str, schema: dict, think: bool = False) -> dict | Non
 def run_all(label: str, function, items: list) -> list:
     """Calls function for every item: many at once with Claude, one after another with Ollama."""
     results = []
+    print(f"{label}: 0 of {len(items)}", end="", flush=True)
     with ThreadPoolExecutor(CLAUDE_AT_ONCE if use_claude else 1) as pool:
         for result in pool.map(function, items):
             results.append(result)

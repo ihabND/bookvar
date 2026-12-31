@@ -185,3 +185,45 @@ input[type="checkbox"]:checked::before { background: var(--on-accent); transform
   #popup { inset: auto 12px 12px 12px !important; width: auto; max-height: 60dvh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- admin panel ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.library .top h1 { margin: 0; }
+.admin main { max-width: 52rem; }
+.panel { padding: 20px; background: var(--page); border: 1px solid var(--line); border-radius: 24px; }
+.heading { margin: 32px 0 12px; }
+.admin .choices small, .result small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+input:not([type="range"], [type="radio"], [type="checkbox"]) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; font: inherit; color: var(--text); background: var(--page); border: 1px solid var(--mark); border-radius: 14px; }
+#search { display: flex; gap: 10px; margin-top: 12px; }
+#results:not(:empty) { margin-top: 14px; max-height: 24rem; overflow-y: auto; }
+#results p { margin-bottom: 12px; }
+.result { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 2px; }
+.result b { font-weight: 500; }
+button:disabled { opacity: 0.6; cursor: default; }
+#problem { margin-bottom: 14px; padding: 14px 18px; background: var(--gold); border-radius: 16px; }
+.status { grid-column: 1 / -1; margin-top: 10px; }
+.status .text { font-weight: 500; }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions span { flex: 1; }
+progress { appearance: none; display: block; width: 100%; height: 10px; margin-top: 10px; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--soft); }
+progress::-webkit-progress-bar { background: var(--soft); }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 9px; transition: width 0.4s; }
+progress::-moz-progress-bar { background: var(--accent); }
+progress:indeterminate { opacity: 0.6; }
+.admin dialog { width: min(440px, calc(100vw - 24px)); padding: 24px; background: var(--page); color: var(--text); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 16px 48px rgb(60 20 20 / 0.28); }
+.admin dialog::backdrop { background: rgb(40 20 20 / 0.45); }
+.admin dialog p { margin-top: 10px; }
+.admin #characters { width: min(1000px, calc(100vw - 24px)); }
+#characters .table { max-height: 55dvh; margin-top: 14px; }
+#characters td { padding: 5px 4px; border: 0; }
+#characters td:nth-child(4) { width: 38%; }
+#characters-problem:not(:empty) { color: var(--accent); font-weight: 500; }
+@media (max-width: 700px) {
+  #characters thead { display: none; }
+  #characters tr { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--soft); }
+  #characters td, #characters td:nth-child(4) { width: auto; padding: 0; }
+}
+.top .button { flex: none; white-space: nowrap; }
+.library article .actions .button { margin-top: 0; }
+@media (max-width: 560px) { .library .top h1 { font-size: 1.6rem; } }

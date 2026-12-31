@@ -10,7 +10,7 @@
 </head>
 <body class="library">
 <main>
-  <h1>Your books</h1>
+  <div class="top"><h1>Your books</h1><a href="admin.html" class="button">Manage books</a></div>
   <div id="books"></div>
 </main>
 <script type="module">
@@ -61,7 +61,7 @@ function makeTable(words) {
 
 const books = await (await fetch("/api/books")).json();
 document.querySelector("#books").replaceChildren(...(books.length ? books.map(makeBook)
-  : [make("p", "No book is ready yet. Prepare one with: python prepare.py 11")]));
+  : [make("p", "No book is ready yet. Add one under “Manage books”.")]));
 </script>
 </body>
 </html>

@@ -1,7 +1,11 @@
+import gzip
 import re
-import numpy as np
 
-from simplifier import llm, search
+import numpy as np
+from fastapi.testclient import TestClient
+
+from app import app
+from simplifier import admin, llm, search
 from simplifier.clean import build_book, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.people import find_forms, group_forms, mark_people, name_marks, needs_speaker
@@ -172,3 +176,36 @@ def test_dictionary_finds_base_forms():
     assert define("sisters")["word"] == "sister"
     assert define("acquiesced")["meanings"][0][0] == "verb"
     assert define("whilst")["meanings"] == []
+
+
+def test_admin_panel_reads_progress_and_refuses_other_websites(monkeypatch, tmp_path):
+    monkeypatch.setattr(search, "DATA", tmp_path)
+    monkeypatch.setattr(admin, "waiting", [])
+    logs = {"1": "Short sentences: 5 of 5\n\rModern words: 2 of 9",
+            "2": "Character notes: 3 of 9Used of your Claude plan: five_hour 99%\nProblem: Claude stopped: limit reached",
+            "3": "Character notes: 9 of 9\nReady to read.\n"}
+    for number, log in logs.items():
+        (tmp_path / number).mkdir()
+        (tmp_path / number / "prepare.log").write_text(log, encoding="utf-8")
+    admin.waiting.append((4, []))
+    client = TestClient(app, base_url="http://127.0.0.1")
+    books = {b["id"]: b for b in client.get("/api/admin/books").json()}
+    assert [books[n]["state"] for n in (1, 2, 3)] == ["stopped", "stopped", "ready"]
+    assert (books[1]["step"], books[1]["done"], books[1]["total"], books[1]["message"]) == (2, 2, 9, "")
+    assert books[2]["message"] == "Claude stopped: limit reached"
+
+    assert client.delete("/api/admin/books/3", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert (tmp_path / "3").exists()
+    assert client.delete("/api/admin/books/3").status_code == 200
+    assert not (tmp_path / "3").exists()
+
+
+def test_catalog_search_ignores_accents_and_other_languages(monkeypatch, tmp_path):
+    monkeypatch.setattr(search, "DATA", tmp_path)
+    admin.catalog.cache_clear()
+    rows = ('Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n'
+            '9182,Text,2005-10-01,Villette,en,"Brontë, Charlotte, 1816-1855",,,\n'
+            '9183,Text,2005-10-01,Villette,fr,"Brontë, Charlotte, 1816-1855",,,\n')
+    (tmp_path / "catalog.csv.gz").write_bytes(gzip.compress(rows.encode()))
+    assert admin.find("bronte villette") == [{"id": 9182, "title": "Villette", "author": "Charlotte Brontë"}]
+    admin.catalog.cache_clear()

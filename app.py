@@ -2,12 +2,23 @@
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from simplifier import dictionary, llm, search, speech
+from simplifier import admin, dictionary, llm, search, speech
 
-app = FastAPI(title="Book Simplifier")
+app = FastAPI(title="Book Simplifier", lifespan=admin.lifespan)
+app.include_router(admin.router)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+@app.middleware("http")
+async def only_from_this_page(request, call_next):
+    """Another website that is open in the browser must not be able to change or delete books."""
+    if request.method not in ("GET", "HEAD") and request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        return JSONResponse({"detail": "This is only allowed from the admin panel."}, 403)
+    return await call_next(request)
 
 
 def load(book_id: int) -> tuple[dict, list[dict]]:

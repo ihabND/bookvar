@@ -17,7 +17,20 @@ For the voice, download [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/
 and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin)
 into the folder `models`. The word list and the dictionary download themselves the first time they are needed.
 
-## Prepare a book
+## Add and manage books
+
+Start the reader (see "Read") and click **Manage books**. There you can:
+
+1. Search for a book by title, author or Gutenberg number, and add it. The first search downloads the list of all
+   Gutenberg books (6 MB).
+2. Check its characters. A mistake there repeats through the whole book.
+3. Prepare it with Claude or Ollama, and watch, stop or continue it. Books are prepared one after another.
+4. Delete it again.
+
+The preparation stops when the reader is closed. "Continue" goes on where it stopped. The panel only works on this
+computer, and other websites can't use it.
+
+## Prepare a book in the terminal
 
 The number is the one in the book's Gutenberg address, such as 11 for Alice's Adventures in Wonderland.
 
