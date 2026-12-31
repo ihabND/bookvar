@@ -1,0 +1,63 @@
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-400.woff2); font-weight: 400; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-700.woff2); font-weight: 700; }
+@font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic-400.woff2); font-weight: 400; }
+@font-face { font-family: "OpenDyslexic"; src: url(fonts/opendyslexic-700.woff2); font-weight: 700; }
+
+:root { --back: #FBF3E0; --text: #222222; --accent: #00527F; }
+[data-theme="white"] { --back: #FFFFFF; --text: #1A1A1A; }
+[data-theme="grey"] { --back: #D9D9D6; --text: #1A1A1A; --accent: #003F63; }
+[data-theme="dark"] { --back: #161616; --text: #E8E3D9; --accent: #8CC8F0; }
+[data-theme="contrast"] { --back: #000000; --text: #FFE600; --accent: #FFFFFF; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--text); font: 18px/1.5 "Atkinson Hyperlegible", Arial, sans-serif; }
+button, .button, select {
+  min-height: 44px; min-width: 44px; padding: 8px 14px; font: inherit; color: var(--accent); background: var(--back);
+  border: 2px solid var(--accent); border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--back); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+
+.library main { max-width: 46rem; margin: auto; padding: 24px 16px; }
+.library article { border: 2px solid var(--text); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+.library h2 { margin: 0; }
+summary { padding: 10px 0; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--text); }
+
+.reader { height: 100dvh; display: flex; flex-direction: column; }
+header, footer { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; flex-wrap: wrap; }
+#place { flex: 1; text-align: center; }
+#book {
+  flex: 1; min-height: 0; width: min(calc(var(--width) * 0.72ch), calc(100% - 32px)); margin: 0 auto;
+  font-family: var(--font), sans-serif; font-size: calc(var(--size) * 1px); line-height: var(--line);
+  letter-spacing: calc(var(--letters) * 1em); word-spacing: calc(var(--words) * 1em); text-align: left; overflow-wrap: break-word; }
+[data-layout="pages"] #book { overflow: hidden; column-gap: 40px; column-fill: auto; }
+[data-layout="scroll"] #book { overflow-y: auto; }
+#book h1 { font-size: 1.3em; line-height: 1.3; margin: 0 0 0.6em; }
+#book p { margin: 0 0 1em; orphans: 2; widows: 2; }
+.summary { border: 2px solid var(--accent); border-radius: 8px; padding: 0.6em 0.8em; }
+[data-focus="true"] .paragraph { opacity: 0.35; }
+[data-focus="true"] .paragraph.current { opacity: 1; }
+
+.w { cursor: pointer; }
+.new { text-decoration: underline dotted 2px; text-underline-offset: 0.2em; }
+.who { text-decoration: underline dashed 1.5px; text-underline-offset: 0.25em; cursor: pointer; }
+.added { font-style: italic; }
+.reading { background: color-mix(in srgb, var(--accent) 22%, var(--back)); text-decoration: underline; }
+.note { font-size: 0.85em; }
+#bubble {
+  position: fixed; z-index: 5; max-width: 20rem; padding: 8px 12px; background: var(--text); color: var(--back);
+  border-radius: 8px; pointer-events: none; }
+
+dialog { background: var(--back); color: var(--text); border: 2px solid var(--accent); border-radius: 12px; width: min(34rem, 94vw); max-height: 88dvh; overflow-y: auto; }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog form { float: right; }
+dialog label { display: flex; align-items: center; gap: 12px; min-height: 44px; flex-wrap: wrap; }
+dialog input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); }
+dialog input[type="range"] { flex: 1; min-width: 10rem; height: 44px; accent-color: var(--accent); }
+#popup-body button, #presets button { margin: 4px 8px 4px 0; }
+#chapter-list { padding-left: 0; list-style: none; }
+#chapter-list li { margin-bottom: 10px; }
+#chapter-list button { margin: 4px 4px 0 0; }

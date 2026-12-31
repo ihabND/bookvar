@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="reader">
+<header>
+  <a href="/" class="button" aria-label="All books">‹ Books</a>
+  <button id="open-chapters">Chapters</button>
+  <span id="place"></span>
+  <button id="listen">Listen</button>
+  <button id="open-settings">Aa Settings</button>
+</header>
+
+<main id="book" aria-label="Book text"></main>
+
+<footer>
+  <button id="back" aria-label="Previous page">‹ Back</button>
+  <span id="page" aria-live="polite"></span>
+  <button id="ask" hidden>Who or what is this?</button>
+  <button id="next" aria-label="Next page">Next ›</button>
+</footer>
+
+<dialog id="chapters" aria-label="Chapters">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Chapters</h2>
+  <ol id="chapter-list"></ol>
+</dialog>
+
+<dialog id="settings" aria-label="Settings">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Reading help: <span id="preset"></span></h2>
+  <p id="presets"></p>
+  <label><input type="checkbox" name="short"> Short sentences</label>
+  <label><input type="checkbox" name="modern"> Modern words</label>
+  <label><input type="checkbox" name="breaks"> Short paragraphs</label>
+  <label><input type="checkbox" name="speakers"> Say who is speaking</label>
+  <label>Names
+    <select name="names">
+      <option value="written">As written</option>
+      <option value="hover">Show who is meant</option>
+      <option value="same">Always the same name</option>
+    </select></label>
+  <h2>Look</h2>
+  <label>Colours
+    <select name="theme">
+      <option value="cream">Cream</option><option value="white">White</option><option value="grey">Grey</option>
+      <option value="dark">Dark</option><option value="contrast">Black and yellow</option>
+    </select></label>
+  <label>Font
+    <select name="font">
+      <option value="Atkinson Hyperlegible">Atkinson Hyperlegible</option><option>Georgia</option>
+      <option>Arial</option><option>OpenDyslexic</option>
+    </select></label>
+  <label>Text size <input type="range" name="size" min="16" max="48" step="1"></label>
+  <label>Space between lines <input type="range" name="line" min="1.4" max="2.4" step="0.1"></label>
+  <label>Space between letters <input type="range" name="letters" min="0" max="0.12" step="0.01"></label>
+  <label>Space between words <input type="range" name="words" min="0" max="0.16" step="0.02"></label>
+  <label>Line width <input type="range" name="width" min="40" max="80" step="5"></label>
+  <label>Layout
+    <select name="layout"><option value="pages">Pages</option><option value="scroll">Scrolling</option></select></label>
+  <label><input type="checkbox" name="focus"> Focus mode: dim the other paragraphs</label>
+  <h2>Listening</h2>
+  <label>Voice
+    <select name="voice">
+      <option value="af_heart">Woman, American</option><option value="am_michael">Man, American</option>
+      <option value="bf_emma">Woman, British</option><option value="bm_george">Man, British</option>
+    </select></label>
+  <label>Speed <input type="range" name="speed" min="0.7" max="1.5" step="0.1"></label>
+</dialog>
+
+<dialog id="popup" aria-labelledby="popup-title">
+  <form method="dialog"><button>Close</button></form>
+  <h2 id="popup-title"></h2>
+  <div id="popup-body" aria-live="polite"></div>
+</dialog>
+
+<div id="bubble" role="tooltip" hidden></div>
+<script type="module" src="reader.js"></script>
+</body>
+</html>

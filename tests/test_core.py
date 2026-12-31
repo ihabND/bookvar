@@ -1,6 +1,7 @@
 import numpy as np
 
 from simplifier import llm, search
+from simplifier.dictionary import define
 from simplifier.clean import build_book, split_into_parts
 from simplifier.people import find_forms, group_forms, name_marks, needs_speaker
 from simplifier.simplify import accept_word, keeps_content, pieces, shorten
@@ -141,3 +142,9 @@ def test_a_name_on_its_first_appearance_uses_only_the_text_up_to_there(monkeypat
     assert first["answer"] == search.NOT_YET      # the answer names Mary, who has not appeared yet
     search.who_is("1", "c1", 4)
     assert "murderer" in asked[1] and "ran away" not in asked[1]
+
+
+def test_dictionary_finds_base_forms():
+    assert define("sisters")["word"] == "sister"
+    assert define("acquiesced")["meanings"][0][0] == "verb"
+    assert define("whilst")["meanings"] == []
