@@ -4,7 +4,7 @@ import pytest
 
 from evaluation import labels, questions, report
 from evaluation.meaning import break_sentences
-from evaluation.report import interval, percent
+from evaluation.report import interval, percent, show_range
 from simplifier import llm
 from simplifier.search import NOT_YET
 
@@ -17,6 +17,7 @@ def test_interval_is_honest_about_small_samples():
 def test_a_share_is_never_rounded_to_all_or_nothing():
     assert [percent(*p) for p in ((1043, 1046), (1, 1000), (5, 5), (0, 27), (76, 78))] == [
         "over 99%", "under 1%", "100%", "0%", "97%"]
+    assert [show_range(*p) for p in ((1046, 1046), (77, 78), (0, 5000))] == ["99% to 100%", "93% to 99%", "0% to 1%"]
 
 
 def test_only_one_model_is_used(tmp_path, monkeypatch):
@@ -88,3 +89,16 @@ def test_a_worse_result_is_noticed(tmp_path, monkeypatch):
     assert [problem.split(":")[0] for problem in report.below_limits()] == ["Secrets kept (m)"]
     report.save("people", "m", [report.measurement("Names", 80, 100)], [])  # a measurement that is gone is a problem too
     assert len(report.below_limits()) == 2
+
+
+def test_the_results_page_shows_model_sample_and_range(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(report, "PAGE", tmp_path / "results.md")
+    spent = {"calls": 2, "input_tokens": 1000, "output_tokens": 50, "seconds": 20.0}
+    report.save("questions", "big:1b", [report.measurement("Questions answered, agent", 15, 22)], [{"way": "agent"} | spent])
+    report.save("search", "bge-m3", [report.measurement("One search finds the right passage", 0, 0)], [])
+    report.write_page()
+    page = report.PAGE.read_text(encoding="utf-8")
+    assert "| Questions answered, agent | big:1b | 15 of 22 | 68% | 47% to 84% |" in page
+    assert "| agent | big:1b | 2 | 1,050 | 20 s |" in page
+    assert "| One search finds the right passage | bge-m3 | 0 of 0 | no examples | |" in page

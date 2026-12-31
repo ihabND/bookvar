@@ -3,9 +3,11 @@ import json
 import math
 from datetime import date
 from pathlib import Path
+from statistics import mean, median
 
 RESULTS = Path("eval/results")
 LIMITS = Path("eval/limits.json")
+PAGE = Path("docs/results.md")
 SECRETS = "Secrets kept"  # here nothing less than everything is good enough
 
 
@@ -31,10 +33,16 @@ def percent(right: int, total: int) -> str:
     return "under 1%" if 0 < right / total < 0.005 else f"{right / total:.0%}"
 
 
+def show_range(right: int, total: int) -> str:
+    """Says 0% and 100% only for an end that was really reached."""
+    low, high = interval(right, total)
+    low, high = min(low, 0.99), high if right == total else min(max(high, 0.01), 0.99)
+    return f"{low:.0%} to {high:.0%}"
+
+
 def show(m: dict) -> str:
-    low, high = interval(m["right"], m["total"])
     return (f"{m['label']}: {m['right']} of {m['total']} = {percent(m['right'], m['total'])} "
-            f"(95% range {low:.0%} to {high:.0%})")
+            f"(95% range {show_range(m['right'], m['total'])})")
 
 
 def result_path(name: str, model: str) -> Path:
@@ -56,6 +64,61 @@ def save(name: str, model: str, measurements: list[dict], details: list[dict]) -
 
 def load_runs() -> list[dict]:
     return [json.loads(path.read_text(encoding="utf-8")) for path in sorted(RESULTS.glob("*.json"))]
+
+
+# ---------- The page ----------
+
+INTRO = """# Results
+
+`python evaluate.py report` writes this page from the files in `eval/results`. Each share comes with its 95% range
+(Wilson): with a small sample, the true value can be anywhere in it. Bad results are here too.
+"""
+SECTIONS = {
+    "people": ("Who is meant, and who speaks", """Compared with labels that people made: [LitBank](https://github.com/dbamman/litbank) for "he" and "she", and
+[PDNC](https://github.com/Priya22/project-dialogism-novel-corpus) for speakers. LitBank covers only about the first
+2,000 words of a book. "As prepared" means the books as readers see them. They were mostly prepared with Claude Haiku 5.5.
+The other rows are models that run on one computer, asked again for the same text."""),
+    "meaning": ("Do short sentences keep the meaning?", "Pairs of an original and its short version, chosen at random and checked by one person."),
+    "meaning-check": ("Does the automatic check find mistakes?", """Every short version is checked by a model before readers see it. Here the check gets versions with a mistake put in on
+purpose, and versions with exactly the same words."""),
+    "search": ("Search", """Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
+these paragraphs. The agent can search again."""),
+    "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
+story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
+wrong without the limit. The same model that answers also judges, so read this together with the check by a person."""),
+    "answers": ("The same answers, judged by a person", "One person read every answer of the agent that said something. Refusals need no judge."),
+}
+
+
+def cost_rows(runs: list[dict]) -> list[str]:
+    """What one question takes in each way."""
+    rows = []
+    for run in runs:
+        for way in dict.fromkeys(d["way"] for d in run["details"]):
+            asked = [d for d in run["details"] if d["way"] == way]
+            tokens = mean(d["input_tokens"] + d["output_tokens"] for d in asked)
+            rows.append(f"| {way} | {run['model']} | {mean(d['calls'] for d in asked):.2g} | {tokens:,.0f} "
+                        f"| {median(d['seconds'] for d in asked):.0f} s |")
+    return rows
+
+
+def row(m: dict, model: str) -> str:
+    limits = show_range(m["right"], m["total"]) + " " if m["total"] else ""
+    return f"| {m['label']} | {model} | {m['right']:,} of {m['total']:,} | {percent(m['right'], m['total'])} | {limits}|"
+
+
+def write_page() -> None:
+    page = [INTRO]
+    for name, (title, text) in SECTIONS.items():
+        if not (runs := [run for run in load_runs() if run["name"] == name]):
+            continue
+        page += [f"## {title}\n", text + "\n", "| What | Model | Result | Share | 95% range |", "|---|---|---|---|---|"]
+        page += [row(m, run["model"]) for run in runs for m in run["measurements"]]
+        if name == "questions":
+            page += ["\n| Way | Model | Model calls | Tokens per question | Usual time |", "|---|---|---|---|---|", *cost_rows(runs)]
+        page.append(f"\nMeasured on {', '.join(sorted({run['date'] for run in runs}))}.\n")
+    PAGE.write_text("\n".join(page), encoding="utf-8", newline="\n")
+    print("saved in", PAGE)
 
 
 # ---------- Limits ----------
