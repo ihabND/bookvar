@@ -9,7 +9,7 @@ from simplifier import admin, llm, search
 from simplifier.clean import build_book, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.people import find_forms, group_forms, mark_people, name_marks, needs_speaker
-from simplifier.simplify import accept_word, keeps_content, pieces, shorten
+from simplifier.simplify import accept_word, keeps_content, pieces, shorten, summarise
 from simplifier.vocabulary import is_uncommon, measure
 
 RAW = ("Title: My Book\nAuthor: A Writer\n*** START OF THE PROJECT GUTENBERG EBOOK MY BOOK ***\n"
@@ -123,6 +123,25 @@ def test_only_speech_without_a_speaker_needs_one():
     assert not needs_speaker("“I am ill,” he muttered, “very ill.”")
     assert not needs_speaker("He went home.")
     assert needs_speaker("—A gentleman.") and not needs_speaker("—Eight months, father, said Stephen.")  # James Joyce
+
+
+def test_signs_and_labels_are_not_speech():
+    assert not needs_speaker("She took a jar; it was labelled “ORANGE MARMALADE”, but it was empty.")
+    assert not needs_speaker("However, this bottle was not marked “poison,” so Alice tasted it.")
+    assert not needs_speaker("They came to listen to the “funny fellow” and sat down.")
+    assert needs_speaker("“Please yourself”--and the old woman turned away.")
+    assert needs_speaker("He turned. “I was told, ‘Run fast.’”")
+
+
+def test_a_long_chapter_is_summarised_in_pieces(monkeypatch):
+    asked = []
+    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False, **k: asked.append(u) or {"summary": "Short."})
+    text = "\n".join(["A sentence of the story. " * 40] * 150)      # about 150,000 characters
+    assert summarise(text) == "Short."
+    assert all(len(u) <= 90000 for u in asked) and asked[-1] == "\n".join(["Short."] * (len(asked) - 1))
+    asked.clear()
+    summarise("A short chapter.")
+    assert asked == ["A short chapter."]                            # stored summaries stay valid
 
 
 def test_text_before_the_first_known_heading_is_kept():

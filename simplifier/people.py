@@ -32,6 +32,7 @@ SPEECH_VERB = re.compile(r"\b(?:said|asked|cried|replied|answered|returned|excla
                          r"observed|remarked|continued|began|repeated|inquired|shouted|called|declared|interrupted|"
                          r"went on|wept|sobbed|sighed|groaned|screamed|yelled|roared|laughed|begged|urged|stopped|thought|"
                          r"reflected|resumed|explained|protested|agreed|announced|gasped|pleaded|growled|put in)\b")
+LABEL = re.compile(r"\b(?:labell?ed|marked|signed|called|named|entitled|inscribed|words?)[,:]? $")
 QUESTIONS_AT_ONCE = 20
 WHO_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun, a name or a description of a person: choose the character it refers to. For [n:his] and [n:her] choose the owner: in "his mother" it is the son, not the mother. [n:SPEECH] stands before a paragraph of speech: choose the character who speaks it. Use unknown if the text does not make it clear.
 Characters in this chapter: """
@@ -115,11 +116,21 @@ def name_marks(sentences: list[str], characters: list[dict]) -> tuple[list, list
     return sure, unsure
 
 
+def is_speech(before: str, quote: str) -> bool:
+    """Not the text on a sign, such as a jar labelled “ORANGE MARMALADE”, and not a “quoted” word."""
+    if not before or not quote.endswith("”"):  # it begins the paragraph, or goes on in the next one
+        return True
+    if len(quote.split()) <= 4 and LABEL.search(before):
+        return False
+    return bool(re.search(r"[.!?,;:…—–-]’?\s*”$", quote))
+
+
 def needs_speaker(paragraph: str) -> bool:
     if paragraph.startswith("—"):  # some books write speech with a dash
         return not SPEECH_VERB.search(paragraph)
+    quotes = list(re.finditer(r"“[^”]*(?:”|$)", paragraph))
     outside = re.sub(r"“[^”]*(?:”|$)", " ", paragraph)
-    return "“" in paragraph and not SPEECH_VERB.search(outside)
+    return any(is_speech(paragraph[:q.start()], q[0]) for q in quotes) and not SPEECH_VERB.search(outside)
 
 
 def find_mentions(sentence: str, characters: list[dict]) -> tuple[list, list]:

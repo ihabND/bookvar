@@ -10,6 +10,8 @@ from simplifier.vocabulary import is_uncommon, score
 
 MAX_WORDS = 20
 BLOCK_WORDS = 400
+MAX_CHARACTERS = 90000  # what fits into the model's memory
+PIECE_CHARACTERS = 60000
 SPEECH = re.compile(r"“[^”]*”?")
 # not in the middle of a compound, and not the first half of "couldn’t"
 WORD = re.compile(r"(?<![\w’-])(?:’(?=[Tt](?:is|was)\b))?[^\W\d_]+(?![\w-]|’t)")
@@ -169,7 +171,16 @@ def modern_words(paragraphs: list[dict], forms: set[str]) -> None:
 
 
 def summarise(chapter_text: str) -> str:
-    if len(chapter_text) > 90000:  # a whole book without chapter headings doesn't fit into the model's memory
-        return ""
-    answer = llm.ask(SUMMARY_PROMPT, chapter_text, llm.make_object(summary=TEXT))
-    return answer["summary"] if answer else ""
+    """A chapter that doesn't fit into the model's memory is summarised in pieces, and then the summaries are."""
+    def ask(text: str) -> str:
+        answer = llm.ask(SUMMARY_PROMPT, text, llm.make_object(summary=TEXT))
+        return answer["summary"] if answer else ""
+
+    if len(chapter_text) <= MAX_CHARACTERS:
+        return ask(chapter_text)
+    parts = [""]
+    for paragraph in chapter_text.split("\n"):
+        if parts[-1] and len(parts[-1]) + len(paragraph) > PIECE_CHARACTERS:
+            parts.append("")
+        parts[-1] += paragraph[:PIECE_CHARACTERS] + "\n"
+    return ask("\n".join(ask(part) for part in parts))
