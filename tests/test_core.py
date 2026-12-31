@@ -1,4 +1,7 @@
+from simplifier import llm
 from simplifier.clean import build_book, split_into_parts
+from simplifier.people import find_forms, group_forms, name_marks
+from simplifier.simplify import accept_word, keeps_content, pieces, shorten
 from simplifier.vocabulary import is_uncommon, measure
 
 RAW = ("Title: My Book\nAuthor: A Writer\n*** START OF THE PROJECT GUTENBERG EBOOK MY BOOK ***\n"
@@ -32,3 +35,73 @@ def test_words_are_ranked_from_hardest():
     assert words.count("sister") == 1 and "sisters" not in words
     assert is_uncommon("whilst") and not is_uncommon("house")
     assert measure([{"original": ["He franked the letter."]}])["words"][0][0] != "frank"
+
+
+PEOPLE = [{"id": "c1", "name": "Mr. Casaubon", "full_name": "Edward Casaubon", "forms": ["Mr. Casaubon", "Casaubon"]},
+          {"id": "c2", "name": "Dorothea", "full_name": "Dorothea Brooke", "forms": ["Dorothea", "Mrs. Casaubon", "Miss Brooke"]},
+          {"id": "c3", "name": "Celia", "full_name": "Celia Brooke", "forms": ["Celia", "Miss Brooke"]}]
+
+
+def test_half_a_name_at_the_start_of_a_sentence_is_not_a_form():
+    text = "Porfiry Petrovitch laughed. " * 6 + "He saw Porfiry Petrovitch there. " * 5
+    assert find_forms(text) == [("Porfiry Petrovitch", 5)]
+
+
+def test_frequent_names_that_were_left_out_are_asked_again(monkeypatch):
+    asked = []
+    def answer(system, user, schema, think=False):
+        asked.append(user)
+        name = "Sonia" if len(asked) == 1 else "Nikolay"
+        return {"people": [{"name": name, "full_name": name, "gender": "", "forms": [name]}]}
+    monkeypatch.setattr(llm, "ask", answer)
+    found = group_forms([("Sonia", 90), ("Nikolay", 55), ("Philip", 6)], "Sonia saw Nikolay and Philip.")
+    assert [(p["id"], p["name"]) for p in found] == [("c1", "Sonia"), ("c2", "Nikolay")]
+    assert "## Nikolay" in asked[1] and "## Sonia" not in asked[1] and "## Philip" not in asked[1]
+
+
+def test_names_longest_form_wins_and_shared_forms_are_unsure():
+    sure, unsure = name_marks(["Mrs. Casaubon met Casaubon.", "Miss Brooke smiled."], PEOPLE)
+    assert sure == [[0, 0, 13, "c2", "name"], [0, 18, 26, "c1", "name"]]
+    assert unsure == [[1, 0, 11, ["c2", "c3"]]]
+
+
+def test_cached_answer_needs_no_ollama(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    monkeypatch.setattr(llm, "call_ollama", lambda *a: calls.append(1) or {"ok": True})
+    assert llm.ask("s", "u", {}) == llm.ask("s", "u", {}) == {"ok": True}
+    assert len(calls) == 1
+
+
+def test_claude_only_when_asked_and_ollama_work_is_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    monkeypatch.setattr(llm, "call_ollama", lambda *a: {"from": "ollama"})
+    monkeypatch.setattr(llm, "call_claude", lambda *a: {"from": "claude"})
+    assert llm.ask("s", "first", {}) == {"from": "ollama"}
+    monkeypatch.setattr(llm, "use_claude", True)
+    assert llm.ask("s", "first", {}) == {"from": "ollama"}
+    assert llm.ask("s", "second", {}) == {"from": "claude"}
+
+
+def test_speech_and_narration_are_separate_pieces():
+    s = "“Come, mamma,” Dounia whispered in dismay; “we are distressing him.”"
+    assert len(pieces(s)) == 3 and "".join(pieces(s)) == s
+    assert shorten(s) == [s]        # no piece is too long, so no model is asked
+    assert len(pieces("The land was unquestionably “good:” he saw it.")) == 1
+
+
+def test_split_speech_keeps_its_marks_and_its_place(monkeypatch):
+    new = ["I went to the market in the rain.", "I bought the bread and I came home very tired."]
+    monkeypatch.setattr(llm, "ask", lambda system, user, schema: {"sentences": new, "problem": "", "same": True})
+    long = "I went to the market in the rain, and I bought the bread, and I came home so very, very tired"
+    assert shorten(f"“{long},” said John.") == ["“I went to the market in the rain.",
+                                                "I bought the bread and I came home very tired,” said John."]
+
+
+def test_bad_rewrites_are_refused():
+    original = "The old man, who had lost his son in the war, walked slowly to the gate."
+    assert keeps_content(original, ["The old man had lost his son in the war.", "He walked slowly to the gate."])
+    assert not keeps_content(original, ["The man walked."])
+    assert not keeps_content(original, ["The old man had lost his son in the war.", "He walked slowly to the gate.",
+                                        "Love, vanity and money ruined marriage in those days."])
+    assert accept_word("forlorn", "sad") and not accept_word("sad", "forlorn")

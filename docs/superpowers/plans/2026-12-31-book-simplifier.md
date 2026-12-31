@@ -1,5 +1,22 @@
 # Book Simplifier Implementation Plan
 
+## Progress (31 December 2026)
+
+| Task | What it adds | Where it stands |
+|---|---|---|
+| 1 | Clean the book, split it into chapters and parts | Done |
+| 2 | Word counts and difficulty | Done |
+| 3 | Ollama, optional Claude Haiku 5.5, character list | Works, not saved in git yet |
+| 4 | Short sentences and modern words | Written, first trial with Ollama is running |
+| 5 | Who is meant by "he", "she" and unnamed speakers | Written, not tried with Ollama yet |
+| 6 | Chapter summaries and spoiler-free "Who is this?" | Written, not tried with Ollama yet |
+| 7 | Reader page and settings | Works in a test browser with sample data |
+| 8 | Dictionary popup | Works in a test browser, its "Who is this?" part waits for Task 6 |
+| 9 | Listening | Works in a test browser |
+| 10 | Prepare all of Alice, finish the README | Not started, needs about 5 hours of Ollama |
+
+After Task 10, a fresh reviewer checks the whole code once.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A local web app where the admin prepares Project Gutenberg classics with Ollama, and readers open them in an e-reader page with switchable simplifications.

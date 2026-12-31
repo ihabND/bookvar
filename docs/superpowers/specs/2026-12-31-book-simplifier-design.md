@@ -103,6 +103,8 @@ No database server and no Docker. Each book is a folder of JSON files plus one N
 7. **Summaries.** One per original chapter, each made from that chapter only.
 8. **Search index and "who is this" notes.** `bge-m3` vectors for the RAG, then ready-made notes for every character, in every part where they appear.
 
+**Added on 31 December: Claude as a faster alternative.** `prepare.py 2554 --claude` sends the same questions to Claude Haiku 5.5, the fastest and cheapest Claude. It is never used on its own, because it costs money and sends the book's text to Anthropic. Finished answers are kept, so a book can start with Ollama and continue with Claude. Reading only ever uses Ollama, so it can't cost anything.
+
 ## 6. What the reader sees
 
 ```
