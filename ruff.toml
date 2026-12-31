@@ -1,0 +1,4 @@
+line-length = 120
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]  # not E501: the prompts stay on long lines, because stored answers depend on them

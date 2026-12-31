@@ -1,0 +1,28 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: |
+            data/words
+            data/wordnet
+          key: word-lists-1
+      - run: uv venv && uv pip install -r requirements.txt
+      - run: uv run --no-project ruff check .
+      - run: uv run --no-project pytest -q
