@@ -30,7 +30,8 @@ uses prepared answers, and Ollama for new questions.
 Click **Manage books** on the start page. There you can:
 
 1. Search for a book by title, author or Gutenberg number, and add it. The first search downloads the list of all
-   Gutenberg books (6 MB).
+   Gutenberg books (6 MB). Or open **Paste your own text** and add a short story or some chapters, up to 50,000 words.
+   Mark it as free of copyright if the public demo may include it.
 2. Check its characters. A mistake there repeats through the whole book.
 3. Prepare it with Claude or Ollama, and watch, stop or continue it. Books are prepared one after another.
 4. Delete it again.
@@ -100,7 +101,8 @@ docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/mode
 ```
 
 This uses your own books and the Ollama on your computer. The demo needs neither. `make_demo.py` first collects its
-books and stored answers in `demo-data`, and the next `docker build` puts them into the image:
+books and stored answers in `demo-data`: four novels, and all pasted texts that are marked as free of copyright. The next
+`docker build` puts them into the image:
 
 ```
 .venv\Scripts\python make_demo.py

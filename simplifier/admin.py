@@ -18,9 +18,12 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from simplifier import search
+from simplifier.clean import build_own_text
 
 CATALOG_URL = "https://gutenberg.pglaf.org/cache/epub/feeds/pg_catalog.csv.gz"
 STEPS = ["Short sentences", "Modern words", "Who is meant", "Summaries", "Character notes"]
+OWN_TEXTS = 1_000_000  # texts that the admin has pasted get numbers above this, Gutenberg is far below
+LEAST_WORDS, MOST_WORDS = 50, 50_000
 PROGRESS = re.compile(rf"({'|'.join(STEPS)}): (\d+) of (\d+)")
 
 router = APIRouter(prefix="/api/admin")
@@ -176,6 +179,27 @@ def list_books() -> list[dict]:
         numbers |= {number for number, _ in waiting}
         return [{"id": n, **describe(n), **progress(n), "readable": (search.DATA / str(n) / "vectors.npy").exists(),
                  "has_characters": (search.DATA / str(n) / "characters.json").exists()} for n in sorted(numbers)]
+
+
+class OwnText(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    author: str = Field("", max_length=200)
+    text: str
+    public: bool = False  # free of copyright, so the public demo may show it
+
+
+@router.post("/texts")
+def add_text(own: OwnText) -> dict:
+    words = len(own.text.split())
+    if not LEAST_WORDS <= words <= MOST_WORDS:
+        raise HTTPException(400, f"The text has {words:,} words. It needs {LEAST_WORDS} to {MOST_WORDS:,}.")
+    with changed:
+        number = max([OWN_TEXTS, *(int(p.name) for p in search.DATA.iterdir() if p.name.isdigit())]) + 1
+        book = build_own_text(own.text, str(number), own.title.strip(), own.author.strip()) | {"public": own.public}
+        folder = search.DATA / str(number)
+        folder.mkdir()
+        (folder / "book.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+    return {"id": number}
 
 
 class Order(BaseModel):

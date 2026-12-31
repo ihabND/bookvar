@@ -68,6 +68,12 @@ def test_half_a_name_at_the_start_of_a_sentence_is_not_a_form():
     assert find_forms(text) == [("Porfiry Petrovitch", 5)]
 
 
+def test_two_uses_are_enough_in_a_short_text():
+    story = "They met Enfield there. He knew Enfield well. "
+    assert find_forms(story) == [("Enfield", 2)]
+    assert find_forms(story + "and so on " * 7000) == []
+
+
 def test_frequent_names_that_were_left_out_are_asked_again(monkeypatch):
     asked = []
     def answer(system, user, schema, think=False, **_):
@@ -239,6 +245,24 @@ def test_admin_panel_reads_progress_and_refuses_other_websites(monkeypatch, tmp_
     assert (tmp_path / "3").exists()
     assert client.delete("/api/admin/books/3").status_code == 200
     assert not (tmp_path / "3").exists()
+
+
+def test_a_pasted_text_becomes_a_book(monkeypatch, tmp_path):
+    monkeypatch.setattr(search, "DATA", tmp_path)
+    client = TestClient(app, base_url="http://127.0.0.1:8000")
+
+    def add(text, **more):
+        return client.post("/api/admin/texts", json={"title": "The Gift", "author": "O. Henry", "text": text} | more)
+
+    line = "One dollar and eighty-seven cents. " * 10
+    first, second = add(f"{line}\n{line}"), add(f"Chapter 1\n\n{line}\n\nChapter 2\n\n{line}", public=True)
+    assert [first.json()["id"], second.json()["id"]] == [1000001, 1000002]
+    story, chapters = (search.read_json(tmp_path / str(n) / "book.json") for n in (1000001, 1000002))
+    assert (story["title"], story["author"], story["public"], chapters["public"]) == ("The Gift", "O. Henry", False, True)
+    assert [c["title"] for c in story["chapters"]] == ["The Gift"]
+    assert len(story["paragraphs"]) == 2  # without empty lines, every line is a paragraph
+    assert [c["title"] for c in chapters["chapters"]] == ["Chapter 1", "Chapter 2"]
+    assert add("Too short.").status_code == 400
 
 
 def test_catalog_search_ignores_accents_and_other_languages(monkeypatch, tmp_path):

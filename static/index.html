@@ -12,8 +12,9 @@
 <main>
   <div class="top"><h1>Your books</h1><a id="manage" href="admin.html" class="button" hidden>Manage books</a></div>
   <div id="demo" class="panel" hidden><b>This is a demo.</b> AI models on one computer made the short sentences, names and notes beforehand. You can read, listen and look things up. New questions need the <a href="https://github.com/ihabND/book-simplifier">full version</a>, which runs on your own computer.</div>
+  <input id="filter" type="search" placeholder="Title or author" aria-label="Find a title or author" autocomplete="off" hidden>
   <div id="books"></div>
-  <p class="note">The books are in the public domain and come from Project Gutenberg. Dictionary: Open English WordNet. Voice: Kokoro.</p>
+  <p class="note">Novels: Project Gutenberg, in the public domain. Dictionary: Open English WordNet. Voice: Kokoro.</p>
 </main>
 <script type="module">
 const make = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
@@ -64,8 +65,23 @@ function makeTable(words) {
 const {demo} = await (await fetch("/api/settings")).json();
 document.querySelector(demo ? "#demo" : "#manage").hidden = false;
 const books = await (await fetch("/api/books")).json();
-document.querySelector("#books").replaceChildren(...(books.length ? books.map(makeBook)
-  : [make("p", "No book is ready yet. Add one under “Manage books”.")]));
+const SHORT = 20000;  // words: stories and single chapters
+const list = document.querySelector("#books"), filter = document.querySelector("#filter");
+const rows = books.map((book, index) => ({row: makeBook(book, index), isShort: book.vocabulary.total < SHORT, text: `${book.title} ${book.author}`.toLowerCase()}));
+const isMixed = new Set(rows.map(r => r.isShort)).size > 1;
+
+function show() {
+  const found = rows.filter(r => r.text.includes(filter.value.trim().toLowerCase()));
+  const group = (title, isShort) => {
+    const some = found.filter(r => r.isShort === isShort).map(r => r.row);
+    return some.length && isMixed ? [make("h2", title, {className: "heading"}), ...some] : some;
+  };
+  const shown = [...group("Stories and chapters", true), ...group("Novels", false)];
+  list.replaceChildren(...(shown.length ? shown : [make("p", books.length ? "Nothing found." : "No book is ready yet. Add one under “Manage books”.")]));
+}
+filter.hidden = books.length <= 10;
+filter.oninput = show;
+show();
 </script>
 </body>
 </html>

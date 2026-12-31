@@ -120,26 +120,40 @@ def build_book(raw: str, book_id: str) -> dict:
     start, end = START.search(raw), END.search(raw)
     if not start or not end:
         raise ValueError("This is not a Project Gutenberg text: the START and END lines are missing.")
+    header = raw[:start.start()]
+    return make_book(raw[start.end():end.start()], book_id, get_field(header, "Title"), get_field(header, "Author"))
 
+
+def build_own_text(text: str, book_id: str, title: str, author: str) -> dict:
+    """A text that the admin has pasted."""
+    text = text.replace("\r\n", "\n").strip()
+    if start := START.search(text):  # somebody copied a whole Gutenberg file
+        end = END.search(text)
+        text = text[start.end():end.start() if end else None].strip()
+    if not re.search(r"\n\s*\n", text):  # copied from a website, where every line is a paragraph
+        text = text.replace("\n", "\n\n")
+    return make_book(text, book_id, title, author)
+
+
+def make_book(body: str, book_id: str, title: str, author: str) -> dict:
     chapters, paragraphs = [], []
-    for title, text in split_chapters(clean_body(raw[start.end():end.start()])):
+    for name, text in split_chapters(clean_body(body)):
         found = split_paragraphs(text)
         if not found:
             continue
         offset = len(paragraphs)
         parts = split_into_parts([len(p.split()) for p in found])
-        chapters.append({"title": title, "summary": "", "parts": [[a + offset, b + offset] for a, b in parts]})
+        chapters.append({"title": name, "summary": "", "parts": [[a + offset, b + offset] for a, b in parts]})
         paragraphs += found
 
-    header = raw[:start.start()]
     if chapters[0]["title"] == "":
         print("Warning: no chapter headings found, so the whole book is one chapter.")
-        chapters[0]["title"] = get_field(header, "Title")
+        chapters[0]["title"] = title
 
     result = []
     for doc in language_model().pipe(paragraphs):
         sentences = [s.text.strip() for s in doc.sents if s.text.strip()]
         result.append({"original": sentences, "short": sentences, "words": {}, "speaker": None,
                        "marks": {"original": [], "short": []}})
-    return {"id": book_id, "title": get_field(header, "Title"), "author": get_field(header, "Author"),
-            "vocabulary": {}, "chapters": chapters, "paragraphs": result}
+    return {"id": book_id, "title": title, "author": author, "vocabulary": {}, "chapters": chapters,
+            "paragraphs": result}

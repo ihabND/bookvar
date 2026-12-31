@@ -12,6 +12,7 @@ import httpx
 import numpy as np
 import pytest
 
+import make_demo
 from simplifier import agent, llm, search
 from simplifier.llm import embed
 from simplifier.tools import BookTools
@@ -81,3 +82,12 @@ def test_the_demo_shows_everything_and_changes_nothing(demo, tiny_book):
     assert ask(EXAMPLE["question"]) == ANSWER
     assert FULL_VERSION in ask("What else?")["error"]
     assert fingerprints(tiny_book) == before
+
+
+def test_only_free_texts_get_into_the_demo(tmp_path, monkeypatch):
+    monkeypatch.setattr(search, "DATA", tmp_path)
+    for number, book in (("1000001", {"public": False}), ("1000002", {"public": True}), ("43", {}), ("99", {})):
+        (tmp_path / number).mkdir()
+        (tmp_path / number / "book.json").write_text(json.dumps(book), encoding="utf-8")
+        (tmp_path / number / "vectors.npy").touch()
+    assert make_demo.find_books() == ["43", "1000002"]

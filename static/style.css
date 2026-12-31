@@ -219,6 +219,16 @@ input:not([type="range"], [type="radio"], [type="checkbox"]) {
 #results p { margin-bottom: 12px; }
 .result { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 2px; }
 .result b { font-weight: 500; }
+#own { margin-top: 10px; }
+#own summary { font-weight: 500; color: var(--accent); }
+#own form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+#own label:not(.switch) { font-weight: 500; }
+#own :is(input:not([type="checkbox"]), textarea) { display: block; margin-top: 6px; font-weight: 400; }
+#own .wide { grid-column: 1 / -1; }
+#own .switch span { font-weight: 500; }
+#own .switch small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+#own .primary { justify-self: start; }
+@media (max-width: 560px) { #own form { grid-template-columns: 1fr; } }
 button:disabled { opacity: 0.6; cursor: default; }
 #problem { margin-bottom: 14px; padding: 14px 18px; background: var(--gold); border-radius: 16px; }
 .status { grid-column: 1 / -1; margin-top: 10px; }

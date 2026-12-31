@@ -19,6 +19,18 @@
       <button class="primary">Search</button>
     </form>
     <div id="results" aria-live="polite"></div>
+    <details id="own">
+      <summary>Paste your own text</summary>
+      <form>
+        <label>Title<input name="title" maxlength="200" autocomplete="off" required></label>
+        <label>Author<input name="author" maxlength="200" autocomplete="off"></label>
+        <label class="wide">Text<textarea name="text" rows="9" required
+          placeholder="A short story, or some chapters of a book. Put “Chapter 1” on a line of its own where a chapter begins."></textarea></label>
+        <p id="own-size" class="muted wide" aria-live="polite"></p>
+        <label class="switch wide"><span>Free of copyright<small>Only then can the public demo include it. On this computer you can read it either way.</small></span><input type="checkbox" name="public"></label>
+        <button class="primary">Add the text</button>
+      </form>
+    </details>
   </section>
 
   <h2 class="heading">Prepare with</h2>

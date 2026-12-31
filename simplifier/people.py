@@ -14,6 +14,7 @@ CAPITALISED = r"[A-Z][a-zà-ÿ]+(?:-[A-Z][a-z]+)?"
 NAME = re.compile(rf"\b(?:{TITLE}\.? )?{CAPITALISED}(?: {CAPITALISED})*")
 SENTENCE_START = re.compile(r"(?:^|[“‘\"—(\n]|[.!?:“‘\"—] )$")  # every word has a capital letter here
 MIN_USES = 5
+SHORT_TEXT, MIN_USES_SHORT = 20000, 2  # a story with fewer words names its people less often
 
 GROUP_PROMPT = """You get the capitalised names from one novel, each with how often it occurs and its first uses in the text. Group the names that belong to the same person or animal.
 - One person can have a surname, a first name, a nickname, a title with the surname, or a first name with a father's name, as in Russian novels.
@@ -45,8 +46,9 @@ def find_forms(text: str) -> list[tuple[str, int]]:
     """Every name-like form in the text, with how often it is used."""
     counts = Counter(m[0] for m in NAME.finditer(text) if not SENTENCE_START.search(text[max(0, m.start() - 2):m.start()]))
     lowercase = Counter(re.findall(r"\b[a-z]+\b", text))
+    least = MIN_USES if len(text.split()) >= SHORT_TEXT else MIN_USES_SHORT
     return [(form, n) for form, n in counts.most_common()
-            if n >= MIN_USES and (" " in form or lowercase[form.lower()] < n)]
+            if n >= least and (" " in form or lowercase[form.lower()] < n)]
 
 
 def first_uses(form: str, text: str) -> str:

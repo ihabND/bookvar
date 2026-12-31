@@ -20,12 +20,12 @@ def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=None)
 def load_book(book_id: str) -> tuple[dict, list[dict]]:
     return read_json(DATA / book_id / "book.json"), read_json(DATA / book_id / "characters.json")
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=None)
 def load_index(book_id: str) -> tuple[list[dict], np.ndarray]:
     return build_chunks(load_book(book_id)[0]), np.load(DATA / book_id / "vectors.npy")
 

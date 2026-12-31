@@ -14,7 +14,13 @@ from simplifier.tools import BookTools
 
 DEMO_DATA = Path("demo-data")
 EXAMPLES = Path("demo/examples.json")
-BOOKS = ["11", "43", "2554", "4217", "1342"]
+NOVELS = ["11", "43", "2554", "4217"]
+
+
+def find_books() -> list[str]:
+    """The novels, and the pasted texts that the admin marked as free of copyright. Only if they are ready."""
+    ready = sorted((path.parent.name for path in search.DATA.glob("*/vectors.npy")), key=int)
+    return [n for n in ready if n in NOVELS or search.read_json(search.DATA / n / "book.json").get("public")]
 
 
 def use_everything(book_id: str) -> None:
@@ -26,7 +32,7 @@ def use_everything(book_id: str) -> None:
 
 
 def main() -> None:
-    books = [book_id for book_id in BOOKS if (search.DATA / book_id / "vectors.npy").exists()]
+    books = find_books()
     examples = [e for e in search.read_json(EXAMPLES) if str(e["book"]) in books]
     for book_id in books:
         if "Project Gutenberg" in (search.DATA / book_id / "book.json").read_text(encoding="utf-8"):

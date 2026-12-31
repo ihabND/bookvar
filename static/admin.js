@@ -17,11 +17,11 @@ async function call(method, url, body) {
 
 const model = () => $("#models :checked").value;
 $(`#models [value="${localStorage.getItem("model") || "claude"}"]`).checked = true;
-$("#models").onchange = () => { localStorage.setItem("model", model()); shown.clear(); showBooks(); };
+$("#models").onchange = () => { localStorage.setItem("model", model()); shown.clear(); showBooks(); own.text.oninput(); };
 
 // rough: the first two numbers come from Alice and Crime and Punishment, the one for Ollama is a guess
 function estimate(words) {
-  const time = minutes => minutes < 90 ? `${Math.max(1, Math.round(minutes))} minutes` : `${Math.round(minutes / 60)} hours`;
+  const time = minutes => minutes < 90 ? `${Math.max(1, Math.round(minutes))} ${minutes < 1.5 ? "minute" : "minutes"}` : `${Math.round(minutes / 60)} hours`;
   return model() === "claude" ? `about ${time(words / 5000)} and ${Math.max(1, Math.round(words / 4500))}% of your 5-hour limit`
     : `about ${time(words / 90)} and is free`;
 }
@@ -56,6 +56,25 @@ function makeResult(book) {
   row.append(names, button);
   return row;
 }
+
+const own = $("#own form");
+own.text.oninput = () => {
+  const words = own.text.value.split(/\s+/).filter(Boolean).length;
+  $("#own-size").textContent = words ? `${number(words)} words. Preparing it takes ${estimate(words)}.` : "";
+};
+own.onsubmit = async event => {
+  event.preventDefault();
+  const button = own.querySelector("button");
+  button.disabled = true;
+  try {
+    const {title, author, text} = Object.fromEntries(new FormData(own));
+    const {id} = await call("POST", "texts", {title, author, text, public: own.public.checked});
+    own.reset();
+    $("#own-size").textContent = "Added. It is in the list below, and its characters are being looked for.";
+    await prepare(id, true);
+  } catch (error) { $("#own-size").textContent = error.message; }
+  button.disabled = false;
+};
 
 // ---------- Books ----------
 
