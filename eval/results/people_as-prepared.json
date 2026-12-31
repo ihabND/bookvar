@@ -1,0 +1,248 @@
+{
+ "name": "people",
+ "model": "as prepared",
+ "date": "2026-12-31",
+ "measurements": [
+  {
+   "label": "Hints that show only what the book has said, Alice's Adventures in Wonderland",
+   "right": 1046,
+   "total": 1046
+  },
+  {
+   "label": "Added speakers that are right, Alice's Adventures in Wonderland",
+   "right": 32,
+   "total": 32
+  },
+  {
+   "label": "Added speakers where PDNC has speech, Alice's Adventures in Wonderland",
+   "right": 32,
+   "total": 44
+  },
+  {
+   "label": "Speech without a named speaker that gets one, Alice's Adventures in Wonderland",
+   "right": 5,
+   "total": 7
+  },
+  {
+   "label": "He and she with the right name, Alice's Adventures in Wonderland",
+   "right": 76,
+   "total": 78
+  },
+  {
+   "label": "He and she that get a name, Alice's Adventures in Wonderland",
+   "right": 77,
+   "total": 78
+  },
+  {
+   "label": "Hints that show only what the book has said, The strange case of Dr. Jekyll and Mr. Hyde",
+   "right": 538,
+   "total": 538
+  },
+  {
+   "label": "Hints that show only what the book has said, Crime and Punishment",
+   "right": 6267,
+   "total": 6267
+  },
+  {
+   "label": "Hints that show only what the book has said, A Portrait of the Artist as a Young Man",
+   "right": 2374,
+   "total": 2374
+  },
+  {
+   "label": "He and she with the right name, A Portrait of the Artist as a Young Man",
+   "right": 88,
+   "total": 97
+  },
+  {
+   "label": "He and she that get a name, A Portrait of the Artist as a Young Man",
+   "right": 97,
+   "total": 129
+  }
+ ],
+ "details": [
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 6,
+   "ours": "Alice",
+   "label": [],
+   "text": "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next. First, she tried to look down and make out what she was coming to, but it was too dark to see anything; then she looked at the sides of t"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 17,
+   "ours": "Alice",
+   "label": [],
+   "text": "However, this bottle was not marked “poison,” so Alice ventured to taste it, and finding it very nice, (it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast,) she very soon finished it off."
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 36,
+   "ours": "Alice",
+   "label": [],
+   "text": "“How doth the little crocodile Improve his shining tail, And pour the waters of the Nile On every golden scale!"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 37,
+   "ours": "Alice",
+   "label": [],
+   "text": "“How cheerfully he seems to grin, How neatly spread his claws, And welcome little fishes in With gently smiling jaws!”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 86,
+   "ours": "Mouse",
+   "label": [],
+   "text": "“Fury said to a mouse, That he met in the house, ‘Let us both go to law: I will prosecute you.—Come, I’ll take no denial; We must have a trial: For really this morning I’ve nothing to do.’ Said the mouse to the cur, ‘Such a trial, dear sir, With no jury or judge, would be wasting our breath.’ ‘I’ll "
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 630,
+   "ours": "Alice",
+   "label": [],
+   "text": "“’Tis the voice of the Lobster; I heard him declare, “You have baked me too brown, I must sugar my hair.” As a duck with its eyelids, so he with his nose Trims his belt and his buttons, and turns out his toes.”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 641,
+   "ours": "Alice",
+   "label": [],
+   "text": "“I passed by his garden, and marked, with one eye, How the Owl and the Panther were sharing a pie—”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 648,
+   "ours": "Mock Turtle",
+   "label": [],
+   "text": "“Beautiful Soup, so rich and green, Waiting in a hot tureen! Who for such dainties would not stoop? Soup of the evening, beautiful Soup! Soup of the evening, beautiful Soup! Beau—ootiful Soo—oop! Beau—ootiful Soo—oop! Soo—oop of the e—e—evening, Beautiful, beautiful Soup!"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 649,
+   "ours": "Mock Turtle",
+   "label": [],
+   "text": "“Beautiful Soup! Who cares for fish, Game, or any other dish? Who would not give all else for two p ennyworth only of beautiful Soup? Pennyworth only of beautiful Soup? Beau—ootiful Soo—oop! Beau—ootiful Soo—oop! Soo—oop of the e—e—evening, Beautiful, beauti—FUL SOUP!”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 653,
+   "ours": "Mock Turtle",
+   "label": [],
+   "text": "“Soo—oop of the e—e—evening, Beautiful, beautiful Soup!”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 666,
+   "ours": "White Rabbit",
+   "label": [],
+   "text": "“The Queen of Hearts, she made some tarts, All on a summer day: The Knave of Hearts, he stole those tarts, And took them quite away!”"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "not labelled as speech",
+   "paragraph": 770,
+   "ours": "White Rabbit",
+   "label": [],
+   "text": "“They told me you had been to her, And mentioned me to him: She gave me a good character, But said I could not swim."
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "pronoun",
+   "paragraph": 9,
+   "ours": "Alice",
+   "label": "Ma am",
+   "text": "“And what an ignorant little girl [she]’ll think me for asking!"
+  },
+  {
+   "book": "Alice's Adventures in Wonderland",
+   "kind": "pronoun",
+   "paragraph": 10,
+   "ours": "Dinah",
+   "label": "Alice",
+   "text": "just begun to dream that she was walking hand in hand with Dinah, and saying to [her] very earnestly, “Now, Dinah, tell me the truth: did you eve"
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 28,
+   "ours": "Stephen",
+   "label": "Nasty Roche",
+   "text": "[He] crept about from point to point on the fringe of his line, "
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 32,
+   "ours": "Stephen",
+   "label": "Mrs Dedalus",
+   "text": "le when she had said goodbye she had put up her veil double to her nose to kiss [him]: and her nose and eyes were red."
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 32,
+   "ours": "Mr Dedalus",
+   "label": "Stephen Dedalus",
+   "text": "And [his] father had given him two five-shilling pieces for pocket mo"
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 32,
+   "ours": "Mr Dedalus",
+   "label": "Stephen Dedalus",
+   "text": "And [his] father had told him if he wanted anything to write home to "
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 32,
+   "ours": "Stephen",
+   "label": "Mr Dedalus",
+   "text": "And his father had told him if he wanted anything to write home to [him] and, whatever he did, never to peach on a fellow."
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 43,
+   "ours": "Stephen",
+   "label": "Rody Kickham",
+   "text": "A fellow asked [him] to give it one last: but he walked on without even answerin"
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 43,
+   "ours": "Stephen",
+   "label": "Rody Kickham",
+   "text": "A fellow asked him to give it one last: but [he] walked on without even answering the fellow."
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 43,
+   "ours": "Stephen",
+   "label": "Rody Kickham",
+   "text": "Simon Moonan told [him] not to because the prefect was looking."
+  },
+  {
+   "book": "A Portrait of the Artist as a Young Man",
+   "kind": "pronoun",
+   "paragraph": 45,
+   "ours": "Mr Dedalus",
+   "label": "Stephen Dedalus",
+   "text": "Once he had washed his hands in the lavatory of the Wicklow Hotel and [his] father pulled the stopper up by the chain after and the dir"
+  }
+ ]
+}

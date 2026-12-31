@@ -4,6 +4,7 @@ python prepare.py 11             uses Ollama on this computer: free, but takes h
 python prepare.py 11 --claude    uses Claude Code: much faster, counts towards your Claude plan
 python prepare.py 11 --parts 1   prepares only the first part, as a trial
 python prepare.py 11 --characters    stops after finding the characters, so that you can correct them first
+python prepare.py 11 --search-only   only what the evaluation needs, in data/eval, so that readers don't see the book
 """
 import argparse
 import json
@@ -15,8 +16,6 @@ from pathlib import Path
 import numpy as np
 
 from simplifier import clean, llm, people, search, simplify, vocabulary
-
-DATA = Path("data")
 
 
 def load_or_build(book_id: str, folder: Path) -> dict:
@@ -83,16 +82,21 @@ def add_summaries(book: dict, chapters: list[dict]) -> None:
         chapter["summary"] = summary
 
 
+def save_index(book: dict) -> None:
+    np.save(search.DATA / book["id"] / "vectors.npy", llm.embed([c["text"] for c in search.build_chunks(book)]))
+
+
 def prepare_notes(book: dict, characters: list[dict], parts: list[list[int]], think: bool) -> None:
     """Asks "who is this?" for every character in every part, so that readers get the answer at once."""
-    np.save(DATA / book["id"] / "vectors.npy", llm.embed([c["text"] for c in search.build_chunks(book)]))
+    save_index(book)
     questions = [(person["id"], last) for first, last in parts for person in characters
                  if search.mentions(search.get_text(book, first, last), person["forms"])]
     llm.run_all("Character notes", lambda q: search.who_is(book["id"], *q, think=think), questions)
 
 
-def prepare(book_id: str, part_limit: int | None, think: bool, only_characters: bool = False) -> None:
-    folder = DATA / book_id
+def prepare(book_id: str, part_limit: int | None, think: bool, only_characters: bool = False,
+            search_only: bool = False) -> None:
+    folder = search.DATA / book_id
     book = load_or_build(book_id, folder)
     parts = sum(len(c["parts"]) for c in book["chapters"])
     print(f"{book['title']} by {book['author']}: {len(book['chapters'])} chapters, {parts} parts, "
@@ -107,6 +111,10 @@ def prepare(book_id: str, part_limit: int | None, think: bool, only_characters: 
     print(f"{len(characters)} characters. Check them in {folder / 'characters.json'}")
     if only_characters:
         print("Characters found.")
+        return
+    if search_only:
+        save_index(book)
+        print("Ready to search.")
         return
 
     chosen_parts = [part for chapter in book["chapters"] for part in chapter["parts"]][:part_limit]
@@ -134,10 +142,13 @@ def main() -> None:
     parser.add_argument("--parts", type=int, help="prepare only the first parts, as a trial")
     parser.add_argument("--fast", action="store_true", help="skip the model's thinking time (more mistakes)")
     parser.add_argument("--characters", action="store_true", help="stop after finding the characters")
+    parser.add_argument("--search-only", action="store_true", help="only characters and search index, in data/eval")
     args = parser.parse_args()
+    if args.search_only:
+        search.DATA = search.DATA / "eval"
     llm.use_claude = args.claude
     try:
-        prepare(str(args.book), args.parts, not args.fast, args.characters)
+        prepare(str(args.book), args.parts, not args.fast, args.characters, args.search_only)
     except urllib.error.URLError as problem:
         sys.exit(f"Problem: The book could not be downloaded. {problem}")
     except (llm.NotAvailable, ValueError) as problem:

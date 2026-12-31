@@ -8,7 +8,7 @@ import os
 import sqlite3
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 import httpx
@@ -25,6 +25,7 @@ CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "-
                   "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
 CLAUDE_AT_ONCE = 16
 use_claude = False  # "prepare.py --claude" turns this on
+stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
 plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
 
 
@@ -38,6 +39,18 @@ OLLAMA_PROBLEMS = (ConnectionError, httpx.TransportError, ollama.ResponseError)
 def ollama_problem(problem: Exception) -> NotAvailable:
     return NotAvailable(f"Ollama did not answer: {problem} Check that it is running and that the model is installed, "
                         "then try again. Finished work is kept.")
+
+
+@contextmanager
+def only(model: str):
+    """Uses this Ollama model and ignores the stored answers of other models, so that they can be compared."""
+    global MODEL, stored_from, use_claude
+    before = MODEL, stored_from, use_claude
+    MODEL, stored_from, use_claude = model, (model,), False
+    try:
+        yield
+    finally:
+        MODEL, stored_from, use_claude = before
 
 
 def make_key(model: str, *request) -> str:
@@ -64,7 +77,7 @@ def store(key: str, answer) -> None:
 
 def cached(system: str, user: str, schema: dict, think: bool = False) -> dict | None:
     """A stored answer from either model. Never calls a model."""
-    for model in (CLAUDE_MODEL, MODEL):
+    for model in stored_from:
         if answer := load(make_key(model, system, user, schema, think)):
             return json.loads(answer)
     return None
