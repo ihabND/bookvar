@@ -83,6 +83,7 @@ def main() -> None:
     parser.add_argument("--set", action="store_true", help="make new limits")
     parser.add_argument("--model", help="the model that answers instead of the stored answers. claude-haiku-5-5 counts towards your Claude plan")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # some terminals can't show every sign of a book otherwise
     tracing.start()
     if args.what == "data":
         download_labels()
