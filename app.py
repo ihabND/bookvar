@@ -8,13 +8,14 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
-from simplifier import admin, agent, dictionary, llm, people, search, speech, tracing
+from simplifier import admin, agent, dictionary, llm, people, search, settings, speech, tracing
 from simplifier.tools import BookTools
 
 tracing.start()
-app = FastAPI(title="Book Simplifier", lifespan=admin.lifespan)
-app.include_router(admin.router)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+app = FastAPI(title="Book Simplifier", lifespan=None if settings.DEMO else admin.lifespan)
+if not settings.DEMO:
+    app.include_router(admin.router)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)
 
 
 @app.middleware("http")
@@ -22,6 +23,13 @@ async def only_from_this_page(request, call_next):
     """Another website that is open in the browser must not be able to change or delete books."""
     if request.method not in ("GET", "HEAD") and request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
         return JSONResponse({"detail": "This is only allowed from the admin panel."}, 403)
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def no_admin_in_the_demo(request, call_next):
+    if settings.DEMO and request.url.path.startswith(("/api/admin", "/admin")):
+        return JSONResponse({"detail": "Not found"}, 404)
     return await call_next(request)
 
 
@@ -48,6 +56,12 @@ async def always_fresh(request, call_next):
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+@app.get("/api/settings")
+def get_settings() -> dict:
+    """The demo has recorded examples of questions, because it can't answer new ones."""
+    return {"demo": settings.DEMO, "examples": search.read_json(search.DATA / "examples.json") if settings.DEMO else []}
 
 
 @app.get("/api/books")

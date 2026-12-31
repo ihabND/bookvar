@@ -12,19 +12,18 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from contextvars import copy_context
-from pathlib import Path
 from threading import Lock
 
 import httpx
 import numpy as np
 import ollama
 
-from simplifier import tracing
+from simplifier import settings, tracing
 
 MODEL = "qwen3.6:35b"
 OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 16384}
 EMBEDDING_MODEL = "bge-m3"
-CACHE = Path("data/cache.sqlite")
+CACHE = settings.DATA / "cache.sqlite"
 
 CLAUDE_MODEL = "claude-haiku-5-5"  # the fastest Claude
 CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "--safe-mode", "--strict-mcp-config",
@@ -33,7 +32,7 @@ CLAUDE_AT_ONCE = 16
 CLAUDE_INPUT = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 use_claude = False  # "prepare.py --claude" turns this on
 stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
-offline = False  # only stored answers, no model is called
+offline = settings.DEMO  # only stored answers, no model is called
 usage = Counter()  # calls, stored answers, tokens and seconds since the start
 usage_lock = Lock()
 plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
@@ -84,6 +83,8 @@ def make_key(model: str, *request) -> str:
 
 
 def open_cache() -> sqlite3.Connection:
+    if offline:
+        return sqlite3.connect(f"{CACHE.absolute().as_uri()}?mode=ro", uri=True)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     database = sqlite3.connect(CACHE, timeout=60)
     database.execute("CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, answer)")

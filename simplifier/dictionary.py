@@ -1,9 +1,10 @@
 """Looks words up in Open English WordNet, which works without the internet after the first use."""
 from functools import lru_cache
-from pathlib import Path
 
 import wn
 from wn.morphy import Morphy
+
+from simplifier import settings
 
 LEXICON = "oewn:2025+"
 SPEECH_PARTS = {"n": "noun", "v": "verb", "a": "adjective", "s": "adjective", "r": "adverb"}
@@ -12,7 +13,7 @@ MEANINGS = 3
 
 @lru_cache(maxsize=1)
 def open_dictionary() -> wn.Wordnet:
-    folder = Path("data/wordnet")
+    folder = settings.DATA / "wordnet"
     folder.mkdir(parents=True, exist_ok=True)
     wn.config.data_directory = folder
     wn.config.allow_multithreading = True

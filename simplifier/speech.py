@@ -1,5 +1,6 @@
 """Turns text into speech with Kokoro, on the processor."""
 import hashlib
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -7,13 +8,22 @@ from threading import Lock
 import soundfile
 from kokoro_onnx import Kokoro
 
-AUDIO = Path("data/audio")
+from simplifier import settings
+
+AUDIO = Path(tempfile.gettempdir()) / "book-simplifier" if settings.DEMO else settings.DATA / "audio"
+MOST_FILES = 200 if settings.DEMO else None  # the demo has little space
 lock = Lock()
 
 
 @lru_cache(maxsize=1)
 def load_voices() -> Kokoro:
     return Kokoro("models/kokoro-v1.0.int8.onnx", "models/voices-v1.0.bin")
+
+
+def delete_old_files() -> None:
+    if MOST_FILES:
+        for old in sorted(AUDIO.glob("*.wav"), key=lambda file: file.stat().st_mtime)[:-MOST_FILES]:
+            old.unlink()
 
 
 def speak(text: str, voice: str) -> Path:
@@ -24,4 +34,5 @@ def speak(text: str, voice: str) -> Path:
             samples, rate = load_voices().create(text.replace("–", "—"), voice=voice, lang=language)
             AUDIO.mkdir(parents=True, exist_ok=True)
             soundfile.write(file, samples, rate)
+            delete_old_files()
     return file

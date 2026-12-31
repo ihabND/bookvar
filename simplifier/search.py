@@ -6,9 +6,9 @@ from pathlib import Path
 
 import numpy as np
 
-from simplifier import llm
+from simplifier import llm, settings
 
-DATA = Path("data")
+DATA = settings.DATA
 CHUNK_CHARACTERS = 2000
 NOT_YET = "The story has not explained this yet."
 NOTE_PROMPT = f"""Tell a reader who a character is, in two or three short sentences with everyday words. Use only the passages. State only what a passage says directly about this person. If you are not sure that a detail is about this person, leave it out. Never add anything you know from elsewhere. If the passages do not help, answer: {NOT_YET}"""

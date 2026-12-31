@@ -63,6 +63,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--soft); }
 th { position: sticky; top: 0; background: var(--page); font-weight: 600; }
 
+#demo { margin-bottom: 20px; }
+
 /* ---------- reader ---------- */
 .reader { display: flex; height: 100dvh; overflow: hidden; }
 #sidebar { width: 290px; flex: none; padding: 16px 12px 16px 16px; overflow-y: auto; }
@@ -171,6 +173,10 @@ textarea {
 #answers .quote small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.85rem; }
 #return { position: fixed; z-index: 2; bottom: 28px; left: 50%; transform: translateX(-50%); box-shadow: 0 8px 24px rgb(60 20 20 / 0.25); }
 .found { background: var(--gold); border-radius: 8px; }
+#examples { margin: 14px 0 22px; }
+#examples button { display: block; width: 100%; margin-top: 10px; text-align: left; font-weight: 500; }
+#examples small, #answers h3 small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+a:not(.button) { color: var(--accent); }
 
 #ask { position: fixed; z-index: 4; box-shadow: 0 8px 24px rgb(60 20 20 / 0.25); }
 #bubble {

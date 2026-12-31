@@ -325,7 +325,7 @@ async function addStory(add, name, number) {
     const found = await getJson(`/api/books/${bookId}/who?${new URLSearchParams({name, paragraph: number})}`);
     answer.textContent = found.answer;
     if (found.first_seen !== null)
-      add("p", `First named in ${book.chapters.find(c => c.parts.at(-1)[1] >= found.first_seen).title}.`);
+      add("p", `First named in ${chapterOf(found.first_seen)}.`);
     add("p", "Written by AI from the story so far. It can be wrong.", {className: "note"});
   } catch (error) { answer.textContent = error.message; }
 }
@@ -394,15 +394,19 @@ async function* readLines(response) {
   }
 }
 
-async function askBook(question) {
+const chapterOf = number => book.chapters.find(c => c.parts.at(-1)[1] >= number).title;
+
+async function askBook(question, paragraph, note = "") {
   const box = make("article"), steps = make("ol"), add = (...content) => box.append(make(...content));
   const say = text => steps.append(make("li", text));
-  box.append(make("h3", question), steps);
+  const title = make("h3", question);
+  if (note) title.append(make("small", note));
+  box.append(title, steps);
   $("#answers").prepend(box);
   say("Thinking about your question…");
   try {
     const response = await fetch(`/api/books/${bookId}/ask`, {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question, paragraph: returnTo?.read ?? lastRead()})});
+      body: JSON.stringify({question, paragraph})});
     if (!response.ok) throw new Error("This question can't be asked here.");
     let answered = false;
     for await (const {step, error, answer, quotes} of readLines(response)) {
@@ -413,7 +417,7 @@ async function askBook(question) {
       add("p", answer);
       for (const {paragraph, text} of quotes) {
         const quote = make("button", `“${text}”`, {className: "quote", onclick: () => showQuote(paragraph)});
-        quote.append(make("small", `Show it in ${book.chapters.find(c => c.parts.at(-1)[1] >= paragraph).title}`));
+        quote.append(make("small", `Show it in ${chapterOf(paragraph)}`));
         box.append(quote);
       }
       add("p", "Written by AI from what you have read so far. It can be wrong.", {className: "note"});
@@ -425,15 +429,33 @@ async function askBook(question) {
   }
 }
 
-$("#question-form").onsubmit = async event => {
+let isAsking = false;
+async function askOne(...asked) {  // one question at a time
+  if (isAsking) return;
+  isAsking = true;
+  for (const button of $("#questions").querySelectorAll("form button, #examples button")) button.disabled = true;
+  await askBook(...asked);
+  for (const button of $("#questions").querySelectorAll("form button, #examples button")) button.disabled = false;
+  isAsking = false;
+}
+
+$("#question-form").onsubmit = event => {
   event.preventDefault();
-  const question = $("#question").value.trim(), button = $("#question-form button");
-  if (!question || button.disabled) return;
-  button.disabled = true;
+  const question = $("#question").value.trim();
+  if (!question || isAsking) return;
   $("#question").value = "";
-  await askBook(question);
-  button.disabled = false;
+  askOne(question, returnTo?.read ?? lastRead());
 };
+
+function showExamples({demo, examples}) {
+  $("#question-form").hidden = demo;
+  $("#examples").hidden = !demo;
+  for (const {question, paragraph} of examples.filter(example => example.book === Number(bookId))) {
+    const button = make("button", question, {onclick: () => askOne(question, paragraph, `Recorded example, asked in ${chapterOf(paragraph)}`)});
+    button.append(make("small", `Tells the story up to ${chapterOf(paragraph)}`));
+    $("#examples").append(button);
+  }
+}
 $("#question").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("#question-form").requestSubmit(); }
 });
@@ -577,6 +599,7 @@ try {
   $("#book-title").textContent = book.title;
   $("#book-author").textContent = book.author;
   fillChapters();
+  showExamples(await getJson("/api/settings"));
   openPanel("sidebar", !isNarrow() && localStorage.getItem("sidebar") !== "closed");
   showSettings();
   applyLook();

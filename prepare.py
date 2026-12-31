@@ -87,11 +87,19 @@ def save_index(book: dict) -> None:
     np.save(search.DATA / book["id"] / "vectors.npy", llm.embed([c["text"] for c in search.build_chunks(book)]))
 
 
+def people_in(book: dict, first: int, last: int) -> set[str]:
+    """Everybody whom the reader can click on in this part, also behind "he" and "she"."""
+    paragraphs = book["paragraphs"][first:last + 1]
+    marks = [mark for p in paragraphs for version in p["marks"].values() for mark in version]
+    return {mark[3] for mark in marks} | {p["speaker"] for p in paragraphs}
+
+
 def prepare_notes(book: dict, characters: list[dict], parts: list[list[int]], think: bool) -> None:
     """Asks "who is this?" for every character in every part, so that readers get the answer at once."""
     save_index(book)
     questions = [(person["id"], last) for first, last in parts for person in characters
-                 if search.mentions(search.get_text(book, first, last), person["forms"])]
+                 if person["id"] in people_in(book, first, last)
+                 or search.mentions(search.get_text(book, first, last), person["forms"])]
     llm.run_all("Character notes", lambda q: search.who_is(book["id"], *q, think=think), questions)
 
 

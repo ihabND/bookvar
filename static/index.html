@@ -10,8 +10,10 @@
 </head>
 <body class="library">
 <main>
-  <div class="top"><h1>Your books</h1><a href="admin.html" class="button">Manage books</a></div>
+  <div class="top"><h1>Your books</h1><a id="manage" href="admin.html" class="button" hidden>Manage books</a></div>
+  <div id="demo" class="panel" hidden><b>This is a demo.</b> AI models on one computer made the short sentences, names and notes beforehand. You can read, listen and look things up. New questions need the <a href="https://github.com/ihabND/book-simplifier">full version</a>, which runs on your own computer.</div>
   <div id="books"></div>
+  <p class="note">The books are in the public domain and come from Project Gutenberg. Dictionary: Open English WordNet. Voice: Kokoro.</p>
 </main>
 <script type="module">
 const make = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
@@ -59,6 +61,8 @@ function makeTable(words) {
   return box;
 }
 
+const {demo} = await (await fetch("/api/settings")).json();
+document.querySelector(demo ? "#demo" : "#manage").hidden = false;
 const books = await (await fetch("/api/books")).json();
 document.querySelector("#books").replaceChildren(...(books.length ? books.map(makeBook)
   : [make("p", "No book is ready yet. Add one under “Manage books”.")]));
