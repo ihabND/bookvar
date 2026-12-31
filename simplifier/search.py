@@ -30,6 +30,12 @@ def load_index(book_id: str) -> tuple[list[dict], np.ndarray]:
     return build_chunks(load_book(book_id)[0]), np.load(DATA / book_id / "vectors.npy")
 
 
+def story_start(book: dict) -> int:
+    """The first paragraph after a preface. A preface can give away the whole story, and most readers skip it."""
+    chapters = book["chapters"]
+    return chapters[1]["parts"][0][0] if len(chapters) > 1 and chapters[0]["title"] == "Opening" else 0
+
+
 def get_text(book: dict, first: int, last: int) -> str:
     return "\n".join(" ".join(p["original"]) for p in book["paragraphs"][first:last + 1])
 
@@ -55,9 +61,10 @@ def names_too_early(answer: str, characters: list[dict], read_so_far: str) -> bo
     return any(mentions(answer, c["forms"]) and not mentions(read_so_far, c["forms"]) for c in characters)
 
 
-def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, forms: list[str], limit: int) -> list[dict]:
+def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, forms: list[str], limit: int,
+             start: int = 0) -> list[dict]:
     """The first and latest passages with the name and the most similar ones, all before the limit."""
-    allowed = [i for i, chunk in enumerate(chunks) if chunk["last"] <= limit]
+    allowed = [i for i, chunk in enumerate(chunks) if start <= chunk["first"] and chunk["last"] <= limit]
     named = [i for i in allowed if mentions(chunks[i]["text"], forms)]
     similar = sorted(allowed, key=lambda i: -float(vectors[i] @ query_vector))
     return [chunks[i] for i in sorted({*named[:2], *named[-3:], *similar[:3]})]
@@ -66,7 +73,8 @@ def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, 
 def find_text(book_id: str, name: str, forms: list[str], limit: int) -> list[str]:
     chunks, vectors = load_index(book_id)
     query = llm.embed([f"Who is {name}?"])[0]
-    return [c["text"][:3000] for c in passages(chunks, vectors, query, forms, limit)]
+    start = story_start(load_book(book_id)[0])
+    return [c["text"][:3000] for c in passages(chunks, vectors, query, forms, limit, start)]
 
 
 def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict:

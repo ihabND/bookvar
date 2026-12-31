@@ -10,7 +10,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from app import app
 from simplifier import admin, llm, search, tracing
-from simplifier.clean import build_book, split_chapters, split_into_parts
+from simplifier.clean import build_book, clean_body, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.people import (
     find_forms,
@@ -265,3 +265,9 @@ def test_a_trace_shows_purpose_and_tokens_and_keeps_stored_answers(tmp_path, mon
     assert (first.attributes["app.purpose"], first.attributes["gen_ai.usage.input_tokens"]) == ("split", 12)
     assert (first.attributes["app.stored"], second.attributes["app.stored"]) == (False, True)
     assert second.parent.span_id == group.context.span_id
+
+
+def test_a_chapter_heading_inside_an_illustration_is_found():
+    body = "[Illustration: ·PRIDE·\n\nChapter I.]\n\nIt is a truth.\n\n[Illustration: The\nend]\n\nCHAPTER II.\n\nMore."
+    assert [(title, text.split()) for title, text in split_chapters(clean_body(body))] == [
+        ("Chapter I", ["It", "is", "a", "truth."]), ("Chapter II", ["More."])]

@@ -1,4 +1,6 @@
-from evaluation import labels
+import pytest
+
+from evaluation import labels, questions
 from evaluation.meaning import break_sentences
 from evaluation.report import interval, percent
 from simplifier import llm
@@ -46,3 +48,19 @@ def test_the_check_can_be_stopped_and_continued(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _: next(replies))
     labels.ask("meaning", items, "Same meaning?")
     assert labels.load("meaning") == {"a": True, "b": False}
+
+
+def test_the_reading_position_of_a_question():
+    def chapter(title, first, last):
+        return {"title": title, "parts": [[first, last]]}
+
+    book = {"chapters": [chapter("Part I, Chapter I", 0, 3), chapter("Part I, Chapter II", 4, 6),
+                         chapter("Part II, Chapter I", 7, 8), chapter("Part II, Chapter XXIX", 9, 9)],
+            "paragraphs": [{"original": [text]} for text in (
+                "THE START.", "a", "b", "c", "SHE SHOWS WHAT SHE CAN DO.", "d", "e", "The Voyage", "f", "g")]}
+    assert questions.position(book, "CHAPTER II. SHE SHOWS WHAT SHE CAN DO.") == 3
+    assert questions.position(book, "X The Voyage") == 6
+    assert questions.position(book, "CHAPTER XXIX.") == 8
+    for unclear in ("CHAPTER I.", "Chapter IV. Unknown"):
+        with pytest.raises(ValueError):
+            questions.position(book, unclear)

@@ -24,7 +24,7 @@ def real_quotes(quotes: list[dict], tools: BookTools) -> list[dict]:
             continue
         pattern = re.compile(r"\b" + r"[\W_]+".join(map(re.escape, words)) + r"\b[.,;:!?…]*", re.I)
         # the paragraph that the model named comes first
-        for number in sorted(range(tools.position + 1), key=lambda n: n != quote["paragraph"]):
+        for number in sorted(range(tools.start, tools.position + 1), key=lambda n: n != quote["paragraph"]):
             if match := pattern.search(" ".join(tools.book["paragraphs"][number]["original"])):
                 found.append({"paragraph": number, "text": match[0]})
                 break

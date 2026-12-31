@@ -44,8 +44,14 @@ def get_field(header: str, name: str) -> str:
     return match.group(1).strip() if match else "Unknown"
 
 
+def keep_heading(illustration: re.Match) -> str:
+    """Some first chapters have their heading inside the decoration above them."""
+    lines = [line.strip() for line in illustration[0].rstrip("]").split("\n")]
+    return "\n".join(line for line in lines if CHAPTER.fullmatch(line))
+
+
 def clean_body(body: str) -> str:
-    body = ILLUSTRATION.sub("", body).replace("_", "")
+    body = ILLUSTRATION.sub(keep_heading, body).replace("_", "")
     body = re.sub(r'(^|[\s(\[—-])"', r"\1“", body, flags=re.M)  # straight quotes to curly ones
     return body.replace('"', "”")
 

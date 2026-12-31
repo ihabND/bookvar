@@ -17,15 +17,16 @@ class BookTools:
         """position is the number of the last paragraph that has been read."""
         self.book, self.characters = search.load_book(book_id)
         self.chunks, self.vectors = search.load_index(book_id)
+        self.start = search.story_start(self.book)
         self.position = max(0, min(position, len(self.book["paragraphs"]) - 1))
-        self.read_so_far = search.get_text(self.book, 0, self.position)
+        self.read_so_far = search.get_text(self.book, self.start, self.position)
 
     def all(self) -> list[Callable]:
         return [self.search_passages, self.find_person, self.read_paragraphs, self.chapter_summary]
 
     def show(self, first: int, last: int) -> str:
         """The paragraphs with their numbers. Every text of the book goes through here."""
-        numbers = range(max(first, 0), min(last, self.position) + 1)
+        numbers = range(max(first, self.start), min(last, self.position) + 1)
         return "\n".join(f"[{n}] {' '.join(self.book['paragraphs'][n]['original'])}" for n in numbers)
 
     def show_passages(self, chunks: list[dict]) -> str:
@@ -33,7 +34,7 @@ class BookTools:
         return "\n\n".join(self.show(c["first"], c["last"]) for c in chunks)[:MOST_CHARACTERS]
 
     def read_chunks(self) -> list[int]:
-        return [i for i, chunk in enumerate(self.chunks) if chunk["first"] <= self.position]
+        return [i for i, chunk in enumerate(self.chunks) if self.start <= chunk["first"] <= self.position]
 
     def search_passages(self, query: str) -> str:
         """Finds the passages that fit best to a question or a description. Use it first for most questions.
@@ -68,9 +69,9 @@ class BookTools:
             first: number of the first paragraph
             last: number of the last paragraph
         """
-        first, last = max(int(first), 0), int(last)
+        first, last = max(int(first), self.start), int(last)
         if first > min(last, self.position):
-            return f"There is nothing to read there. The paragraphs read so far are 0 to {self.position}."
+            return f"There is nothing to read there. The paragraphs read so far are {self.start} to {self.position}."
         return self.show(first, min(last, first + MOST_PARAGRAPHS - 1))[:MOST_CHARACTERS]
 
     def chapter_summary(self, chapter: int) -> str:
@@ -79,7 +80,8 @@ class BookTools:
         Args:
             chapter: number of the chapter, counted from 1
         """
-        finished = [c for c in self.book["chapters"] if c["parts"][-1][1] <= self.position]
+        finished = [c for c in self.book["chapters"]
+                    if self.start <= c["parts"][0][0] and c["parts"][-1][1] <= self.position]
         if not 1 <= int(chapter) <= len(finished):
             titles = ", ".join(f"{n} = {c['title']}" for n, c in enumerate(finished, 1))
             return f"This chapter is not finished yet. Finished so far: {titles or 'none'}."

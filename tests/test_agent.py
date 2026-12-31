@@ -50,6 +50,17 @@ def test_no_tool_shows_later_text(tiny_book, position):
     assert [bool(re.search(r"summary\d", s)) for s in shown[-3:]] == [n <= finished for n in (1, 2, 3)]
 
 
+def test_a_preface_can_not_give_the_story_away(tiny_book):
+    book = search.load_book("1")[0]
+    book["chapters"][0]["title"] = "Opening"  # the first four paragraphs
+    for position in (2, 7):
+        tools = BookTools("1", position)
+        shown = [tools.search_passages("x"), tools.find_person("Anna"), tools.read_paragraphs(0, 9), tools.recent()]
+        assert all(int(n) >= 4 for text in shown for n in re.findall(r"word(\d+)", text))
+    assert "summary2" in tools.chapter_summary(1)  # the first real chapter
+    assert real_quotes([{"paragraph": 1, "text": "I found word1 there."}], tools) == []
+
+
 def test_nonsense_gets_a_short_error_and_no_crash(tiny_book):
     tools = BookTools("1", 5)
     assert "word0" in tools.read_paragraphs(-5, 2)
