@@ -3,6 +3,7 @@ import re
 from collections import Counter, defaultdict
 
 from simplifier import llm
+from simplifier.simplify import shorten, speech_continues
 
 TITLE = (r"(?:Mr|Mrs|Ms|Dr|St|Miss|Sir|Lady|Lord|Captain|Colonel|Major|Madame|Uncle|Aunt|Father|Mother|"
          r"Prince|Princess|Count|Countess)")
@@ -22,6 +23,18 @@ GROUP_PROMPT = """You get the capitalised names from one novel, each with how of
 PERSON = llm.make_object(name={"type": "string"}, full_name={"type": "string"},
                          gender={"type": "string", "enum": ["m", "f", ""]},
                          forms=llm.make_list({"type": "string"}))
+
+PRONOUNS = {"he": "m", "him": "m", "his": "m", "she": "f", "her": "f", "hers": "f"}
+MENTION = re.compile(rf"\b(?:{'|'.join(PRONOUNS)})\b|"
+                     r"\b(?:the|this|that) (?:(?!an? )[a-z-]+ ){0,2}(?:man|woman|girl|boy|lady|gentleman|fellow|doctor|priest|"
+                     r"clergyman|servant|landlady|landlord|officer|student|stranger|child|widow|banker)\b", re.I)
+SPEECH_VERB = re.compile(r"\b(?:said|asked|cried|replied|answered|returned|exclaimed|whispered|muttered|murmured|added|"
+                         r"observed|remarked|continued|began|repeated|inquired|shouted|called|declared|interrupted|"
+                         r"went on|wept|sobbed|sighed|groaned|screamed|yelled|roared|laughed|begged|urged|stopped|thought|"
+                         r"reflected|resumed|explained|protested|agreed|announced|gasped|pleaded|growled|put in)\b")
+QUESTIONS_AT_ONCE = 20
+WHO_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun, a name or a description of a person: choose the character it refers to. For [n:his] and [n:her] choose the owner: in "his mother" it is the son, not the mother. [n:SPEECH] stands before a paragraph of speech: choose the character who speaks it. Use unknown if the text does not make it clear.
+Characters in this chapter: """
 
 
 def find_forms(text: str) -> list[tuple[str, int]]:
@@ -100,3 +113,125 @@ def name_marks(sentences: list[str], characters: list[dict]) -> tuple[list, list
             else:
                 unsure.append([number, *match.span(), ids])
     return sure, unsure
+
+
+def needs_speaker(paragraph: str) -> bool:
+    outside = re.sub(r"“[^”]*(?:”|$)", " ", paragraph)
+    return "“" in paragraph and not SPEECH_VERB.search(outside)
+
+
+def find_mentions(sentence: str, characters: list[dict]) -> tuple[list, list]:
+    """Names that are certain, and [start, end, kind, possible characters] for everything else."""
+    sure, unsure = name_marks([sentence], characters)
+    open_mentions = [[start, end, "name", [c for c in characters if c["id"] in ids]] for _, start, end, ids in unsure]
+    taken = [(m[1], m[2]) for m in sure + unsure]
+    for match in MENTION.finditer(sentence):
+        if any(match.start() < end and start < match.end() for start, end in taken):
+            continue
+        gender = PRONOUNS.get(match[0].lower())
+        possible = [c for c in characters if not gender or c["gender"] in (gender, "")]
+        if possible:
+            open_mentions.append([*match.span(), "pronoun" if gender else "description", possible])
+    return sure, sorted(open_mentions, key=lambda m: m[0])
+
+
+def mark_people(book: dict, characters: list[dict], part_limit: int | None, think: bool = True) -> None:
+    """Fills "marks" and "speaker" of every paragraph."""
+    paragraphs, passages, chosen = book["paragraphs"], [], []
+    parts_left = part_limit or len(paragraphs)
+    for chapter in book["chapters"]:
+        parts = chapter["parts"][:parts_left]
+        parts_left -= len(parts)
+        if parts:
+            numbers = range(parts[0][0], parts[-1][1] + 1)
+            passages += make_passages(paragraphs, numbers, characters)
+            chosen += numbers
+
+    llm.run_all("Who is meant", lambda passage: resolve(passage, paragraphs, think), passages)
+    for number in chosen:
+        mark_short_text(paragraphs[number], characters)
+
+
+def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict]) -> list[dict]:
+    """Marks the certain names of a chapter, and cuts it into passages with about 20 questions each."""
+    sure, unsure = name_marks([s for n in numbers for s in paragraphs[n]["original"]], everyone)
+    present = {m[3] for m in sure} | {id_ for m in unsure for id_ in m[3]}
+    characters = [c for c in everyone if c["id"] in present]
+    cast = "; ".join(" = ".join(dict.fromkeys([c["name"], *c["forms"]])) for c in characters)
+
+    passages, lines, questions, before = [], [], [], ""
+    for number in numbers:
+        paragraph = paragraphs[number]
+        paragraph["marks"], paragraph["speaker"] = {"original": [], "short": []}, None
+        if not questions:
+            lines = []
+        for index, sentence in enumerate(paragraph["original"]):
+            if not lines:  # a new passage starts here
+                earlier = [paragraphs[n]["original"] for n in range(max(numbers[0], number - 3), number)]
+                before = "\n".join(" ".join(s) for s in [*earlier, paragraph["original"][:index]])
+            if not lines or index == 0:
+                lines.append("")
+            if index == 0 and characters and needs_speaker(" ".join(paragraph["original"])):
+                questions.append((number, None, characters))
+                lines[-1] = f"[{len(questions)}:SPEECH] "
+
+            names, mentions = find_mentions(sentence, characters)
+            paragraph["marks"]["original"] += [[index, *mark[1:]] for mark in names]
+            position = 0
+            for start, end, kind, possible in mentions:
+                questions.append((number, (index, start, end, kind), possible))
+                lines[-1] += f"{sentence[position:start]}[{len(questions)}:{sentence[start:end]}]"
+                position = end
+            lines[-1] += sentence[position:] + " "
+
+            if len(questions) >= QUESTIONS_AT_ONCE:
+                passages.append({"cast": cast, "before": before, "text": "\n".join(lines), "questions": questions})
+                lines, questions = [], []
+    if questions:
+        passages.append({"cast": cast, "before": before, "text": "\n".join(lines), "questions": questions})
+    return passages
+
+
+def resolve(passage: dict, paragraphs: list[dict], think: bool) -> None:
+    ids = [{c["name"]: c["id"] for c in possible} for _, _, possible in passage["questions"]]
+    user = f"The text before:\n{passage['before']}\n\nThe passage:\n{passage['text'].strip()}"
+    schema = llm.choices([[*names, "unknown"] for names in ids])
+    answer = llm.ask(WHO_PROMPT + passage["cast"], user, schema, think=think) or {}
+    for n, (number, place, _) in enumerate(passage["questions"], 1):
+        character = ids[n - 1].get(answer.get(str(n)))
+        if character and place:
+            index, start, end, kind = place
+            paragraphs[number]["marks"]["original"].append([index, start, end, character, kind])
+        elif character:
+            paragraphs[number]["speaker"] = character
+    for number in {q[0] for q in passage["questions"]}:
+        paragraphs[number]["marks"]["original"].sort()
+
+
+def mark_short_text(paragraph: dict, characters: list[dict]) -> None:
+    """The short sentences inherit the answers, if they are the same everywhere in the original sentence."""
+    marks, first, inside_speech = [], 0, False
+    known = {(index, start): character for index, start, _, character, _ in paragraph["marks"]["original"]}
+
+    def meaning(sentence: str, start: int, end: int) -> str:
+        text = sentence[start:end].lower()
+        return PRONOUNS.get(text, text)
+
+    for index, sentence in enumerate(paragraph["original"]):
+        answers = defaultdict(set)
+        for start, end, _, _ in find_mentions(sentence, characters)[1]:
+            answers[meaning(sentence, start, end)].add(known.get((index, start)))
+        short = shorten(sentence, inside_speech)
+        for new_index, new in enumerate(short, first):
+            sure, mentions = find_mentions(new, characters)
+            marks += [[new_index, *mark[1:]] for mark in sure]
+            for start, end, kind, _ in mentions:
+                found = answers[meaning(new, start, end)]
+                if len(found) == 1 and None not in found:
+                    marks.append([new_index, start, end, *found, kind])
+        if short == [sentence]:  # nothing changed, so every mark still fits
+            marks = [m for m in marks if m[0] != first]
+            marks += [[first, *m[1:]] for m in paragraph["marks"]["original"] if m[0] == index]
+        first += len(short)
+        inside_speech = speech_continues(sentence, inside_speech)
+    paragraph["marks"]["short"] = sorted(marks)

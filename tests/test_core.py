@@ -1,6 +1,8 @@
-from simplifier import llm
+import numpy as np
+
+from simplifier import llm, search
 from simplifier.clean import build_book, split_into_parts
-from simplifier.people import find_forms, group_forms, name_marks
+from simplifier.people import find_forms, group_forms, name_marks, needs_speaker
 from simplifier.simplify import accept_word, keeps_content, pieces, shorten
 from simplifier.vocabulary import is_uncommon, measure
 
@@ -105,3 +107,37 @@ def test_bad_rewrites_are_refused():
     assert not keeps_content(original, ["The old man had lost his son in the war.", "He walked slowly to the gate.",
                                         "Love, vanity and money ruined marriage in those days."])
     assert accept_word("forlorn", "sad") and not accept_word("sad", "forlorn")
+
+
+def test_only_speech_without_a_speaker_needs_one():
+    assert needs_speaker("“No!”")
+    assert needs_speaker("“This goes on in the next paragraph.")
+    assert not needs_speaker("“No!” cried John.")
+    assert not needs_speaker("“I am ill,” he muttered, “very ill.”")
+    assert not needs_speaker("He went home.")
+
+
+def test_who_is_never_sees_later_text():
+    texts = ["John is a baker.", "Mary sings.", "John buys bread.", "John is the murderer."]
+    chunks = [{"first": i, "last": i, "text": t} for i, t in enumerate(texts)]
+    vectors = np.ones((4, 2), dtype=np.float32)
+    found = search.passages(chunks, vectors, np.ones(2), ["John"], limit=2)
+    assert [c["first"] for c in found] == [0, 1, 2]
+    assert search.passages(chunks, vectors, np.ones(2), ["John"], limit=0) == chunks[:1]
+
+
+def test_a_name_on_its_first_appearance_uses_only_the_text_up_to_there(monkeypatch):
+    texts = ["It rained.", "John came in.", "John is a murderer.", "Mary cried.", "John ran away."]
+    book = {"paragraphs": [{"original": [t]} for t in texts], "chapters": [{"parts": [[0, 2], [3, 4]]}]}
+    people = [{"id": "c1", "name": "John", "forms": ["John", "Johnny"]}, {"id": "c2", "name": "Mary", "forms": ["Mary"]}]
+    asked = []
+    monkeypatch.setattr(search, "load_book", lambda book_id: (book, people))
+    monkeypatch.setattr(search, "load_index", lambda book_id: (search.build_chunks(book), np.ones((2, 2))))
+    monkeypatch.setattr(llm, "embed", lambda texts: np.ones((1, 2)))
+    monkeypatch.setattr(llm, "cached", lambda *a, **k: None)
+    monkeypatch.setattr(llm, "ask", lambda system, user, schema, think=False: asked.append(user) or {"answer": "John loves Mary."})
+    first = search.who_is("1", "c1", 2)
+    assert first["first_seen"] == 1 and "John came in." in asked[0] and "murderer" not in asked[0] and "Johnny" not in asked[0]
+    assert first["answer"] == search.NOT_YET      # the answer names Mary, who has not appeared yet
+    search.who_is("1", "c1", 4)
+    assert "murderer" in asked[1] and "ran away" not in asked[1]

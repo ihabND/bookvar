@@ -10,7 +10,9 @@ import random
 import sys
 from pathlib import Path
 
-from simplifier import clean, llm, people, simplify, vocabulary
+import numpy as np
+
+from simplifier import clean, llm, people, search, simplify, vocabulary
 
 DATA = Path("data")
 
@@ -61,7 +63,33 @@ def print_samples(paragraphs: list[dict]) -> None:
     print("\nModern words:", {old: new for p in paragraphs for old, new in p["words"].items()})
 
 
-def prepare(book_id: str, part_limit: int | None) -> None:
+def print_marks(paragraphs: list[dict]) -> None:
+    marks = [(p, mark) for p in paragraphs for mark in p["marks"]["original"] if mark[4] != "name"]
+    marks += [(p, None) for p in paragraphs if p["speaker"]]
+    for paragraph, mark in random.Random(1).sample(marks, min(30, len(marks))):
+        if mark:
+            index, start, end, character, _ = mark
+            sentence = paragraph["original"][index]
+            print(f"{character}: {sentence[:start]}[{sentence[start:end]}]{sentence[end:]}")
+        else:
+            print(f"{paragraph['speaker']} says: {' '.join(paragraph['original'])[:150]}")
+
+
+def add_summaries(book: dict, chapters: list[dict]) -> None:
+    texts = [search.get_text(book, c["parts"][0][0], c["parts"][-1][1]) for c in chapters]
+    for chapter, summary in zip(chapters, llm.run_all("Summaries", simplify.summarise, texts)):
+        chapter["summary"] = summary
+
+
+def prepare_notes(book: dict, characters: list[dict], parts: list[list[int]], think: bool) -> None:
+    """Asks "who is this?" for every character in every part, so that readers get the answer at once."""
+    np.save(DATA / book["id"] / "vectors.npy", llm.embed([c["text"] for c in search.build_chunks(book)]))
+    questions = [(person["id"], last) for first, last in parts for person in characters
+                 if search.mentions(search.get_text(book, first, last), person["forms"])]
+    llm.run_all("Character notes", lambda q: search.who_is(book["id"], *q, think=think), questions)
+
+
+def prepare(book_id: str, part_limit: int | None, think: bool) -> None:
     folder = DATA / book_id
     book = load_or_build(book_id, folder)
     parts = sum(len(c["parts"]) for c in book["chapters"])
@@ -83,16 +111,27 @@ def prepare(book_id: str, part_limit: int | None) -> None:
     if part_limit:
         print_samples(paragraphs)
 
+    people.mark_people(book, characters, part_limit, think)
+    save(book, folder)
+    if part_limit:
+        print_marks(paragraphs)
+
+    add_summaries(book, [c for c in book["chapters"] if c["parts"][0] in chosen_parts])
+    save(book, folder)
+    prepare_notes(book, characters, chosen_parts, think)
+    print("Ready to read.")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Prepare a Project Gutenberg book.")
     parser.add_argument("book", type=int, help="the number in the book's Gutenberg address, such as 11")
     parser.add_argument("--claude", action="store_true", help="use Claude instead of Ollama (costs money)")
     parser.add_argument("--parts", type=int, help="prepare only the first parts, as a trial")
+    parser.add_argument("--fast", action="store_true", help="skip the model's thinking time (more mistakes)")
     args = parser.parse_args()
     llm.use_claude = args.claude
     try:
-        prepare(str(args.book), args.parts)
+        prepare(str(args.book), args.parts, think=not args.fast)
     except llm.NotAvailable as problem:
         sys.exit(str(problem))
     finally:

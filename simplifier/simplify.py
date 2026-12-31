@@ -1,4 +1,4 @@
-"""Splits long sentences and finds modern words for old ones."""
+"""Splits long sentences, finds modern words for old ones, and summarises chapters."""
 import re
 import threading
 from collections import Counter
@@ -27,6 +27,7 @@ It is NOT the same if: a different person does something, a "not" or "never" was
 These are fine: more sentences, a repeated subject, simpler grammar, old words that stayed.
 First write in one short line each what the original says and what the new version says about who does what. Then name the problem, or leave it empty. Then decide."""
 WORDS_PROMPT = """You replace difficult or old-fashioned words with common modern ones. For each numbered word marked like [3:word], give one replacement of one or two everyday words that fits the sentence in the same grammatical form and keeps the meaning in this context. If the word is already easy, or no common word fits, repeat the original word."""
+SUMMARY_PROMPT = """Summarise this chapter for readers with a short attention span, in 80 to 120 words. Use short sentences, only everyday words, and the present tense. Use only this chapter."""
 
 TEXT = {"type": "string"}
 SENTENCES = llm.make_object(sentences=llm.make_list(TEXT))
@@ -48,6 +49,13 @@ def pieces(sentence: str, inside_speech: bool = False) -> list[str]:
             cuts |= set(match.span())
     cuts = sorted(cuts)
     return [sentence[a:b] for a, b in zip(cuts, cuts[1:])]
+
+
+def speech_continues(sentence: str, inside_speech: bool) -> bool:
+    """Whether the next sentence is still inside the quote marks."""
+    if "“" in sentence or "”" in sentence:
+        return sentence.rfind("“") > sentence.rfind("”")
+    return inside_speech
 
 
 def shorten(sentence: str, inside_speech: bool = False) -> list[str]:
@@ -112,8 +120,7 @@ def shorten_paragraph(paragraph: dict) -> list[str]:
     short, inside_speech = [], False
     for sentence in paragraph["original"]:
         short += shorten(sentence, inside_speech)
-        if "“" in sentence or "”" in sentence:
-            inside_speech = sentence.rfind("“") > sentence.rfind("”")
+        inside_speech = speech_continues(sentence, inside_speech)
     return short
 
 
@@ -157,3 +164,8 @@ def modern_words(paragraphs: list[dict], forms: set[str]) -> None:
                     paragraphs[paragraph]["words"][old] = new
 
     llm.run_all("Modern words", replace_block, blocks)
+
+
+def summarise(chapter_text: str) -> str:
+    answer = llm.ask(SUMMARY_PROMPT, chapter_text, llm.make_object(summary=TEXT))
+    return answer["summary"] if answer else ""

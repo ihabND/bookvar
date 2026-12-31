@@ -92,7 +92,7 @@ def read_json(text: str) -> dict | None:
 def call_ollama(system: str, user: str, schema: dict, think: bool) -> dict | None:
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     options = {**OPTIONS, "num_predict": 10000 if think else 3000}
-    if len(user) > 20000:  # only the character list is this long
+    if len(user) > 20000:  # the character list and long chapters
         options |= {"num_ctx": 32768, "num_predict": 16000}
     try:
         response = ollama.chat(model=MODEL, messages=messages, format=schema, think=think, options=options)
