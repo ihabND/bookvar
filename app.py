@@ -21,18 +21,33 @@ def without_words(vocabulary: dict) -> dict:
     return {key: value for key, value in vocabulary.items() if key != "words"}
 
 
+def chapter_name(book: dict, chapter: dict) -> str:
+    """Many books have the name of the chapter in the line after "Chapter I"."""
+    line = book["paragraphs"][chapter["parts"][0][0]]["original"]
+    return line[0] if len(line) == 1 and len(line[0].split()) <= 12 and line[0][-1] not in ".,;:”" else ""
+
+
+@app.middleware("http")
+async def always_fresh(request, call_next):
+    """The browser asks each time if a file has changed, so nobody sees an old version."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/api/books")
 def list_books() -> list[dict]:
     ids = sorted(int(path.parent.name) for path in search.DATA.glob("*/vectors.npy"))  # the last step writes it
     books = [load(book_id)[0] for book_id in ids]
     return [{"id": b["id"], "title": b["title"], "author": b["author"], "chapters": len(b["chapters"]),
-             "vocabulary": without_words(b["vocabulary"])} for b in books]
+             "paragraphs": len(b["paragraphs"]), "vocabulary": without_words(b["vocabulary"])} for b in books]
 
 
 @app.get("/api/books/{book_id}")
 def get_book(book_id: int) -> dict:
     book, characters = load(book_id)
-    return {"id": book["id"], "title": book["title"], "author": book["author"], "chapters": book["chapters"],
+    chapters = [chapter | {"name": chapter_name(book, chapter)} for chapter in book["chapters"]]
+    return {"id": book["id"], "title": book["title"], "author": book["author"], "chapters": chapters,
             "characters": characters}
 
 

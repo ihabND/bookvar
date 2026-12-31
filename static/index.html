@@ -6,47 +6,61 @@
 <title>Book Simplifier</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("reader-settings") || "{}").theme || "cream";</script>
 </head>
 <body class="library">
 <main>
-  <h1>Books</h1>
+  <h1>Your books</h1>
   <div id="books"></div>
 </main>
 <script type="module">
 const make = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
-const percent = share => `${(share * 100).toFixed(1)}%`;
+const number = value => value.toLocaleString("en");
 
-function makeCard(book) {
-  const v = book.vocabulary, card = make("article"), position = localStorage.getItem(`position:${book.id}`);
-  const link = make("a", position ? "Continue reading" : "Start reading", {href: `reader.html?book=${book.id}`, className: "button"});
-  const facts = make("ul");
-  for (const fact of [
-    `About ${Math.max(1, Math.round(v.total / 200 / 60))} hours to read, ${book.chapters} chapters`,
-    `${v.unique.toLocaleString("en")} different words, ${percent(v.hard_share)} of the text is hard words`,
-    `Variety ${Math.round(v.variety * 100)} out of 100: how many of 500 words in a row are different`,
-    `${v.average_sentence} words in an average sentence`]) facts.append(make("li", fact));
-  const words = make("details"), list = make("div");
-  words.append(make("summary", "All words, hardest first"), list);
-  words.addEventListener("toggle", () => showWords(book.id, list, 200), {once: true});
-  card.append(make("h2", book.title), make("p", book.author), facts, link, words);
-  return card;
+function makeBook(book, index) {
+  const row = make("article"), position = Number(localStorage.getItem(`position:${book.id}`)), names = make("div", "", {className: "names"});
+  names.append(make("h2", book.title), make("p", book.author));
+  if (position) names.append(make("p", `${Math.round(position / book.paragraphs * 100)}% read`, {className: "muted"}));
+  row.append(make("div", book.title[0], {className: `cover cover-${index % 5}`, ariaHidden: "true"}), names,
+             make("a", position ? "Continue" : "Read", {href: `reader.html?book=${book.id}`, className: "button primary"}));
+
+  const about = make("details"), content = make("div", "", {className: "about"});
+  about.append(make("summary", "About this book"), content);
+  about.addEventListener("toggle", () => showStats(book, content), {once: true});
+  row.append(about);
+  return row;
 }
 
-async function showWords(id, list, limit) {
-  const words = await (await fetch(`/api/books/${id}/words`)).json(), table = make("table"), head = table.createTHead().insertRow();
+async function showStats(book, content) {
+  const v = book.vocabulary, minutes = v.total / 200, stats = make("dl");
+  for (const [value, label] of [
+    [minutes < 60 ? `${Math.round(minutes)} min` : `${(minutes / 60).toFixed(minutes < 600 ? 1 : 0)} hours`, "reading time"],
+    [book.chapters, "chapters"], [number(v.unique), "different words"], [`${(v.hard_share * 100).toFixed(1)}%`, "hard words"],
+    [`${Math.round(v.variety * 100)} of 100`, "word variety"], [v.average_sentence, "words per sentence"]]) {
+    const stat = make("div");
+    stat.append(make("dt", label), make("dd", value));
+    stats.append(stat);
+  }
+  const words = await (await fetch(`/api/books/${book.id}/words`)).json(), chips = make("p", "", {className: "chips"});
+  chips.append(...words.slice(0, 18).map(([word]) => make("span", word)));
+  const all = make("button", `See all ${number(words.length)} words`, {onclick: () => all.replaceWith(makeTable(words))});
+  content.replaceChildren(stats, make("h3", "Hardest words"), chips, all);
+}
+
+function makeTable(words) {
+  const box = make("div", "", {className: "table", tabIndex: 0}), table = make("table"), head = table.createTHead().insertRow();
   for (const title of ["Word", "Times used", "Difficulty"]) head.append(make("th", title, {scope: "col"}));
   const body = table.createTBody();
-  for (const [word, count, , level] of words.slice(0, limit)) {
+  for (const [word, count, , level] of words) {
     const row = body.insertRow();
     for (const value of [word, count, level]) row.append(make("td", value));
   }
-  list.replaceChildren(table);
-  if (words.length > limit) list.append(make("button", `Show all ${words.length} words`, {onclick: () => showWords(id, list, Infinity)}));
+  box.append(table);
+  return box;
 }
 
-document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("settings") || "{}").theme || "cream";
 const books = await (await fetch("/api/books")).json();
-document.querySelector("#books").replaceChildren(...(books.length ? books.map(makeCard)
+document.querySelector("#books").replaceChildren(...(books.length ? books.map(makeBook)
   : [make("p", "No book is ready yet. Prepare one with: python prepare.py 11")]));
 </script>
 </body>
