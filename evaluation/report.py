@@ -8,6 +8,7 @@ from statistics import mean, median
 RESULTS = Path("eval/results")
 LIMITS = Path("eval/limits.json")
 PAGE = Path("docs/results.md")
+MISTAKES = 30  # at most, for each run on the page. The files have all of them
 SECRETS = "Secrets kept"  # here nothing less than everything is good enough
 
 
@@ -85,7 +86,10 @@ purpose, and versions with exactly the same words."""),
 these paragraphs. The agent can search again."""),
     "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
 story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
-wrong without the limit. The same model that answers also judges, so read this together with the check by a person."""),
+wrong without the limit. The same model that answers also judges, so read this together with the check by a person.
+
+Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
+of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22."""),
     "answers": ("The same answers, judged by a person", "One person read every answer of the agent that said something. Refusals need no judge."),
 }
 
@@ -107,6 +111,23 @@ def row(m: dict, model: str) -> str:
     return f"| {m['label']} | {model} | {m['right']:,} of {m['total']:,} | {percent(m['right'], m['total'])} | {limits}|"
 
 
+def mistakes(run: dict) -> list[str]:
+    """Wrong results in full, so that everybody can see what kind of mistakes there are."""
+    found = []
+    for d in run["details"]:
+        if run["name"] == "people":
+            label = d["label"] if isinstance(d["label"], list) else [d["label"]]
+            shown, right = d["ours"] or "nobody", " or ".join(filter(None, label)) or "nobody"
+            found.append(f"**{d['book']}**, {d['kind']}: “{d['text'][:200]}” The app says {shown}, the label says {right}.")
+        elif run["name"].startswith("meaning"):
+            found.append(f"**{d['kind']}**: “{d['original']}” became “{' '.join(d['new'])}”")
+        elif not d["good"] and run["name"] == "search":
+            found.append(f"**{d['question']}**")
+        elif not d["good"] and d["way"] == "agent":
+            found.append(f"**{d['question']}** Right: {d['fact']} The answer was: {d['answer']}")
+    return ["- " + " ".join(text.split()) for text in found]
+
+
 def write_page() -> None:
     page = [INTRO]
     for name, (title, text) in SECTIONS.items():
@@ -116,6 +137,10 @@ def write_page() -> None:
         page += [row(m, run["model"]) for run in runs for m in run["measurements"]]
         if name == "questions":
             page += ["\n| Way | Model | Model calls | Tokens per question | Usual time |", "|---|---|---|---|---|", *cost_rows(runs)]
+        for run in runs:
+            if wrong := mistakes(run):
+                some = wrong[:MISTAKES]
+                page += [f"\n<details><summary>Mistakes of {run['model']}: {len(some)} of {len(wrong)}</summary>\n", *some, "\n</details>"]
         page.append(f"\nMeasured on {', '.join(sorted({run['date'] for run in runs}))}.\n")
     PAGE.write_text("\n".join(page), encoding="utf-8", newline="\n")
     print("saved in", PAGE)

@@ -95,10 +95,14 @@ def test_the_results_page_shows_model_sample_and_range(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(report, "PAGE", tmp_path / "results.md")
     spent = {"calls": 2, "input_tokens": 1000, "output_tokens": 50, "seconds": 20.0}
-    report.save("questions", "big:1b", [report.measurement("Questions answered, agent", 15, 22)], [{"way": "agent"} | spent])
+    report.save("questions", "big:1b", [report.measurement("Questions answered, agent", 15, 22)], [
+        {"way": "agent", "good": good, "question": question, "fact": "Bob", "answer": "Anna did it."} | spent
+        for good, question in ((True, "Who came?"), (False, "Who took it?"))])
     report.save("search", "bge-m3", [report.measurement("One search finds the right passage", 0, 0)], [])
     report.write_page()
     page = report.PAGE.read_text(encoding="utf-8")
     assert "| Questions answered, agent | big:1b | 15 of 22 | 68% | 47% to 84% |" in page
     assert "| agent | big:1b | 2 | 1,050 | 20 s |" in page
     assert "| One search finds the right passage | bge-m3 | 0 of 0 | no examples | |" in page
+    assert "- **Who took it?** Right: Bob The answer was: Anna did it." in page
+    assert "Who came?" not in page
