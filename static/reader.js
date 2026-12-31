@@ -353,6 +353,91 @@ document.addEventListener("selectionchange", () => {
 });
 $("#ask").onclick = () => explain(selected);
 
+// ---------- Questions ----------
+
+// The last paragraph that ends on the page. If one paragraph fills the page, it is this one.
+function lastRead() {
+  const view = page.getBoundingClientRect();
+  const ended = [...page.querySelectorAll(".paragraph")].filter(box => {
+    const end = [...box.getClientRects()].at(-1);
+    return end.right <= view.right + 1 && end.bottom <= view.bottom + 1;
+  });
+  return Math.max(current, Number(ended.at(-1)?.dataset.number || 0));
+}
+
+let returnTo = null;  // before looking at a quote: the reader's place, and the last paragraph read
+async function goTo(number) {
+  stopListening();
+  const inText = number >= shown[0].first && number <= parts[shown.at(-1).number][1];
+  if (inText) goToParagraph(number);
+  else await openPart(parts.findIndex(([first, last]) => first <= number && number <= last), number);
+}
+
+async function showQuote(number) {
+  returnTo ??= {place: current, read: lastRead()};
+  $("#return").hidden = false;
+  if (isNarrow()) openPanel("questions", false);
+  await goTo(number);
+  const box = page.querySelector(`[data-number="${number}"]`);
+  box.classList.add("found");
+  setTimeout(() => box.classList.remove("found"), 3000);
+}
+$("#return").onclick = async () => { $("#return").hidden = true; await goTo(returnTo.place); returnTo = null; };
+
+async function* readLines(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let rest = "", done = false; !done;) {
+    const chunk = await reader.read(), lines = (rest + (chunk.value || "")).split("\n");
+    rest = lines.pop();
+    done = chunk.done;
+    yield* lines.map(line => JSON.parse(line));
+  }
+}
+
+async function askBook(question) {
+  const box = make("article"), steps = make("ol"), add = (...content) => box.append(make(...content));
+  const say = text => steps.append(make("li", text));
+  box.append(make("h3", question), steps);
+  $("#answers").prepend(box);
+  say("Thinking about your question…");
+  try {
+    const response = await fetch(`/api/books/${bookId}/ask`, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question, paragraph: returnTo?.read ?? lastRead()})});
+    if (!response.ok) throw new Error("This question can't be asked here.");
+    let answered = false;
+    for await (const {step, error, answer, quotes} of readLines(response)) {
+      if (error) throw new Error(error);
+      if (step) { say(`${step}…`); continue; }
+      answered = true;
+      steps.remove();
+      add("p", answer);
+      for (const {paragraph, text} of quotes) {
+        const quote = make("button", `“${text}”`, {className: "quote", onclick: () => showQuote(paragraph)});
+        quote.append(make("small", `Show it in ${book.chapters.find(c => c.parts.at(-1)[1] >= paragraph).title}`));
+        box.append(quote);
+      }
+      add("p", "Written by AI from what you have read so far. It can be wrong.", {className: "note"});
+    }
+    if (!answered) throw new Error("The answer stopped. Please ask again.");
+  } catch (error) {
+    steps.remove();
+    add("p", error.message);
+  }
+}
+
+$("#question-form").onsubmit = async event => {
+  event.preventDefault();
+  const question = $("#question").value.trim(), button = $("#question-form button");
+  if (!question || button.disabled) return;
+  button.disabled = true;
+  $("#question").value = "";
+  await askBook(question);
+  button.disabled = false;
+};
+$("#question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("#question-form").requestSubmit(); }
+});
+
 // ---------- Listening ----------
 
 const audio = new Audio();
@@ -417,33 +502,37 @@ $("#try-voice").onclick = () => say("Hello! This is how I read a book to you.");
 $("#next").onclick = () => turn(1);
 $("#back").onclick = () => turn(-1);
 
-// On small screens the table of contents and the settings lie over the text, one at a time.
+// On small screens the panels lie over the text, one at a time. The settings and the questions share a place.
+const PANELS = ["sidebar", "settings", "questions"];
 const isNarrow = () => innerWidth <= 900;
 function openPanel(name, open) {
-  if (open && isNarrow()) for (const other of ["sidebar", "settings"]) if (other !== name) openPanel(other, false);
+  if (open) for (const other of PANELS)
+    if (other !== name && !$(`#${other}`).hidden && (isNarrow() || (name !== "sidebar" && other !== "sidebar"))) openPanel(other, false);
   $(`#${name}`).hidden = !open;
   $(`#toggle-${name}`).setAttribute("aria-expanded", open);
   document.documentElement.dataset[name] = open ? "open" : "closed";
   if (part) { const place = current; applyLook(); goToParagraph(place); }
 }
-for (const name of ["sidebar", "settings"]) $(`#toggle-${name}`).onclick = () => {
+for (const name of PANELS) $(`#toggle-${name}`).onclick = () => {
   openPanel(name, $(`#${name}`).hidden);
+  if (name === "questions" && !$("#questions").hidden) $("#question").focus();
   if (!isNarrow()) localStorage.setItem("sidebar", document.documentElement.dataset.sidebar);
 };
-$("#close-settings").onclick = () => { openPanel("settings", false); $("#toggle-settings").focus(); };
+for (const name of ["settings", "questions"]) $(`#close-${name}`).onclick = () => { openPanel(name, false); $(`#toggle-${name}`).focus(); };
 $("#reading").addEventListener("click", event => {  // a tap next to the open panel only closes it
-  if (!isNarrow() || event.target.closest("header") || ($("#sidebar").hidden && $("#settings").hidden)) return;
+  if (!isNarrow() || event.target.closest("header") || PANELS.every(name => $(`#${name}`).hidden)) return;
   event.stopPropagation();
-  for (const name of ["sidebar", "settings"]) openPanel(name, false);
+  for (const name of PANELS) openPanel(name, false);
 }, true);
 
 document.addEventListener("keydown", event => {
-  if ($("#popup").open || event.ctrlKey || event.altKey || event.metaKey || event.target.closest("input")) return;
+  if ($("#popup").open || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === "Escape") { hideBubble(); for (const name of ["settings", "questions"]) if (!$(`#${name}`).hidden) $(`#close-${name}`).click(); }
+  if (event.target.closest("input, textarea")) return;
   const step = {ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1}[event.key];
   if (step) { event.preventDefault(); turn(step); }
   const lines = {ArrowDown: 1, ArrowUp: -1}[event.key];
   if (lines && !isPaged()) { event.preventDefault(); page.scrollTop += lines * 80; }
-  if (event.key === "Escape") { hideBubble(); if (!$("#settings").hidden) $("#close-settings").click(); }
   if (event.key === "Enter" && event.target.closest(".who, .new")) explainWord(event.target);
   if (event.key === " " && !event.target.closest("button, a")) { event.preventDefault(); listen(); }
 });

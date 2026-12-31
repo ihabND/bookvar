@@ -1,12 +1,15 @@
 """The reader. Start it with: uvicorn app:app"""
+import json
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, StringConstraints
 
-from simplifier import admin, dictionary, llm, people, search, speech, tracing
+from simplifier import admin, agent, dictionary, llm, people, search, speech, tracing
+from simplifier.tools import BookTools
 
 tracing.start()
 app = FastAPI(title="Book Simplifier", lifespan=admin.lifespan)
@@ -90,6 +93,32 @@ def who(book_id: int, name: Annotated[str, Query(max_length=200)], paragraph: An
         return search.who_is(str(book_id), name, paragraph)
     except llm.NotAvailable as problem:
         raise HTTPException(503, str(problem)) from None
+
+
+class Question(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+    paragraph: Annotated[int, Field(ge=0)]  # the last one that has been read
+
+
+@app.post("/api/books/{book_id}/ask")
+def ask(book_id: int, asked: Question) -> StreamingResponse:
+    """One JSON object per line: first the steps, then the answer or an error."""
+    book, _ = load(book_id)
+    if asked.paragraph >= len(book["paragraphs"]):
+        raise HTTPException(404, "There is no such paragraph.")
+    try:
+        tools = BookTools(str(book_id), asked.paragraph)
+    except FileNotFoundError:
+        raise HTTPException(404, "This book has not been prepared yet.") from None
+
+    def lines():
+        try:
+            for event in agent.answer(asked.question, tools):
+                yield json.dumps(event) + "\n"
+        except llm.NotAvailable as problem:
+            yield json.dumps({"error": str(problem)}) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
 @app.get("/api/define")

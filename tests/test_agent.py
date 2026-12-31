@@ -1,9 +1,12 @@
 import json
 import re
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
+from fastapi.testclient import TestClient
 
+from app import app
 from simplifier import llm, search
 from simplifier.agent import answer, real_quotes
 from simplifier.tools import BookTools
@@ -101,3 +104,31 @@ def test_nothing_the_reader_sees_names_a_later_person(tiny_book, play):
     events = list(answer("Who is the thief?", BookTools("1", 5)))
     assert "Bob" not in str(events) and "Anna" in str(events)
     assert events[-1]["answer"] == search.NOT_YET
+
+
+@pytest.fixture
+def client():
+    return TestClient(app, base_url="http://127.0.0.1")
+
+
+def test_bad_questions_are_refused_before_a_model_runs(tiny_book, client, play):
+    asked = play(steps=[[]], final={})
+    for question in ("", "   ", "a" * 301):
+        assert client.post("/api/books/1/ask", json={"question": question, "paragraph": 3}).status_code == 422
+    assert client.post("/api/books/1/ask", json={"question": "Who?", "paragraph": 99}).status_code == 404
+    assert client.post("/api/books/2/ask", json={"question": "Who?", "paragraph": 0}).status_code == 404
+    assert not asked
+
+
+def test_a_missing_ollama_gives_a_clear_message(tiny_book, client, tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    monkeypatch.setattr(llm.ollama, "chat", Mock(side_effect=ConnectionError("refused")))
+    lines = client.post("/api/books/1/ask", json={"question": "Who is Anna?", "paragraph": 3}).text.splitlines()
+    assert "Ollama did not answer" in json.loads(lines[-1])["error"]
+
+
+def test_every_question_starts_with_a_search(tiny_book, play):
+    asked = play(steps=[[]], final={"answer": "Anna.", "quotes": [{"paragraph": 2, "text": "I found word2 there."}]})
+    events = list(answer("Who found it?", BookTools("1", 5)))
+    assert events[0] == {"step": "Searching what you have read"}
+    assert "word5" in asked[0][-1]["content"]  # the model sees what the search found before it decides

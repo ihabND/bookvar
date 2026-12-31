@@ -9,7 +9,7 @@ from simplifier.search import NOT_YET
 from simplifier.tools import BookTools
 
 MOST_ROUNDS = 6
-STEP_PROMPT = """A reader is in the middle of a novel and asks a question about it. Use the tools to find the paragraphs that answer the question. The tools show only what the reader has read so far. Use only what the tools show, never anything you know from elsewhere. If a search does not help, try other words, look up a person, or read the paragraphs around a passage. As soon as you have found the answer, stop calling tools and write "done". Also stop if the text read so far does not answer the question."""
+STEP_PROMPT = """A reader is in the middle of a novel and asks a question about it. Your task is to find the paragraphs that answer the question. You do not answer it yourself. Every tool shows only what the reader has read so far, and one search is rarely enough. Look at what the tools have shown. If it does not fully answer the question, call another tool: search with other words, look up a person, read the paragraphs around a passage, or read the summary of a chapter. Never use anything you know from elsewhere. Write "done" and call no tool when the paragraphs that answer the question have been shown, or when three different tries have not helped."""
 ANSWER_PROMPT = f"""A reader is in the middle of a novel and asks a question about it. First copy one to three short quotes from the paragraphs that answer the question. Copy them word for word, each from one paragraph, with the number of the paragraph. Then answer in one to three short sentences with everyday words. Use only the text below. Never add anything you know from elsewhere. If the text does not answer the question, give no quotes and answer: {NOT_YET}"""
 QUOTE = llm.make_object(paragraph={"type": "integer"}, text={"type": "string"})
 ANSWER = llm.make_object(quotes=llm.make_list(QUOTE), answer={"type": "string"})
@@ -70,13 +70,13 @@ def call_tool(name: str, arguments: dict, tools: BookTools) -> tuple[str, str]:
 
 def look_and_answer(question: str, tools: BookTools) -> Iterator[dict]:
     with tracing.span("ask the book"):
-        texts = [f"The last text the reader has read:\n{tools.recent()}"]
+        recent = f"The last paragraphs the reader has read:\n{tools.recent()}"
+        texts = [recent]
         messages = [{"role": "system", "content": STEP_PROMPT},
-                    {"role": "user", "content": f"{texts[0]}\n\nQuestion: {question}"}]
-        for _ in range(MOST_ROUNDS):
-            step = llm.next_step(messages, tools.all())
-            if not step["calls"]:
-                break
+                    {"role": "user", "content": f"{recent}\n\nQuestion: {question}"}]
+        # The first search is always the question itself. Without it, the model often stopped before it had looked.
+        step = {"content": "", "calls": [{"name": "search_passages", "arguments": {"query": question}}]}
+        for remaining in reversed(range(MOST_ROUNDS + 1)):
             calls = [{"function": call} for call in step["calls"]]
             messages.append({"role": "assistant", "content": step["content"], "tool_calls": calls})
             for call in step["calls"]:
@@ -85,6 +85,9 @@ def look_and_answer(question: str, tools: BookTools) -> Iterator[dict]:
                 if shown:
                     texts.append(text)
                     yield {"step": shown}
+            step = llm.next_step(messages, tools.all()) if remaining else {"calls": []}
+            if not step["calls"]:
+                break
         yield {"step": "Writing the answer"}
         yield final_answer(question, list(dict.fromkeys(texts)), tools)
 
