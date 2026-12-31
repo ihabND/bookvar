@@ -1,3 +1,4 @@
+from time import sleep
 from unittest.mock import Mock
 
 import pytest
@@ -55,6 +56,45 @@ def test_the_check_can_be_stopped_and_continued(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _: next(replies))
     labels.ask("meaning", items, "Same meaning?")
     assert labels.load("meaning") == {"a": True, "b": False}
+
+
+def test_claude_can_choose_the_next_tool(tmp_path, monkeypatch):
+    def search_passages(query: str) -> str:
+        """Finds passages."""
+    def read_paragraphs(first: int, last: int) -> str:
+        """Reads paragraphs."""
+    asked = []
+    def call_claude(system, user, schema):
+        asked.append((system, user, schema))
+        llm.count_tokens(100, 10)
+        return {"calls": [{"name": "read_paragraphs", "arguments": {"first": 3, "last": 5}}]}
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    monkeypatch.setattr(llm, "call_claude", call_claude)
+    monkeypatch.setattr(llm.ollama, "chat", Mock(side_effect=AssertionError("Ollama was called")))
+    messages = [{"role": "system", "content": "Find it."}, {"role": "user", "content": "Question: Who?"},
+                {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_passages", "arguments": {"query": "who"}}}]},
+                {"role": "tool", "tool_name": "search_passages", "content": "[3] It was Sonia."}]
+    with llm.only(llm.CLAUDE_MODEL):
+        for _ in range(2):  # the second time from the stored answers
+            step = llm.next_step(messages, [search_passages, read_paragraphs])
+            assert step == {"content": "", "calls": [{"name": "read_paragraphs", "arguments": {"first": 3, "last": 5}}]}
+    (system, user, schema), = asked
+    assert "Find it." in system and "Reads paragraphs." in system
+    assert user.index("Who?") < user.index('search_passages({"query": "who"})') < user.index("[3] It was Sonia.")
+    first = schema["properties"]["calls"]["items"]["anyOf"][1]
+    assert first["properties"]["name"] == {"const": "read_paragraphs"}
+    assert first["properties"]["arguments"]["properties"] == {"first": {"type": "integer"}, "last": {"type": "integer"}}
+
+
+def test_each_question_has_its_own_tokens(monkeypatch):
+    monkeypatch.setattr(llm, "use_claude", True)  # many at once
+    def work(tokens):
+        with llm.counted() as own:
+            llm.count_tokens(tokens, 1)
+            sleep(0.05)
+            llm.count_tokens(tokens, 1)
+        return own["input_tokens"], own["calls"]
+    assert llm.run_all("Test", work, [1, 10, 100]) == [(2, 2), (20, 2), (200, 2)]
 
 
 def test_repaired_sentences_are_checked_in_both_versions(tmp_path, monkeypatch, capsys):

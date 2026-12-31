@@ -11,7 +11,8 @@ import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
-from contextvars import copy_context
+from contextvars import ContextVar, copy_context
+from inspect import cleandoc, signature
 from threading import Lock
 
 import httpx
@@ -35,6 +36,7 @@ stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
 offline = settings.DEMO  # only stored answers, no model is called
 usage = Counter()  # calls, stored answers, tokens and seconds since the start
 usage_lock = Lock()
+own_usage = ContextVar("own_usage", default=None)  # the same for one task, while others run at the same time
 plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
 
 
@@ -70,6 +72,18 @@ def refuse_if_offline() -> None:
 def count(**numbers: float) -> None:
     with usage_lock:
         usage.update(numbers)
+        if (own := own_usage.get()) is not None:
+            own.update(numbers)
+
+
+@contextmanager
+def counted():
+    """Gives a counter with the calls, tokens and seconds of what happens inside."""
+    before = own_usage.set(own := Counter())
+    try:
+        yield own
+    finally:
+        own_usage.reset(before)
 
 
 def count_tokens(read: int | None, written: int | None) -> None:
@@ -130,35 +144,61 @@ def ask(system: str, user: str, schema: dict, think: bool = False, purpose: str 
 
 def next_step(messages: list[dict], tools: list) -> dict:
     """Lets the model call tools: {"content": str, "calls": [{"name", "arguments"}]}. No calls means it is done."""
-    with tracing.span("next step", **{"app.purpose": "next step", "gen_ai.request.model": MODEL}) as span:
-        key = make_key(MODEL, messages, [[tool.__name__, tool.__doc__] for tool in tools])
+    model = CLAUDE_MODEL if use_claude else MODEL
+    with tracing.span("next step", **{"app.purpose": "next step", "gen_ai.request.model": model}) as span:
+        key = make_key(model, messages, [[tool.__name__, tool.__doc__] for tool in tools])
         stored = load(key)
         span.set_attribute("app.stored", stored is not None)
         if stored:
             count(stored=1)
             return json.loads(stored)
         refuse_if_offline()
-        options, start = {**OPTIONS, "num_predict": 1000}, time.perf_counter()
-        if sum(len(message["content"]) for message in messages) > 40000:
-            options["num_ctx"] = 32768
-        try:
-            response = ollama.chat(model=MODEL, messages=messages, tools=tools, think=False, options=options)
-        except OLLAMA_PROBLEMS as problem:
-            raise ollama_problem(problem) from None
+        start = time.perf_counter()
+        step = claude_step(messages, tools) if use_claude else ollama_step(messages, tools)
         count(seconds=time.perf_counter() - start)
-        count_tokens(response.prompt_eval_count, response.eval_count)
-        calls = [{"name": call.function.name, "arguments": dict(call.function.arguments)}
-                 for call in response.message.tool_calls or []]
-        step = {"content": response.message.content or "", "calls": calls}
         store(key, json.dumps(step))
         return step
 
 
-def run_all(label: str, function, items: list, one_by_one: bool = False) -> list:
+def ollama_step(messages: list[dict], tools: list) -> dict:
+    options = {**OPTIONS, "num_predict": 1000}
+    if sum(len(message["content"]) for message in messages) > 40000:
+        options["num_ctx"] = 32768
+    try:
+        response = ollama.chat(model=MODEL, messages=messages, tools=tools, think=False, options=options)
+    except OLLAMA_PROBLEMS as problem:
+        raise ollama_problem(problem) from None
+    count_tokens(response.prompt_eval_count, response.eval_count)
+    calls = [{"name": call.function.name, "arguments": dict(call.function.arguments)}
+             for call in response.message.tool_calls or []]
+    return {"content": response.message.content or "", "calls": calls}
+
+
+def claude_step(messages: list[dict], tools: list) -> dict:
+    """Claude Code answers one question at a time, so it gets everything so far as text and names the next calls."""
+    kinds, options = {str: "string", int: "integer"}, []
+    for tool in tools:
+        arguments = {name: {"type": kinds[p.annotation]} for name, p in signature(tool).parameters.items()}
+        options.append(make_object(name={"const": tool.__name__}, arguments=make_object(**arguments)))
+    system = "\n\n".join([messages[0]["content"], "Your tools:", *(f"{t.__name__}: {cleandoc(t.__doc__)}" for t in tools),
+                          "Give the calls that you want to make next. An empty list means that you are done."])
+    lines = []
+    for message in messages[1:]:
+        if message["role"] == "tool":
+            lines.append(f"{message['tool_name']} showed:\n{message['content']}")
+        elif message["role"] == "user":
+            lines.append(message["content"])
+        for call in message.get("tool_calls", []):
+            lines.append(f"You called {call['function']['name']}({json.dumps(call['function']['arguments'], ensure_ascii=False)})")
+    answer = call_claude(system, "\n\n".join(lines), make_object(calls=make_list({"anyOf": options})))
+    return {"content": "", "calls": answer["calls"] if answer else []}
+
+
+def run_all(label: str, function, items: list) -> list:
     """Calls function for every item: many at once with Claude, one after another with Ollama."""
     results = []
     print(f"{label}: 0 of {len(items)}", end="", flush=True)
-    with tracing.span(label), ThreadPoolExecutor(CLAUDE_AT_ONCE if use_claude and not one_by_one else 1) as pool:
+    with tracing.span(label), ThreadPoolExecutor(CLAUDE_AT_ONCE if use_claude else 1) as pool:
         contexts = [copy_context() for _ in items]  # so that the calls belong to this span
         for result in pool.map(lambda context, item: context.run(function, item), contexts, items):
             results.append(result)

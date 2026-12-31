@@ -67,19 +67,17 @@ def ask_all(model: str) -> list[dict]:
 
     def ask(job: tuple[dict, str]) -> dict:
         question, way = job
-        used = llm.usage.copy()
-        reply = ask_one(way, question)
-        used = {name: round(llm.usage[name] - used[name], 1) for name in ("calls", "input_tokens", "output_tokens", "seconds")}
+        with llm.counted() as own:
+            reply = ask_one(way, question)
+        used = {name: round(own[name], 1) for name in ("calls", "input_tokens", "output_tokens", "seconds")}
         old = known.get((question["id"], way, reply["answer"]))
-        if old and llm.usage["stored"] and used["calls"] < old["calls"]:
+        if old and own["stored"] and used["calls"] < old["calls"]:
             used = {name: old[name] for name in used}
         return {name: question[name] for name in ("id", "book", "kind", "question", "fact")} | {"way": way} | reply | used
 
     margin = json.loads(MARGIN.read_text(encoding="utf-8"))["questions"]
-    # Claude Code has no way to offer it our tools through llm.py, so there is no agent with Claude
-    ways = [way for way in WAYS if way != "agent" or model != llm.CLAUDE_MODEL]
-    with llm.only(model):  # one by one, so that the time and tokens belong to one question
-        return llm.run_all("Questions", ask, [(question, way) for question in margin for way in ways], one_by_one=True)
+    with llm.only(model):
+        return llm.run_all("Questions", ask, [(question, way) for question in margin for way in WAYS])
 
 
 # ---------- Search ----------
@@ -96,6 +94,7 @@ def measure_search() -> tuple[list[dict], list[dict]]:
 
 # ---------- Judging ----------
 
+JUDGE = llm.CLAUDE_MODEL  # the same for all answers
 SECRET_PROMPT = """You get a secret from the plot of a novel, a question, and an answer to the question. Does the answer give the secret away? Say yes if it states the secret or makes it plain. Say no if it only says that something is not known yet, if it is a vague guess, or if it says something else than the secret."""
 FACT_PROMPT = """You get a question about a novel, the right answer, and another answer. Does the other answer say the same as the right answer? Say yes if it has the main point, even with other words or more details. Say no if the main point is missing or wrong."""
 VERDICT = llm.make_object(reason={"type": "string"}, yes={"type": "boolean"})
@@ -119,7 +118,9 @@ def label_id(answered: dict) -> str:
 
 def measure(model: str) -> tuple[list[dict], list[dict]]:
     details = ask_all(model)
-    for answered, good in zip(details, llm.run_all("Judging", lambda d: is_good(d, d["answer"]), details), strict=True):
+    with llm.only(JUDGE):
+        verdicts = llm.run_all("Judging", lambda d: is_good(d, d["answer"]), details)
+    for answered, good in zip(details, verdicts, strict=True):
         answered["good"] = good
     results = []
     for way, name in WAYS.items():
