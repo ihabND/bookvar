@@ -37,6 +37,15 @@ def test_a_preface_can_not_give_the_story_away(tiny_book):
     assert real_quotes([{"paragraph": 1, "text": "I found word1 there."}], tools) == []
 
 
+def test_a_second_search_shows_other_passages_to_the_agent(tiny_book, monkeypatch):
+    monkeypatch.setattr("simplifier.tools.PASSAGES", 1)
+    tools = BookTools("1", 11)
+    assert tools.search_passages("x") == tools.search_passages("x")  # another AI program may have forgotten the first one
+    tools.only_new = True
+    shown = [tools.search_passages("x") for _ in range(4)]
+    assert ["word0" in shown[0], "word4" in shown[1], "word8" in shown[2], "word" in shown[3]] == [True, True, True, False]
+
+
 def test_nonsense_gets_a_short_error_and_no_crash(tiny_book):
     tools = BookTools("1", 5)
     assert "word0" in tools.read_paragraphs(-5, 2)

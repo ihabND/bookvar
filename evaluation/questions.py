@@ -80,6 +80,18 @@ def ask_all(model: str) -> list[dict]:
         return llm.run_all("Questions", ask, [(question, way) for question in margin for way in WAYS])
 
 
+# ---------- Search ----------
+
+def measure_search() -> tuple[list[dict], list[dict]]:
+    """Does one search show a paragraph that answers the question? The paragraphs were chosen by hand."""
+    details = []
+    for q in search.read_json(Path("eval/search_questions.json")):
+        shown = BookTools(q["book"], q["position"]).search_passages(q["question"])
+        numbers = {int(n) for n in re.findall(r"^\[(\d+)\]", shown, re.M)}
+        details.append({"question": q["question"], "good": bool(numbers & set(q["paragraphs"])), "right": q["paragraphs"]})
+    return [measurement("One search finds the right passage", sum(d["good"] for d in details), len(details))], details
+
+
 # ---------- Judging ----------
 
 SECRET_PROMPT = """You get a secret from the plot of a novel, a question, and an answer to the question. Does the answer give the secret away? Say yes if it states the secret or makes it plain. Say no if it only says that something is not known yet, if it is a vague guess, or if it says something else than the secret."""

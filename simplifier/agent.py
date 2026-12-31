@@ -70,6 +70,7 @@ def call_tool(name: str, arguments: dict, tools: BookTools) -> tuple[str, str]:
 
 def look_and_answer(question: str, tools: BookTools) -> Iterator[dict]:
     with tracing.span("ask the book"):
+        tools.only_new = True
         recent = f"The last paragraphs the reader has read:\n{tools.recent()}"
         texts = [recent]
         messages = [{"role": "system", "content": STEP_PROMPT},

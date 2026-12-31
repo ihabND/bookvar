@@ -6,6 +6,7 @@ python evaluate.py people --model NAME     asks this Ollama model again for the 
 python evaluate.py check meaning           shows you 51 sentences with their short version, and saves what you say
 python evaluate.py meaning                 counts your answers
 python evaluate.py meaning --model NAME    tests this model's own meaning check with sentences broken on purpose
+python evaluate.py search                  asks 16 questions, and checks if one search finds the right passage
 python evaluate.py questions --model NAME  asks 49 questions about five novels in three ways, and lets the model judge
 python evaluate.py check answers           shows you the agent's answers, and saves what you say
 python evaluate.py answers                 counts your answers, and compares them with the judging model
@@ -76,7 +77,7 @@ def measure_people(model: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["data", "people", "meaning", "questions", "answers", "check", "limits"])
+    parser.add_argument("what", choices=["data", "people", "meaning", "search", "questions", "answers", "check", "limits"])
     parser.add_argument("checked", nargs="?", choices=["meaning", "answers"], default="meaning", help="what you want to check")
     parser.add_argument("--set", action="store_true", help="make new limits")
     parser.add_argument("--model", help="an Ollama model that answers instead of the stored answers")
@@ -92,6 +93,8 @@ def main() -> None:
         report.save("meaning-check", args.model, *meaning.test_the_check(args.model))
     elif args.what == "meaning":
         report.save("meaning", "as prepared", *meaning.by_hand())
+    elif args.what == "search":
+        report.save("search", llm.EMBEDDING_MODEL, *questions.measure_search())
     elif args.what == "questions":
         report.save("questions", args.model or llm.MODEL, *questions.measure(args.model or llm.MODEL))
     elif args.what == "answers":
