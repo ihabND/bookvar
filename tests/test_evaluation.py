@@ -85,6 +85,6 @@ def test_a_worse_result_is_noticed(tmp_path, monkeypatch):
     report.set_limits()
     assert report.below_limits() == []
     report.save("people", "m", [report.measurement("Names", 86, 100), report.measurement("Secrets kept", 26, 27)], [])
-    assert [problem.split(":")[0] for problem in report.below_limits()] == ["Secrets kept"]
+    assert [problem.split(":")[0] for problem in report.below_limits()] == ["Secrets kept (m)"]
     report.save("people", "m", [report.measurement("Names", 80, 100)], [])  # a measurement that is gone is a problem too
     assert len(report.below_limits()) == 2
