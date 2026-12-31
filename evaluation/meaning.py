@@ -10,9 +10,22 @@ from pathlib import Path
 from evaluation import labels
 from evaluation.report import measurement
 from simplifier import llm, search
-from simplifier.simplify import MAX_WORDS, pieces, same_meaning, speech_continues, split_text
+from simplifier.simplify import (
+    MAX_WORDS,
+    SENTENCES,
+    SPEECH_PROMPT,
+    SPLIT_PROMPT,
+    keeps_content,
+    pieces,
+    same_meaning,
+    speech_continues,
+    split_text,
+    torn_apart,
+)
 
 PAIRS = Path("eval/meaning_pairs.json")
+REPAIRS = Path("eval/repaired_pairs.json")
+REPAIRED = 15
 HOW_MANY = {"2554": 13, "4217": 13, "43": 13, "11": 12}
 QUESTION = "Does the short version mean the same?"
 BROKEN_OF_EACH_KIND = UNCHANGED = 30
@@ -57,25 +70,63 @@ def choose_pairs() -> list[dict]:
             chosen += found
     finally:
         llm.offline = False
+    return shuffle_and_save(chosen, PAIRS)
+
+
+def shuffle_and_save(chosen: list[dict], path: Path) -> list[dict]:
     random.Random(7).shuffle(chosen)
-    PAIRS.parent.mkdir(parents=True, exist_ok=True)
-    PAIRS.write_text(json.dumps(chosen, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(chosen, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return chosen
 
 
-def check() -> None:
+def choose_repairs() -> list[dict]:
+    """Sentences that the rule against torn connections has changed, each in its old and its new version."""
+    if REPAIRS.exists():
+        return json.loads(REPAIRS.read_text(encoding="utf-8"))
+    found, kept = [], 0
+    llm.offline = True
+    try:
+        for book_id in HOW_MANY:
+            book = search.load_book(book_id)[0]
+            for id_, original, is_speech in long_pieces(book):
+                first = llm.cached(SPLIT_PROMPT + (SPEECH_PROMPT if is_speech else ""), original, SENTENCES)
+                old = [s.strip(" “”") for s in first["sentences"] if s.strip(" “”")] if first else []
+                if not old or not torn_apart(original, old) or not keeps_content(original, old) or not same_meaning(original, old)[0]:
+                    continue  # readers never saw it
+                new = split_text(original, is_speech)
+                if letters(original) == letters(" ".join(new)):
+                    kept += 1
+                    continue
+                pair = {"book": book["title"], "original": original}
+                found.append([{"id": f"{id_}-old", **pair, "new": old}, {"id": f"{id_}-new", **pair, "new": list(new)}])
+    finally:
+        llm.offline = False
+    print(f"The rule changed {len(found) + kept} sentences, and {kept} of them kept their wording")
+    return shuffle_and_save(sum(random.Random(7).sample(found, min(len(found), REPAIRED)), []), REPAIRS)
+
+
+def check(name: str) -> None:
     items = [{"id": p["id"], "text": f"ORIGINAL ({p['book']})\n{p['original']}\n\nSHORT VERSION\n"
-              + "\n".join(f"- {s}" for s in p["new"])} for p in choose_pairs()]
-    labels.ask("meaning", items, QUESTION)
+              + "\n".join(f"- {s}" for s in p["new"])} for p in choose(name)]
+    labels.ask(name, items, QUESTION)
 
 
-def by_hand() -> tuple[list[dict], list[dict]]:
-    pairs, said = choose_pairs(), labels.load("meaning")
+def choose(name: str) -> list[dict]:
+    return choose_pairs() if name == "meaning" else choose_repairs()
+
+
+def by_hand(name: str) -> tuple[list[dict], list[dict]]:
+    pairs, said = choose(name), labels.load(name)
     sure = [p for p in pairs if said.get(p["id"]) is not None]
     details = [{"kind": "meaning changed" if said[p["id"]] is False else "unsure", **p}
                for p in pairs if p["id"] in said and not said[p["id"]]]
     print(f"{len(said)} of {len(pairs)} examples are checked, {len(said) - len(sure)} of them unsure")
-    return [measurement("Short versions that keep the meaning", sum(said[p["id"]] for p in sure), len(sure))], details
+    groups = {"Short versions that keep the meaning": ""}
+    if name == "repaired":
+        groups = {"Torn sentences that keep the meaning, before the rule": "-old", "The same sentences, after the rule": "-new"}
+    answers = {label: [said[p["id"]] for p in sure if p["id"].endswith(ending)] for label, ending in groups.items()}
+    return [measurement(label, sum(right), len(right)) for label, right in answers.items()], details
 
 
 # ---------- The model's own check ----------

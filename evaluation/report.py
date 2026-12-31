@@ -80,6 +80,9 @@ SECTIONS = {
 2,000 words of a book. "As prepared" means the books as readers see them. They were mostly prepared with Claude Haiku 5.5.
 The other rows are models that run on one computer, asked again for the same text."""),
     "meaning": ("Do short sentences keep the meaning?", "Pairs of an original and its short version, chosen at random and checked by one person."),
+    "repaired": ("Does the rule against torn connections help?", """The first check showed that "so tired that he slept" can become "He was so tired. He slept." A rule now refuses this. Here
+is a random choice of the sentences that it changed. The person saw the old and the new versions mixed, without being told
+which is which."""),
     "meaning-check": ("Does the automatic check find mistakes?", """Every short version is checked by a model before readers see it. Here the check gets versions with a mistake put in on
 purpose, and versions with exactly the same words."""),
     "search": ("Search", """Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
@@ -119,7 +122,7 @@ def mistakes(run: dict) -> list[str]:
             label = d["label"] if isinstance(d["label"], list) else [d["label"]]
             shown, right = d["ours"] or "nobody", " or ".join(filter(None, label)) or "nobody"
             found.append(f"**{d['book']}**, {d['kind']}: “{d['text'][:200]}” The app says {shown}, the label says {right}.")
-        elif run["name"].startswith("meaning"):
+        elif run["name"] in ("meaning", "repaired", "meaning-check"):
             found.append(f"**{d['kind']}**: “{d['original']}” became “{' '.join(d['new'])}”")
         elif not d["good"] and run["name"] == "search":
             found.append(f"**{d['question']}**")
@@ -139,7 +142,7 @@ def write_page() -> None:
             page += ["\n| Way | Model | Model calls | Tokens per question | Usual time |", "|---|---|---|---|---|", *cost_rows(runs)]
         for run in runs:
             if wrong := mistakes(run):
-                some, what = wrong[:MISTAKES], "Mistakes and unsure cases" if name == "meaning" else "Mistakes"
+                some, what = wrong[:MISTAKES], "Mistakes and unsure cases" if name in ("meaning", "repaired") else "Mistakes"
                 page += [f"\n<details><summary>{what} of {run['model']}: {len(some)} of {len(wrong)}</summary>\n", *some, "\n</details>"]
         page.append(f"\nMeasured on {', '.join(sorted({run['date'] for run in runs}))}.\n")
     PAGE.write_text("\n".join(page), encoding="utf-8", newline="\n")

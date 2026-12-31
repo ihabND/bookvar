@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from evaluation import labels, questions, report
+from evaluation import labels, meaning, questions, report
 from evaluation.meaning import break_sentences
 from evaluation.report import interval, percent, show_range
 from simplifier import llm
@@ -55,6 +55,28 @@ def test_the_check_can_be_stopped_and_continued(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _: next(replies))
     labels.ask("meaning", items, "Same meaning?")
     assert labels.load("meaning") == {"a": True, "b": False}
+
+
+def test_repaired_sentences_are_checked_in_both_versions(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(meaning, "REPAIRS", tmp_path / "repaired.json")
+    monkeypatch.setattr(labels, "PATH", tmp_path / "labels.jsonl")
+    monkeypatch.setattr(meaning, "HOW_MANY", {"1": 1})
+    monkeypatch.setattr(meaning.search, "load_book", lambda _: ({"title": "Test"}, []))
+    torn, fine, kept = "He was so tired that he slept.", "He came home and he slept.", "It was so dark that he fell."
+    monkeypatch.setattr(meaning, "long_pieces", lambda _: [("a", torn, False), ("b", fine, False), ("c", kept, False)])
+    first = {torn: ["He was so tired.", "He slept."], fine: ["He came home.", "He slept."], kept: ["It was so dark.", "He fell."]}
+    monkeypatch.setattr(meaning.llm, "cached", lambda system, user, schema: {"sentences": first[user]})
+    monkeypatch.setattr(meaning, "same_meaning", lambda original, new: (True, ""))
+    monkeypatch.setattr(meaning, "split_text", lambda text, _: ("He was very tired.", "So he slept.") if text == torn else (text,))
+
+    pairs = meaning.choose_repairs()
+    assert {(p["id"], *p["new"]) for p in pairs} == {("a-old", "He was so tired.", "He slept."), ("a-new", "He was very tired.", "So he slept.")}
+    replies = {"He was so tired.": "n", "He was very tired.": "y"}
+    monkeypatch.setattr(labels, "ask", lambda name, items, question: labels.PATH.write_text("".join(
+        f'{{"set": "{name}", "id": "{p["id"]}", "label": {"true" if replies[p["new"][0]] == "y" else "false"}}}\n' for p in pairs)))
+    meaning.check("repaired")
+    results, details = meaning.by_hand("repaired")
+    assert [(m["right"], m["total"]) for m in results] == [(0, 1), (1, 1)] and [d["id"] for d in details] == ["a-old"]
 
 
 def test_the_reading_position_of_a_question():

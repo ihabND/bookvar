@@ -5,6 +5,8 @@ python evaluate.py people                  scores the prepared books: who speaks
 python evaluate.py people --model NAME     asks this Ollama model again for the first parts, and scores its answers
 python evaluate.py check meaning           shows you 51 sentences with their short version, and saves what you say
 python evaluate.py meaning                 counts your answers
+python evaluate.py check repaired          the same for 15 sentences that a new rule changed, in their old and new version
+python evaluate.py repaired                counts your answers
 python evaluate.py meaning --model NAME    tests this model's own meaning check with sentences broken on purpose
 python evaluate.py search                  asks 16 questions, and checks if one search finds the right passage
 python evaluate.py questions --model NAME  asks 49 questions about five novels in three ways, and lets the model judge
@@ -78,8 +80,8 @@ def measure_people(model: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["data", "people", "meaning", "search", "questions", "answers", "check", "report", "limits"])
-    parser.add_argument("checked", nargs="?", choices=["meaning", "answers"], default="meaning", help="what you want to check")
+    parser.add_argument("what", choices=["data", "people", "meaning", "repaired", "search", "questions", "answers", "check", "report", "limits"])
+    parser.add_argument("checked", nargs="?", choices=["meaning", "repaired", "answers"], default="meaning", help="what you want to check")
     parser.add_argument("--set", action="store_true", help="make new limits")
     parser.add_argument("--model", help="the model that answers instead of the stored answers. claude-haiku-5-5 counts towards your Claude plan")
     args = parser.parse_args()
@@ -90,11 +92,11 @@ def main() -> None:
     elif args.what == "people":
         measure_people(args.model)
     elif args.what == "check":
-        meaning.check() if args.checked == "meaning" else questions.check(args.model or llm.MODEL)
+        questions.check(args.model or llm.MODEL) if args.checked == "answers" else meaning.check(args.checked)
     elif args.what == "meaning" and args.model:
         report.save("meaning-check", args.model, *meaning.test_the_check(args.model))
-    elif args.what == "meaning":
-        report.save("meaning", "as prepared", *meaning.by_hand())
+    elif args.what in ("meaning", "repaired"):
+        report.save(args.what, "as prepared", *meaning.by_hand(args.what))
     elif args.what == "search":
         report.save("search", llm.EMBEDDING_MODEL, *questions.measure_search())
     elif args.what == "questions":
