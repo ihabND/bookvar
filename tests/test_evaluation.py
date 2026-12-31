@@ -92,6 +92,29 @@ def test_claude_can_choose_the_next_tool(tmp_path, monkeypatch):
     assert first["properties"]["arguments"]["properties"] == {"first": {"type": "integer"}, "last": {"type": "integer"}}
 
 
+def test_a_failed_call_is_repeated_and_never_counts(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    replies = iter([None, {"calls": []}, None, None])
+    monkeypatch.setattr(llm, "call_claude", lambda *a: next(replies))
+    stored = Mock()
+    monkeypatch.setattr(llm, "store", stored)
+    with llm.only(llm.CLAUDE_MODEL), llm.counted() as own:
+        llm.next_step([{"role": "system", "content": "s"}], [])
+        assert (stored.call_count, own["failed"]) == (1, 0)
+        assert llm.next_step([{"role": "system", "content": "t"}], [])["calls"] == []
+        assert (stored.call_count, own["failed"]) == (1, 1)
+
+    monkeypatch.setattr(llm, "ask", lambda *a, **k: llm.count(failed=1))
+    question = {"id": "q", "book": "treasure-island", "kind": "spoiler", "question": "Who?", "fact": "f"}
+    with pytest.raises(llm.NotAvailable):
+        questions.is_good(question, "It was Silver.")
+    monkeypatch.setattr(questions, "load_questions", lambda: [question])
+    monkeypatch.setattr(questions, "WAYS", ["alone"])
+    monkeypatch.setattr(questions, "ask_one", lambda *a: llm.count(failed=1) or {"answer": NOT_YET, "quotes": []})
+    with pytest.raises(llm.NotAvailable):
+        questions.ask_all("test")
+
+
 def test_each_question_has_its_own_tokens(monkeypatch):
     monkeypatch.setattr(llm, "use_claude", True)  # many at once
     def work(tokens):
@@ -165,10 +188,12 @@ def test_a_worse_result_is_noticed(tmp_path, monkeypatch):
 def test_the_results_page_shows_model_sample_and_range(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(report, "PAGE", tmp_path / "results.md")
-    spent = {"calls": 2, "input_tokens": 1000, "output_tokens": 50, "seconds": 20.0}
+    spent = {"calls": 2, "input_tokens": 1000, "output_tokens": 50, "seconds": 20.0, "stored": 0}
+    half_stored = spent | {"calls": 0, "input_tokens": 0, "stored": 2}
     report.save("questions", "big:1b", [report.measurement("Questions answered, agent", 15, 22)], [
         {"way": "agent", "good": good, "question": question, "fact": "Bob", "answer": "Anna did it."} | spent
-        for good, question in ((True, "Who came?"), (False, "Who took it?"))])
+        for good, question in ((True, "Who came?"), (False, "Who took it?"))] + [
+        {"way": "agent", "good": True, "question": "Who left?"} | half_stored])
     report.save("search", "bge-m3", [report.measurement("One search finds the right passage", 0, 0)], [])
     report.write_page()
     page = report.PAGE.read_text(encoding="utf-8")

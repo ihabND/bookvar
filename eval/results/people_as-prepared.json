@@ -16,7 +16,7 @@
   {
    "label": "Added speakers where PDNC has speech, Alice's Adventures in Wonderland",
    "right": 32,
-   "total": 44
+   "total": 42
   },
   {
    "label": "Speech without a named speaker that gets one, Alice's Adventures in Wonderland",
@@ -25,12 +25,12 @@
   },
   {
    "label": "He and she with the right name, Alice's Adventures in Wonderland",
-   "right": 76,
-   "total": 78
+   "right": 77,
+   "total": 79
   },
   {
    "label": "He and she that get a name, Alice's Adventures in Wonderland",
-   "right": 77,
+   "right": 78,
    "total": 78
   },
   {
@@ -40,8 +40,8 @@
   },
   {
    "label": "Hints that show only what the book has said, Crime and Punishment",
-   "right": 6267,
-   "total": 6267
+   "right": 6277,
+   "total": 6277
   },
   {
    "label": "Hints that show only what the book has said, A Portrait of the Artist as a Young Man",
@@ -60,22 +60,6 @@
   }
  ],
  "details": [
-  {
-   "book": "Alice's Adventures in Wonderland",
-   "kind": "not labelled as speech",
-   "paragraph": 6,
-   "ours": "Alice",
-   "label": [],
-   "text": "Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next. First, she tried to look down and make out what she was coming to, but it was too dark to see anything; then she looked at the sides of t"
-  },
-  {
-   "book": "Alice's Adventures in Wonderland",
-   "kind": "not labelled as speech",
-   "paragraph": 17,
-   "ours": "Alice",
-   "label": [],
-   "text": "However, this bottle was not marked “poison,” so Alice ventured to taste it, and finding it very nice, (it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toffee, and hot buttered toast,) she very soon finished it off."
-  },
   {
    "book": "Alice's Adventures in Wonderland",
    "kind": "not labelled as speech",

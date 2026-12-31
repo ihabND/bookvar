@@ -84,7 +84,8 @@ The other rows are models that run on one computer, asked again for the same tex
 is a random choice of the sentences that it changed. The person saw the old and the new versions mixed, without being told
 which is which."""),
     "meaning-check": ("Does the automatic check find mistakes?", """Every short version is checked by a model before readers see it. Here the check gets versions with a mistake put in on
-purpose, and versions with exactly the same words."""),
+purpose, and versions with exactly the same words. It finds these clear mistakes. The person above also found finer ones
+that it had let through."""),
     "search": ("Search", """Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
 these paragraphs. The agent can search again."""),
     "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
@@ -98,11 +99,13 @@ of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answe
 
 
 def cost_rows(runs: list[dict]) -> list[str]:
-    """What one question takes in each way."""
+    """What one question takes in each way. Answers that were stored before the run would look too cheap."""
     rows = []
     for run in runs:
         for way in dict.fromkeys(d["way"] for d in run["details"]):
-            asked = [d for d in run["details"] if d["way"] == way]
+            asked = [d for d in run["details"] if d["way"] == way and not d["stored"]]
+            if not asked:
+                continue
             tokens = mean(d["input_tokens"] + d["output_tokens"] for d in asked)
             rows.append(f"| {way} | {run['model']} | {mean(d['calls'] for d in asked):.2g} | {tokens:,.0f} "
                         f"| {median(d['seconds'] for d in asked):.0f} s |")

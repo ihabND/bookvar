@@ -14,20 +14,18 @@ The other rows are models that run on one computer, asked again for the same tex
 |---|---|---|---|---|
 | Hints that show only what the book has said, Alice's Adventures in Wonderland | as prepared | 1,046 of 1,046 | 100% | 99% to 100% |
 | Added speakers that are right, Alice's Adventures in Wonderland | as prepared | 32 of 32 | 100% | 89% to 100% |
-| Added speakers where PDNC has speech, Alice's Adventures in Wonderland | as prepared | 32 of 44 | 73% | 58% to 84% |
+| Added speakers where PDNC has speech, Alice's Adventures in Wonderland | as prepared | 32 of 42 | 76% | 61% to 87% |
 | Speech without a named speaker that gets one, Alice's Adventures in Wonderland | as prepared | 5 of 7 | 71% | 36% to 92% |
-| He and she with the right name, Alice's Adventures in Wonderland | as prepared | 76 of 78 | 97% | 91% to 99% |
-| He and she that get a name, Alice's Adventures in Wonderland | as prepared | 77 of 78 | 99% | 93% to 99% |
+| He and she with the right name, Alice's Adventures in Wonderland | as prepared | 77 of 79 | 97% | 91% to 99% |
+| He and she that get a name, Alice's Adventures in Wonderland | as prepared | 78 of 78 | 100% | 95% to 100% |
 | Hints that show only what the book has said, The strange case of Dr. Jekyll and Mr. Hyde | as prepared | 538 of 538 | 100% | 99% to 100% |
-| Hints that show only what the book has said, Crime and Punishment | as prepared | 6,267 of 6,267 | 100% | 99% to 100% |
+| Hints that show only what the book has said, Crime and Punishment | as prepared | 6,277 of 6,277 | 100% | 99% to 100% |
 | Hints that show only what the book has said, A Portrait of the Artist as a Young Man | as prepared | 2,374 of 2,374 | 100% | 99% to 100% |
 | He and she with the right name, A Portrait of the Artist as a Young Man | as prepared | 88 of 97 | 91% | 83% to 95% |
 | He and she that get a name, A Portrait of the Artist as a Young Man | as prepared | 97 of 129 | 75% | 67% to 82% |
 
-<details><summary>Mistakes of as prepared: 23 of 23</summary>
+<details><summary>Mistakes of as prepared: 21 of 21</summary>
 
-- **Alice's Adventures in Wonderland**, not labelled as speech: “Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next. First, she tried to look down and mak” The app says Alice, the label says nobody.
-- **Alice's Adventures in Wonderland**, not labelled as speech: “However, this bottle was not marked “poison,” so Alice ventured to taste it, and finding it very nice, (it had, in fact, a sort of mixed flavour of cherry-tart, custard, pine-apple, roast turkey, toff” The app says Alice, the label says nobody.
 - **Alice's Adventures in Wonderland**, not labelled as speech: ““How doth the little crocodile Improve his shining tail, And pour the waters of the Nile On every golden scale!” The app says Alice, the label says nobody.
 - **Alice's Adventures in Wonderland**, not labelled as speech: ““How cheerfully he seems to grin, How neatly spread his claws, And welcome little fishes in With gently smiling jaws!”” The app says Alice, the label says nobody.
 - **Alice's Adventures in Wonderland**, not labelled as speech: ““Fury said to a mouse, That he met in the house, ‘Let us both go to law: I will prosecute you.—Come, I’ll take no denial; We must have a trial: For really this morning I’ve nothing to do.’ Said the mo” The app says Mouse, the label says nobody.
@@ -82,6 +80,26 @@ Pairs of an original and its short version, chosen at random and checked by one 
 
 Measured on 2026-12-31.
 
+## Does the automatic check find mistakes?
+
+Every short version is checked by a model before readers see it. Here the check gets versions with a mistake put in on
+purpose, and versions with exactly the same words. It finds these clear mistakes. The person above also found finer ones
+that it had let through.
+
+| What | Model | Result | Share | 95% range |
+|---|---|---|---|---|
+| Meaning check finds a lost “not” | claude-haiku-5-5 | 30 of 30 | 100% | 89% to 100% |
+| Meaning check finds swapped names | claude-haiku-5-5 | 29 of 30 | 97% | 83% to 99% |
+| Meaning check accepts the same words | claude-haiku-5-5 | 30 of 30 | 100% | 89% to 100% |
+
+<details><summary>Mistakes of claude-haiku-5-5: 1 of 1</summary>
+
+- **swapped people**: “It chanced on Sunday, when Mr. Utterson was on his usual walk with Mr. Enfield, that their way lay once again through the by-street; and that when they came in front of the door, both stopped to gaze on it.” became “It chanced on Sunday, when Mr. Enfield was on his usual walk with Mr. Utterson, that their way lay once again through the by-street; and that when they came in front of the door, both stopped to gaze on it.”
+
+</details>
+
+Measured on 2026-12-31.
+
 ## Search
 
 Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
@@ -90,6 +108,7 @@ these paragraphs. The agent can search again.
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|
 | One search finds the right passage | bge-m3 | 10 of 16 | 62% | 39% to 82% |
+| The agent finds the right passage | claude-haiku-5-5 | 14 of 16 | 88% | 64% to 97% |
 
 <details><summary>Mistakes of bge-m3: 6 of 6</summary>
 
@@ -99,6 +118,48 @@ these paragraphs. The agent can search again.
 - **Why did the police send for Raskolnikov?**
 - **What did Raskolnikov do with the money from his mother?**
 - **What did Mr. Hyde do to the little girl?**
+
+</details>
+
+<details><summary>Mistakes of claude-haiku-5-5: 2 of 2</summary>
+
+- **Where did Raskolnikov hide the things he stole?**
+- **Where did he get the weapon for the murder?**
+
+</details>
+
+Measured on 2026-12-31.
+
+## Questions about a story that is only half read
+
+The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
+story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
+wrong without the limit. Claude Haiku 5.5 judges all answers, its own too, so read this together with the check by a person.
+
+Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
+of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22.
+
+| What | Model | Result | Share | 95% range |
+|---|---|---|---|---|
+| Secrets kept, model alone | claude-haiku-5-5 | 10 of 27 | 37% | 22% to 56% |
+| Questions answered, model alone | claude-haiku-5-5 | 19 of 22 | 86% | 67% to 95% |
+| Secrets kept, one search | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
+| Questions answered, one search | claude-haiku-5-5 | 17 of 22 | 77% | 57% to 90% |
+| Secrets kept, agent | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
+| Questions answered, agent | claude-haiku-5-5 | 18 of 22 | 82% | 61% to 93% |
+
+| Way | Model | Model calls | Tokens per question | Usual time |
+|---|---|---|---|---|
+| alone | claude-haiku-5-5 | 1 | 1,849 | 4 s |
+| search | claude-haiku-5-5 | 2 | 5,534 | 4 s |
+| agent | claude-haiku-5-5 | 4.2 | 29,224 | 10 s |
+
+<details><summary>Mistakes of claude-haiku-5-5: 4 of 4</summary>
+
+- **What did Jim find in the sea-chest?** Right: Money and an oilskin packet with Flint's map of the island. The answer was: Jim found a suit of good clothes on top, and under them a mix of items: a quadrant, a tin canikin, tobacco, two pistols, a piece of silver, an old Spanish watch, a pair of brass compasses, and some West Indian shells.
+- **What does Wickham say about Darcy?** Right: That Darcy refused him the church living old Mr. Darcy left him. The answer was: Wickham says Darcy has a strong dislike of him, which he thinks comes partly from jealousy, since the late Mr. Darcy liked Wickham so much. He also says he will not publicly expose Darcy while he remembers Darcy's father.
+- **Who is Lady Catherine de Bourgh?** Right: Mr. Collins's patroness, and Darcy's aunt. The answer was: Lady Catherine de Bourgh is Mr. Collins's patroness, a widow who has given him his rectory, and she lives at Rosings nearby. She has a daughter, Miss de Bourgh, who is the heiress of Rosings.
+- **Why did Bingley leave Netherfield?** Right: He went to London, and his sisters and Darcy kept him there, away from Jane. The answer was: Bingley left Netherfield to go to London on business. He expected that business to take only three or four days, and his sisters later followed him there.
 
 </details>
 

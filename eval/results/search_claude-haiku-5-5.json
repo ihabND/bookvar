@@ -1,0 +1,151 @@
+{
+ "name": "search",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-31",
+ "measurements": [
+  {
+   "label": "The agent finds the right passage",
+   "right": 14,
+   "total": 16
+  }
+ ],
+ "details": [
+  {
+   "question": "Where did Raskolnikov hide the things he stole?",
+   "good": false,
+   "right": [
+    627,
+    628,
+    629,
+    630
+   ]
+  },
+  {
+   "question": "What did Raskolnikov bring to the old woman on his first visit?",
+   "good": true,
+   "right": [
+    40
+   ]
+  },
+  {
+   "question": "Where did he get the weapon for the murder?",
+   "good": false,
+   "right": [
+    348
+   ]
+  },
+  {
+   "question": "How did Raskolnikov find out when the old woman would be alone?",
+   "good": true,
+   "right": [
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    294
+   ]
+  },
+  {
+   "question": "How does Sonia earn money for her family?",
+   "good": true,
+   "right": [
+    86,
+    93
+   ]
+  },
+  {
+   "question": "What did Raskolnikov dream about before the murder?",
+   "good": true,
+   "right": [
+    230,
+    235,
+    236,
+    242,
+    244,
+    252,
+    253
+   ]
+  },
+  {
+   "question": "Why did the police send for Raskolnikov?",
+   "good": true,
+   "right": [
+    551,
+    553
+   ]
+  },
+  {
+   "question": "Who bought new clothes for Raskolnikov while he was ill?",
+   "good": true,
+   "right": [
+    803,
+    805
+   ]
+  },
+  {
+   "question": "How did Marmeladov die?",
+   "good": true,
+   "right": [
+    1218,
+    1238,
+    1257,
+    1270
+   ]
+  },
+  {
+   "question": "What did Raskolnikov do with the money from his mother?",
+   "good": true,
+   "right": [
+    1303
+   ]
+  },
+  {
+   "question": "Whom did Raskolnikov want to marry before?",
+   "good": true,
+   "right": [
+    576
+   ]
+  },
+  {
+   "question": "Why is a house painter suspected of the murder?",
+   "good": true,
+   "right": [
+    861,
+    863,
+    865,
+    871,
+    879
+   ]
+  },
+  {
+   "question": "What did Mr. Hyde do to the little girl?",
+   "good": true,
+   "right": [
+    7
+   ]
+  },
+  {
+   "question": "How was Sir Danvers Carew killed?",
+   "good": true,
+   "right": [
+    95
+   ]
+  },
+  {
+   "question": "What is strange about Dr. Jekyll's will?",
+   "good": true,
+   "right": [
+    28
+   ]
+  },
+  {
+   "question": "How did Dr. Lanyon look when Utterson visited him?",
+   "good": true,
+   "right": [
+    153
+   ]
+  }
+ ]
+}

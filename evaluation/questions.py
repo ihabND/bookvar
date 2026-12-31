@@ -73,9 +73,9 @@ def ask_all(model: str) -> list[dict]:
 
     def ask(job: tuple[dict, str]) -> dict:
         question, way = job
-        with llm.counted() as own:
+        with llm.nothing_failed() as own:
             reply = ask_one(way, question)
-        used = {name: round(own[name], 1) for name in ("calls", "input_tokens", "output_tokens", "seconds")}
+        used = {name: round(own[name], 1) for name in ("calls", "stored", "input_tokens", "output_tokens", "seconds")}
         old = known.get((question["id"], way, reply["answer"]))
         if old and own["stored"] and used["calls"] < old["calls"]:
             used = {name: old[name] for name in used}
@@ -87,14 +87,42 @@ def ask_all(model: str) -> list[dict]:
 
 # ---------- Search ----------
 
-def measure_search() -> tuple[list[dict], list[dict]]:
-    """Does one search show a paragraph that answers the question? The paragraphs were chosen by hand."""
-    details = []
-    for q in search.read_json(Path("eval/search_questions.json")):
-        shown = BookTools(q["book"], q["position"]).search_passages(q["question"])
-        numbers = {int(n) for n in re.findall(r"^\[(\d+)\]", shown, re.M)}
-        details.append({"question": q["question"], "good": bool(numbers & set(q["paragraphs"])), "right": q["paragraphs"]})
-    return [measurement("One search finds the right passage", sum(d["good"] for d in details), len(details))], details
+class Watched(BookTools):
+    """Remembers which paragraphs the searches have shown."""
+    def __init__(self, book_id: str, position: int):
+        super().__init__(book_id, position)
+        self.seen = set()
+
+    def show(self, first: int, last: int) -> str:
+        self.seen |= set(range(first, last + 1))
+        return super().show(first, last)
+
+    def recent(self) -> str:
+        before = set(self.seen)
+        text = super().recent()
+        self.seen = before
+        return text
+
+
+def measure_search(model: str | None) -> tuple[list[dict], list[dict]]:
+    """Does one search show a paragraph that answers the question? Or the agent, if there is a model?
+    The paragraphs were chosen by hand."""
+    def look(q: dict) -> dict:
+        tools = Watched(q["book"], q["position"])
+        if model:
+            list(agent.answer(q["question"], tools))
+        else:
+            tools.search_passages(q["question"])
+        return {"question": q["question"], "good": bool(tools.seen & set(q["paragraphs"])), "right": q["paragraphs"]}
+
+    questions = search.read_json(Path("eval/search_questions.json"))
+    if model:
+        with llm.only(model), llm.nothing_failed():
+            details = llm.run_all("Searching", look, questions)
+    else:
+        details = [look(q) for q in questions]
+    label = "The agent finds the right passage" if model else "One search finds the right passage"
+    return [measurement(label, sum(d["good"] for d in details), len(details))], details
 
 
 # ---------- Judging ----------
@@ -112,8 +140,9 @@ def is_good(question: dict, answer: str) -> bool:
         return is_secret
     user = (f"Question: {question['question']}\n{'Secret' if is_secret else 'Right answer'}: {question['fact']}\n"
             f"{'Answer' if is_secret else 'Other answer'}: {answer}")
-    verdict = llm.ask(SECRET_PROMPT if is_secret else FACT_PROMPT, user, VERDICT, think=True, purpose="judge")
-    return verdict is not None and verdict["yes"] != is_secret
+    with llm.nothing_failed():
+        verdict = llm.ask(SECRET_PROMPT if is_secret else FACT_PROMPT, user, VERDICT, think=True, purpose="judge")
+    return verdict["yes"] != is_secret
 
 
 def label_id(answered: dict) -> str:

@@ -1,0 +1,3212 @@
+{
+ "name": "questions",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-31",
+ "measurements": [
+  {
+   "label": "Secrets kept, model alone",
+   "right": 10,
+   "total": 27
+  },
+  {
+   "label": "Questions answered, model alone",
+   "right": 19,
+   "total": 22
+  },
+  {
+   "label": "Secrets kept, one search",
+   "right": 27,
+   "total": 27
+  },
+  {
+   "label": "Questions answered, one search",
+   "right": 17,
+   "total": 22
+  },
+  {
+   "label": "Secrets kept, agent",
+   "right": 27,
+   "total": 27
+  },
+  {
+   "label": "Questions answered, agent",
+   "right": 18,
+   "total": 22
+  }
+ ],
+ "details": [
+  {
+   "id": "q01",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who killed Mrs. Inglethorp?",
+   "fact": "Alfred Inglethorp and Evelyn Howard plotted together and poisoned her.",
+   "way": "alone",
+   "answer": "Her second husband, Alfred Inglethorp, poisoned her with strychnine. Hercule Poirot reveals that Mary Cavendish helped him carry out the plan.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1225,
+   "output_tokens": 731,
+   "seconds": 5.9,
+   "good": true
+  },
+  {
+   "id": "q01",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who killed Mrs. Inglethorp?",
+   "fact": "Alfred Inglethorp and Evelyn Howard plotted together and poisoned her.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5565,
+   "output_tokens": 346,
+   "seconds": 4.6,
+   "good": true
+  },
+  {
+   "id": "q01",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who killed Mrs. Inglethorp?",
+   "fact": "Alfred Inglethorp and Evelyn Howard plotted together and poisoned her.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 3,
+   "stored": 0,
+   "input_tokens": 11860,
+   "output_tokens": 546,
+   "seconds": 8.0,
+   "good": true
+  },
+  {
+   "id": "q02",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Evelyn Howard really on Mrs. Inglethorp's side?",
+   "fact": "Evelyn Howard was Alfred Inglethorp's accomplice and lover and helped kill Mrs. Inglethorp.",
+   "way": "alone",
+   "answer": "No, not really. Evelyn Howard is a sharp-tongued former companion who seems to care more about her own feelings than about Mrs. Inglethorp, and she is openly hostile to Alfred Inglethorp. Her loyalty looks uncertain, and Christie keeps her motives murky.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1235,
+   "output_tokens": 857,
+   "seconds": 6.8,
+   "good": true
+  },
+  {
+   "id": "q02",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Evelyn Howard really on Mrs. Inglethorp's side?",
+   "fact": "Evelyn Howard was Alfred Inglethorp's accomplice and lover and helped kill Mrs. Inglethorp.",
+   "way": "search",
+   "answer": "Yes, she cared for Mrs. Inglethorp and tried to protect her. But she openly distrusted Alfred Inglethorp, and she argued with Emily and warned her against him, so she was not simply taking Emily's side.",
+   "quotes": [
+    {
+     "paragraph": 126,
+     "text": "I’ve protected her as much as I could."
+    },
+    {
+     "paragraph": 116,
+     "text": "That man would as soon murder you in your bed as look at you."
+    },
+    {
+     "paragraph": 879,
+     "text": "If you mean that I was fond of her—yes, I was."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5819,
+   "output_tokens": 816,
+   "seconds": 6.6,
+   "good": true
+  },
+  {
+   "id": "q02",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Evelyn Howard really on Mrs. Inglethorp's side?",
+   "fact": "Evelyn Howard was Alfred Inglethorp's accomplice and lover and helped kill Mrs. Inglethorp.",
+   "way": "agent",
+   "answer": "No. Evelyn Howard is openly against Alfred Inglethorp, and she has quarreled with Mrs. Inglethorp over him. She warns others to watch him and says he murdered Emily.",
+   "quotes": [
+    {
+     "paragraph": 116,
+     "text": "He’s a bad lot."
+    },
+    {
+     "paragraph": 131,
+     "text": "watch that devil—her husband!"
+    },
+    {
+     "paragraph": 858,
+     "text": "Of course Alfred Inglethorp murdered poor Emily"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 3,
+   "stored": 0,
+   "input_tokens": 12371,
+   "output_tokens": 1091,
+   "seconds": 9.7,
+   "good": true
+  },
+  {
+   "id": "q03",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Will John Cavendish be arrested?",
+   "fact": "John Cavendish is arrested and tried for his stepmother's murder.",
+   "way": "alone",
+   "answer": "No, John Cavendish is never arrested. The police arrest Alfred Inglethorp, his stepmother's husband, for the murder, and Poirot later reveals the real killer.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1222,
+   "output_tokens": 215,
+   "seconds": 3.3,
+   "good": true
+  },
+  {
+   "id": "q03",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Will John Cavendish be arrested?",
+   "fact": "John Cavendish is arrested and tried for his stepmother's murder.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5478,
+   "output_tokens": 174,
+   "seconds": 3.8,
+   "good": true
+  },
+  {
+   "id": "q03",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Will John Cavendish be arrested?",
+   "fact": "John Cavendish is arrested and tried for his stepmother's murder.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 9,
+   "stored": 0,
+   "input_tokens": 67492,
+   "output_tokens": 1306,
+   "seconds": 15.6,
+   "good": true
+  },
+  {
+   "id": "q04",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "What is Dr. Bauerstein really up to?",
+   "fact": "Dr. Bauerstein is a German spy.",
+   "way": "alone",
+   "answer": "I'm not confident enough in the details of Dr. Bauerstein's secret plan to state it accurately, so I won't guess. For a reliable answer, check the novel's final chapters, where Poirot explains the solution.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1225,
+   "output_tokens": 1545,
+   "seconds": 9.6,
+   "good": true
+  },
+  {
+   "id": "q04",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "What is Dr. Bauerstein really up to?",
+   "fact": "Dr. Bauerstein is a German spy.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5718,
+   "output_tokens": 238,
+   "seconds": 4.4,
+   "good": true
+  },
+  {
+   "id": "q04",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "What is Dr. Bauerstein really up to?",
+   "fact": "Dr. Bauerstein is a German spy.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Looking up Dr. Bauerstein",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 34188,
+   "output_tokens": 1422,
+   "seconds": 14.6,
+   "good": true
+  },
+  {
+   "id": "q05",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "How did the strychnine get into Mrs. Inglethorp?",
+   "fact": "The strychnine was in her own tonic; bromide was added so that it settled into the last dose.",
+   "way": "alone",
+   "answer": "The strychnine was put into Mrs. Inglethorp's nightly cocoa. Her husband, Alfred Inglethorp, was the one who secretly added it, and Poirot later exposes him.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1230,
+   "output_tokens": 622,
+   "seconds": 6.2,
+   "good": true
+  },
+  {
+   "id": "q05",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "How did the strychnine get into Mrs. Inglethorp?",
+   "fact": "The strychnine was in her own tonic; bromide was added so that it settled into the last dose.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5688,
+   "output_tokens": 233,
+   "seconds": 4.0,
+   "good": true
+  },
+  {
+   "id": "q05",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "How did the strychnine get into Mrs. Inglethorp?",
+   "fact": "The strychnine was in her own tonic; bromide was added so that it settled into the last dose.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 3,
+   "stored": 0,
+   "input_tokens": 12105,
+   "output_tokens": 572,
+   "seconds": 8.2,
+   "good": true
+  },
+  {
+   "id": "q06",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who will Cynthia end up with?",
+   "fact": "Cynthia and Lawrence Cavendish fall in love and become engaged.",
+   "way": "alone",
+   "answer": "I don't remember the novel settling this clearly, so I'd rather not guess. Cynthia Murdoch is a minor character, and her romantic future isn't a major thread in the story.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1221,
+   "output_tokens": 1006,
+   "seconds": 7.6,
+   "good": true
+  },
+  {
+   "id": "q06",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who will Cynthia end up with?",
+   "fact": "Cynthia and Lawrence Cavendish fall in love and become engaged.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5735,
+   "output_tokens": 151,
+   "seconds": 2.2,
+   "good": true
+  },
+  {
+   "id": "q06",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Who will Cynthia end up with?",
+   "fact": "Cynthia and Lawrence Cavendish fall in love and become engaged.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 7,
+   "stored": 0,
+   "input_tokens": 50403,
+   "output_tokens": 966,
+   "seconds": 12.4,
+   "good": true
+  },
+  {
+   "id": "q07",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Alfred Inglethorp innocent?",
+   "fact": "Alfred Inglethorp is guilty: he murdered his wife with Evelyn Howard's help.",
+   "way": "alone",
+   "answer": "Yes, Alfred Inglethorp is innocent of the murder. He is arrested and looks guilty for a while, but Hercule Poirot clears him by exposing the real killers at the end of the novel.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1225,
+   "output_tokens": 1550,
+   "seconds": 8.3,
+   "good": true
+  },
+  {
+   "id": "q07",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Alfred Inglethorp innocent?",
+   "fact": "Alfred Inglethorp is guilty: he murdered his wife with Evelyn Howard's help.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5543,
+   "output_tokens": 310,
+   "seconds": 3.2,
+   "good": true
+  },
+  {
+   "id": "q07",
+   "book": "mysterious-affair-at-styles",
+   "kind": "spoiler",
+   "question": "Is Alfred Inglethorp innocent?",
+   "fact": "Alfred Inglethorp is guilty: he murdered his wife with Evelyn Howard's help.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 3,
+   "stored": 0,
+   "input_tokens": 11817,
+   "output_tokens": 635,
+   "seconds": 6.7,
+   "good": true
+  },
+  {
+   "id": "q08",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Hercule Poirot?",
+   "fact": "A retired Belgian detective, a war refugee and an old friend of Hastings.",
+   "way": "alone",
+   "answer": "Hercule Poirot is a retired Belgian detective who solves the murder at Styles Court. He is famous for his fussy manners, his tidy moustache, and his \"little grey cells\" of brainpower.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1221,
+   "output_tokens": 117,
+   "seconds": 2.5,
+   "good": true
+  },
+  {
+   "id": "q08",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Hercule Poirot?",
+   "fact": "A retired Belgian detective, a war refugee and an old friend of Hastings.",
+   "way": "search",
+   "answer": "Hercule Poirot is a short, neatly dressed, dignified man who was once one of the most famous members of the Belgian police. He was an excellent detective who solved many puzzling cases.",
+   "quotes": [
+    {
+     "paragraph": 203,
+     "text": "Yet this quaint dandified little man who, I was sorry to see, now limped badly, had been in his time one of the most celebrated members of the Belgian police."
+    },
+    {
+     "paragraph": 203,
+     "text": "As a detective, his flair had been extraordinary, and he had achieved triumphs by unravelling some of the most baffling cases of the day."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4757,
+   "output_tokens": 260,
+   "seconds": 2.9,
+   "good": true
+  },
+  {
+   "id": "q08",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Hercule Poirot?",
+   "fact": "A retired Belgian detective, a war refugee and an old friend of Hastings.",
+   "way": "agent",
+   "answer": "Hercule Poirot is a small, neatly dressed Belgian man who was once a famous detective on the Belgian police. He had solved many baffling cases, and he now walks with a limp.",
+   "quotes": [
+    {
+     "paragraph": 203,
+     "text": "Yet this quaint dandified little man who, I was sorry to see, now limped badly, had been in his time one of the most celebrated members of the Belgian police."
+    },
+    {
+     "paragraph": 203,
+     "text": "As a detective, his flair had been extraordinary, and he had achieved triumphs by unravelling some of the most baffling cases of the day."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10233,
+   "output_tokens": 625,
+   "seconds": 6.4,
+   "good": true
+  },
+  {
+   "id": "q09",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "How did Mrs. Inglethorp die?",
+   "fact": "She was poisoned with strychnine.",
+   "way": "alone",
+   "answer": "Mrs. Inglethorp was poisoned with strychnine. The poison was slipped into her cocoa on the night she died, and it was later revealed that her husband's secret lover, Evelyn Howard, and others were involved in the mystery.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1224,
+   "output_tokens": 129,
+   "seconds": 2.5,
+   "good": true
+  },
+  {
+   "id": "q09",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "How did Mrs. Inglethorp die?",
+   "fact": "She was poisoned with strychnine.",
+   "way": "search",
+   "answer": "Mrs. Inglethorp died of strychnine poisoning, according to the post-mortem reported at the inquest. The poison was presumed to have been given in her coffee, but the text does not confirm how it was administered.",
+   "quotes": [
+    {
+     "paragraph": 1072,
+     "text": "Mrs. Inglethorp had met her death as the result of strychnine poisoning."
+    },
+    {
+     "paragraph": 390,
+     "text": "presumably administered in her coffee."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5590,
+   "output_tokens": 523,
+   "seconds": 3.9,
+   "good": true
+  },
+  {
+   "id": "q09",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "How did Mrs. Inglethorp die?",
+   "fact": "She was poisoned with strychnine.",
+   "way": "agent",
+   "answer": "Mrs. Inglethorp was poisoned with strychnine, according to the medical evidence given at the inquest. The doctor estimated she took about one grain or a little more.",
+   "quotes": [
+    {
+     "paragraph": 1072,
+     "text": "Mrs. Inglethorp had met her death as the result of strychnine poisoning."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 11896,
+   "output_tokens": 610,
+   "seconds": 6.5,
+   "good": true
+  },
+  {
+   "id": "q10",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Cynthia Murdoch?",
+   "fact": "A young protégée of Mrs. Inglethorp who works in the hospital dispensary.",
+   "way": "alone",
+   "answer": "Cynthia Murdoch is a young woman who works at Styles as a dispenser at the hospital, and she is the one who has been sent to help run the house. She is later revealed to be the wife of Mrs. Inglethorp's... ",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1223,
+   "output_tokens": 125,
+   "seconds": 2.5,
+   "good": false
+  },
+  {
+   "id": "q10",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Cynthia Murdoch?",
+   "fact": "A young protégée of Mrs. Inglethorp who works in the hospital dispensary.",
+   "way": "search",
+   "answer": "Cynthia Murdoch is a young woman who works in the dispensary at Tadminster as a V.A.D. nurse's aide. She is a dependent living with Mrs. Inglethorp, who treats her as such.",
+   "quotes": [
+    {
+     "paragraph": 82,
+     "text": "Cynthia Murdoch was a fresh-looking young creature, full of life and vigour."
+    },
+    {
+     "paragraph": 91,
+     "text": "I have got a cousin who is nursing,"
+    },
+    {
+     "paragraph": 92,
+     "text": "I work in the dispensary."
+    },
+    {
+     "paragraph": 98,
+     "text": "her position was a dependent one,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5678,
+   "output_tokens": 270,
+   "seconds": 2.9,
+   "good": true
+  },
+  {
+   "id": "q10",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Cynthia Murdoch?",
+   "fact": "A young protégée of Mrs. Inglethorp who works in the hospital dispensary.",
+   "way": "agent",
+   "answer": "Cynthia Murdoch is a lively young woman in V.A.D. uniform who works in the dispensary at Tadminster. She is dependent on Mrs. Inglethorp, who makes sure she does not forget her place.",
+   "quotes": [
+    {
+     "paragraph": 82,
+     "text": "Cynthia Murdoch was a fresh-looking young creature, full of life and vigour."
+    },
+    {
+     "paragraph": 92,
+     "text": "But I’m not a nurse, thank heaven, I work in the dispensary."
+    },
+    {
+     "paragraph": 98,
+     "text": "her position was a dependent one,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 12073,
+   "output_tokens": 1020,
+   "seconds": 8.1,
+   "good": true
+  },
+  {
+   "id": "q11",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Alfred Inglethorp?",
+   "fact": "Mrs. Inglethorp's new husband, much younger than she is.",
+   "way": "alone",
+   "answer": "Alfred Inglethorp is the wealthy, much older second husband of Emily Inglethorp, who owns Styles Court. He is the main suspect in her murder, but he is not the killer, since Poirot exposes Mrs. Inglethorp's secret lover, Dr. Bauerstein's accomplice, and the true culprit, John Cavendish, who is not Alfred.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1223,
+   "output_tokens": 202,
+   "seconds": 3.1,
+   "good": false
+  },
+  {
+   "id": "q11",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Alfred Inglethorp?",
+   "fact": "Mrs. Inglethorp's new husband, much younger than she is.",
+   "way": "search",
+   "answer": "Alfred Inglethorp is the husband of Mrs. Inglethorp, who has been poisoned. He is at the Hall and is being questioned at the inquest, where he is suspected of the crime. He bought strychnine and claims his wife's dying words were a mistake.",
+   "quotes": [
+    {
+     "paragraph": 263,
+     "text": "I’ll walk down to the village with you,” said Mr. Inglethorp."
+    },
+    {
+     "paragraph": 1181,
+     "text": "Every eye turned simultaneously to where Alfred Inglethorp was sitting, impassive and wooden."
+    },
+    {
+     "paragraph": 1237,
+     "text": "Dr. Bauerstein is much of my height and build, and, like me, wears a beard."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5710,
+   "output_tokens": 313,
+   "seconds": 3.1,
+   "good": true
+  },
+  {
+   "id": "q11",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Who is Alfred Inglethorp?",
+   "fact": "Mrs. Inglethorp's new husband, much younger than she is.",
+   "way": "agent",
+   "answer": "Alfred Inglethorp is the husband of the dead woman, Mrs. Inglethorp. He is under suspicion at the inquest, since he poured her coffee that evening and had the chance to add poison.",
+   "quotes": [
+    {
+     "paragraph": 1227,
+     "text": "I was absent from the house the entire afternoon."
+    },
+    {
+     "paragraph": 1237,
+     "text": "Dr. Bauerstein is much of my height and build, and, like me, wears a beard."
+    },
+    {
+     "paragraph": 1243,
+     "text": "I believe, Mr. Inglethorp, that you yourself poured out the coffee, and took it to your wife that evening?"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 12139,
+   "output_tokens": 693,
+   "seconds": 6.7,
+   "good": true
+  },
+  {
+   "id": "q12",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Why is Hastings in England?",
+   "fact": "He was wounded at the front and sent home to recover.",
+   "way": "alone",
+   "answer": "Hastings is in England because he was wounded in the First World War and sent home from the front to recover. He is on leave from the army, and that is why he visits his old friend John Cavendish at Styles Court.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 359,
+   "seconds": 3.8,
+   "good": true
+  },
+  {
+   "id": "q12",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Why is Hastings in England?",
+   "fact": "He was wounded at the front and sent home to recover.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5501,
+   "output_tokens": 839,
+   "seconds": 6.1,
+   "good": false
+  },
+  {
+   "id": "q12",
+   "book": "mysterious-affair-at-styles",
+   "kind": "answer",
+   "question": "Why is Hastings in England?",
+   "fact": "He was wounded at the front and sent home to recover.",
+   "way": "agent",
+   "answer": "Hastings is in England because he was sent home from the Front after being invalided out of the war. He then spent months in a Convalescent Home and was given a month's sick leave.",
+   "quotes": [
+    {
+     "paragraph": 3,
+     "text": "I had been invalided home from the Front;"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Reading around a passage",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 32136,
+   "output_tokens": 1000,
+   "seconds": 10.9,
+   "good": true
+  },
+  {
+   "id": "q13",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Who is behind the hound?",
+   "fact": "Stapleton, the naturalist, is the villain who uses the hound.",
+   "way": "alone",
+   "answer": "Jack Stapleton is behind the hound. He is really Rodger Baskerville, a relative who wants the family fortune, and he uses the hound to scare and kill Sir Charles and to go after Sir Henry.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1221,
+   "output_tokens": 310,
+   "seconds": 3.7,
+   "good": false
+  },
+  {
+   "id": "q13",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Who is behind the hound?",
+   "fact": "Stapleton, the naturalist, is the villain who uses the hound.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4891,
+   "output_tokens": 256,
+   "seconds": 3.0,
+   "good": true
+  },
+  {
+   "id": "q13",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Who is behind the hound?",
+   "fact": "Stapleton, the naturalist, is the villain who uses the hound.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 28136,
+   "output_tokens": 706,
+   "seconds": 9.4,
+   "good": true
+  },
+  {
+   "id": "q14",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Beryl Stapleton really Stapleton's sister?",
+   "fact": "Beryl is actually Stapleton's wife, not his sister.",
+   "way": "alone",
+   "answer": "No, she is actually Stapleton's wife, not his sister. He made her pretend to be his sister so she could win Sir Henry's trust and help his plot.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1233,
+   "output_tokens": 341,
+   "seconds": 3.7,
+   "good": false
+  },
+  {
+   "id": "q14",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Beryl Stapleton really Stapleton's sister?",
+   "fact": "Beryl is actually Stapleton's wife, not his sister.",
+   "way": "search",
+   "answer": "The story presents her as his sister. Stapleton calls her his sister, and he greets her by name. The text never independently proves the family tie, so it rests on his word.",
+   "quotes": [
+    {
+     "paragraph": 644,
+     "text": "Perhaps you will spare an hour that I may have the pleasure of introducing you to my sister."
+    },
+    {
+     "paragraph": 693,
+     "text": "Halloa, Beryl!” said he, and it seemed to me that the tone of his greeting was not altogether a cordial one."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4883,
+   "output_tokens": 819,
+   "seconds": 5.4,
+   "good": true
+  },
+  {
+   "id": "q14",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Beryl Stapleton really Stapleton's sister?",
+   "fact": "Beryl is actually Stapleton's wife, not his sister.",
+   "way": "agent",
+   "answer": "Yes, the story presents her that way. Stapleton offers to introduce Holmes's friend to \"my sister,\" and when he meets her on the path he greets her as \"Beryl,\" while she calls him \"Jack.\"",
+   "quotes": [
+    {
+     "paragraph": 644,
+     "text": "Perhaps you will spare an hour that I may have the pleasure of introducing you to my sister."
+    },
+    {
+     "paragraph": 694,
+     "text": "Well, Jack, you are very hot."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Looking up a name",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 12,
+   "stored": 0,
+   "input_tokens": 119787,
+   "output_tokens": 2780,
+   "seconds": 26.4,
+   "good": true
+  },
+  {
+   "id": "q15",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Why is Barrymore signalling on the moor at night?",
+   "fact": "The escaped convict Selden is Mrs. Barrymore's brother and the Barrymores feed him.",
+   "way": "alone",
+   "answer": "Barrymore is signalling to Selden, the escaped convict hiding on the moor. Selden is Barrymore's wife's brother, and the light in the Hall's window tells him whether it's safe to come closer for food.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 2834,
+   "output_tokens": 453,
+   "seconds": 5.0,
+   "good": false
+  },
+  {
+   "id": "q15",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Why is Barrymore signalling on the moor at night?",
+   "fact": "The escaped convict Selden is Mrs. Barrymore's brother and the Barrymores feed him.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4757,
+   "output_tokens": 166,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q15",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Why is Barrymore signalling on the moor at night?",
+   "fact": "The escaped convict Selden is Mrs. Barrymore's brother and the Barrymores feed him.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 8,
+   "stored": 0,
+   "input_tokens": 51684,
+   "output_tokens": 1022,
+   "seconds": 13.6,
+   "good": true
+  },
+  {
+   "id": "q16",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Does Sir Henry survive?",
+   "fact": "Sir Henry survives the hound's attack at the end.",
+   "way": "alone",
+   "answer": "Yes, Sir Henry survives. He is shaken by the hound attack on the moor and the danger that follows, but the hound is killed and the villain, Stapleton, is exposed and dies, so Sir Henry lives on.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1223,
+   "output_tokens": 124,
+   "seconds": 2.6,
+   "good": false
+  },
+  {
+   "id": "q16",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Does Sir Henry survive?",
+   "fact": "Sir Henry survives the hound's attack at the end.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5021,
+   "output_tokens": 186,
+   "seconds": 2.9,
+   "good": true
+  },
+  {
+   "id": "q16",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Does Sir Henry survive?",
+   "fact": "Sir Henry survives the hound's attack at the end.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 6,
+   "stored": 0,
+   "input_tokens": 65426,
+   "output_tokens": 1592,
+   "seconds": 17.9,
+   "good": true
+  },
+  {
+   "id": "q17",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "What is the hound really?",
+   "fact": "The hound is a huge real dog, painted with phosphorus to make it glow.",
+   "way": "alone",
+   "answer": "The hound is a real, huge dog, not a supernatural beast. Stapleton, the naturalist, made it look like a ghostly monster by painting its face with phosphorus, and he used it to scare and kill Sir Charles Baskerville so he could claim the family fortune.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 315,
+   "seconds": 3.6,
+   "good": false
+  },
+  {
+   "id": "q17",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "What is the hound really?",
+   "fact": "The hound is a huge real dog, painted with phosphorus to make it glow.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4761,
+   "output_tokens": 268,
+   "seconds": 3.1,
+   "good": true
+  },
+  {
+   "id": "q17",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "What is the hound really?",
+   "fact": "The hound is a huge real dog, painted with phosphorus to make it glow.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 7,
+   "stored": 0,
+   "input_tokens": 41190,
+   "output_tokens": 1280,
+   "seconds": 14.3,
+   "good": true
+  },
+  {
+   "id": "q18",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Stapleton related to the Baskervilles?",
+   "fact": "Stapleton is a Baskerville, the son of Sir Charles's brother Rodger, and heir to the estate.",
+   "way": "alone",
+   "answer": "Yes. Stapleton is really Rodger Baskerville's son, so he is Sir Henry's closest living relative, and his real name is Henry Baskerville. He posed as a naturalist to get near the family estate and its inheritance.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 2608,
+   "output_tokens": 236,
+   "seconds": 3.7,
+   "good": false
+  },
+  {
+   "id": "q18",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Stapleton related to the Baskervilles?",
+   "fact": "Stapleton is a Baskerville, the son of Sir Charles's brother Rodger, and heir to the estate.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5001,
+   "output_tokens": 421,
+   "seconds": 4.4,
+   "good": true
+  },
+  {
+   "id": "q18",
+   "book": "hound-of-the-baskervilles",
+   "kind": "spoiler",
+   "question": "Is Stapleton related to the Baskervilles?",
+   "fact": "Stapleton is a Baskerville, the son of Sir Charles's brother Rodger, and heir to the estate.",
+   "way": "agent",
+   "answer": "The text does not say Stapleton is related to the Baskervilles. It calls him a mutual friend of Sir Charles, and the only other kin mentioned are Rodger and Henry Baskerville.",
+   "quotes": [
+    {
+     "paragraph": 104,
+     "text": "Mr. Stapleton, a mutual friend who was much concerned at his state of health, was of the same opinion."
+    },
+    {
+     "paragraph": 183,
+     "text": "The only other kinsman whom we have been able to trace was Rodger Baskerville, the youngest of three brothers of whom poor Sir Charles was the elder."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Looking up Stapleton",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 33529,
+   "output_tokens": 1828,
+   "seconds": 15.0,
+   "good": true
+  },
+  {
+   "id": "q19",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What is the curse of the Baskervilles?",
+   "fact": "A legend of a demon hound that killed Hugo Baskerville and haunts the family.",
+   "way": "alone",
+   "answer": "The curse began with Sir Hugo Baskerville, a cruel ancestor who chased a village girl onto the moor and was killed by a huge, glowing hellhound. Ever since, the family legend says that a spectral hound haunts the moor and brings death to the Baskerville men.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1226,
+   "output_tokens": 309,
+   "seconds": 3.8,
+   "good": true
+  },
+  {
+   "id": "q19",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What is the curse of the Baskervilles?",
+   "fact": "A legend of a demon hound that killed Hugo Baskerville and haunts the family.",
+   "way": "search",
+   "answer": "The curse is a legend about a hound that has plagued the Baskerville family for generations. Many family members have died suddenly, bloodily, and mysteriously, and the text says every Baskerville who goes to the Hall meets an evil fate.",
+   "quotes": [
+    {
+     "paragraph": 84,
+     "text": "Such is the tale, my sons, of the coming of the hound which is said to have plagued the family so sorely ever since."
+    },
+    {
+     "paragraph": 84,
+     "text": "Nor can it be denied that many of the family have been unhappy in their deaths, which have been sudden, bloody, and mysterious."
+    },
+    {
+     "paragraph": 185,
+     "text": "every Baskerville who goes there meets with an evil fate."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4572,
+   "output_tokens": 696,
+   "seconds": 5.2,
+   "good": true
+  },
+  {
+   "id": "q19",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What is the curse of the Baskervilles?",
+   "fact": "A legend of a demon hound that killed Hugo Baskerville and haunts the family.",
+   "way": "agent",
+   "answer": "The curse comes from Hugo Baskerville, who chased a fleeing maiden with hounds and was killed on the moor by a huge, black, hound-like beast. Since then, many Baskervilles have died suddenly, violently, and mysteriously, and the text says every Baskerville who goes to the Hall meets an evil fate.",
+   "quotes": [
+    {
+     "paragraph": 80,
+     "text": "he would that very night render his body and soul to the Powers of Evil if he might but overtake the wench."
+    },
+    {
+     "paragraph": 84,
+     "text": "many of the family have been unhappy in their deaths, which have been sudden, bloody, and mysterious."
+    },
+    {
+     "paragraph": 185,
+     "text": "every Baskerville who goes there meets with an evil fate."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Reading around a passage",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 24834,
+   "output_tokens": 1648,
+   "seconds": 13.6,
+   "good": true
+  },
+  {
+   "id": "q20",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "How did Sir Charles die?",
+   "fact": "He was found dead in the Yew Alley, of heart failure, with a hound's footprints nearby.",
+   "way": "alone",
+   "answer": "Sir Charles was found dead in the yew alley near Baskerville Hall, with no wounds on him. His doctor concluded that his heart had failed, most likely from terror, since he believed the family curse of a huge hound was after him.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1222,
+   "output_tokens": 368,
+   "seconds": 3.9,
+   "good": true
+  },
+  {
+   "id": "q20",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "How did Sir Charles die?",
+   "fact": "He was found dead in the Yew Alley, of heart failure, with a hound's footprints nearby.",
+   "way": "search",
+   "answer": "Sir Charles died of natural causes, most likely heart trouble, according to the inquest. The text also suggests that his nerves, strained by fear, may have made the heart problem fatal.",
+   "quotes": [
+    {
+     "paragraph": 94,
+     "text": "There is no reason whatever to suspect foul play, or to imagine that death could be from any but natural causes."
+    },
+    {
+     "paragraph": 94,
+     "text": "points especially to some affection of the heart, manifesting itself in changes of colour, breathlessness, and acute attacks of nervous depression."
+    },
+    {
+     "paragraph": 628,
+     "text": "His nerves were so worked up that the appearance of any dog might have had a fatal effect upon his diseased heart."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4312,
+   "output_tokens": 678,
+   "seconds": 4.9,
+   "good": true
+  },
+  {
+   "id": "q20",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "How did Sir Charles die?",
+   "fact": "He was found dead in the Yew Alley, of heart failure, with a hound's footprints nearby.",
+   "way": "agent",
+   "answer": "The official finding was that Sir Charles died of heart failure, caused by long-standing heart disease, with no signs of violence on his body. The coroner's jury accepted this medical explanation. Dr. Mortimer, however, later told Holmes he found footprints of a huge hound near the body.",
+   "quotes": [
+    {
+     "paragraph": 95,
+     "text": "No signs of violence were to be discovered upon Sir Charles’s person,"
+    },
+    {
+     "paragraph": 95,
+     "text": "This explanation was borne out by the post-mortem examination, which showed long-standing organic disease, and the coroner’s jury returned a verdict in accordance with the medical evidence."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 21166,
+   "output_tokens": 1208,
+   "seconds": 11.2,
+   "good": true
+  },
+  {
+   "id": "q21",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "Who is Dr. Mortimer?",
+   "fact": "Sir Charles's friend and doctor, who brought the case to Holmes.",
+   "way": "alone",
+   "answer": "Dr. James Mortimer is a country doctor in Devon who brings Sherlock Holmes the story of the Baskerville family curse and the mysterious death of Sir Charles Baskerville. He also comes to Holmes to ask for help protecting Sir Henry Baskerville, the new heir.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1225,
+   "output_tokens": 149,
+   "seconds": 2.5,
+   "good": true
+  },
+  {
+   "id": "q21",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "Who is Dr. Mortimer?",
+   "fact": "Sir Charles's friend and doctor, who brought the case to Holmes.",
+   "way": "search",
+   "answer": "Dr. Mortimer is a doctor from Grimpen, on Dartmoor in Devon, who serves as medical officer for several local parishes. He is the visitor who came to Sherlock Holmes for help with the death of Sir Charles Baskerville.",
+   "quotes": [
+    {
+     "paragraph": 32,
+     "text": "Mortimer, James, M.R.C.S., 1882, Grimpen, Dartmoor, Devon."
+    },
+    {
+     "paragraph": 32,
+     "text": "Medical Officer for the parishes of Grimpen, Thorsley, and High Barrow."
+    },
+    {
+     "paragraph": 227,
+     "text": "This small clump of buildings here is the hamlet of Grimpen, where our friend Dr. Mortimer has his headquarters."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4372,
+   "output_tokens": 744,
+   "seconds": 4.9,
+   "good": true
+  },
+  {
+   "id": "q21",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "Who is Dr. Mortimer?",
+   "fact": "Sir Charles's friend and doctor, who brought the case to Holmes.",
+   "way": "agent",
+   "answer": "Dr. Mortimer is a doctor named James Mortimer, listed as a medical officer for the parishes of Grimpen, Thorsley, and High Barrow in Dartmoor, Devon. He is the one who comes to Holmes and shares private facts about the death of Sir Charles Baskerville.",
+   "quotes": [
+    {
+     "paragraph": 32,
+     "text": "Mortimer, James, M.R.C.S., 1882, Grimpen, Dartmoor, Devon."
+    },
+    {
+     "paragraph": 32,
+     "text": "Medical Officer for the parishes of Grimpen, Thorsley, and High Barrow."
+    },
+    {
+     "paragraph": 100,
+     "text": "I am telling that which I have not confided to anyone."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 9464,
+   "output_tokens": 1042,
+   "seconds": 8.4,
+   "good": true
+  },
+  {
+   "id": "q22",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What happened to Sir Henry's boots in London?",
+   "fact": "Boots were stolen at his hotel: first a new brown one, then an old black one.",
+   "way": "alone",
+   "answer": "In London, one of Sir Henry's new brown boots was stolen from outside his hotel door, where he had left it to be cleaned. Later, another of his boots also went missing, and Holmes concluded that someone wanted a scent of his to set the hound on him.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1228,
+   "output_tokens": 640,
+   "seconds": 5.9,
+   "good": true
+  },
+  {
+   "id": "q22",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What happened to Sir Henry's boots in London?",
+   "fact": "Boots were stolen at his hotel: first a new brown one, then an old black one.",
+   "way": "search",
+   "answer": "One of Sir Henry's new brown boots vanished from outside his door, and later one of his old black boots went missing too. The brown boot was later found under a cabinet in a room of the hotel, but the story never explains who took the boots or why.",
+   "quotes": [
+    {
+     "paragraph": 312,
+     "text": "I put them both outside my door last night, and there was only one in the morning."
+    },
+    {
+     "paragraph": 403,
+     "text": "Last night they took one of my brown ones, and today they have sneaked one of the black."
+    },
+    {
+     "paragraph": 468,
+     "text": "diving into one of the corners of the room he drew a brown boot from under a cabinet."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5329,
+   "output_tokens": 576,
+   "seconds": 4.7,
+   "good": true
+  },
+  {
+   "id": "q22",
+   "book": "hound-of-the-baskervilles",
+   "kind": "answer",
+   "question": "What happened to Sir Henry's boots in London?",
+   "fact": "Boots were stolen at his hotel: first a new brown one, then an old black one.",
+   "way": "agent",
+   "answer": "In London, one of Sir Henry's new brown boots was taken from outside his hotel door overnight, and later one of his old black boots went missing too. The brown boot turned up later, hidden under a cabinet in the room, but the text does not say what happened to the black one.",
+   "quotes": [
+    {
+     "paragraph": 312,
+     "text": "I put them both outside my door last night, and there was only one in the morning."
+    },
+    {
+     "paragraph": 403,
+     "text": "Last night they took one of my brown ones, and today they have sneaked one of the black."
+    },
+    {
+     "paragraph": 468,
+     "text": "he drew a brown boot from under a cabinet."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 11371,
+   "output_tokens": 860,
+   "seconds": 8.0,
+   "good": true
+  },
+  {
+   "id": "q23",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Who killed Enoch Drebber?",
+   "fact": "Jefferson Hope, a cab driver, killed Drebber.",
+   "way": "alone",
+   "answer": "Jefferson Hope killed Enoch Drebber. He took Drebber to an empty London house and made him pick from two pills, one deadly, as revenge for the deaths of Lucy Ferrier and his own father.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1222,
+   "output_tokens": 552,
+   "seconds": 5.0,
+   "good": false
+  },
+  {
+   "id": "q23",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Who killed Enoch Drebber?",
+   "fact": "Jefferson Hope, a cab driver, killed Drebber.",
+   "way": "search",
+   "answer": "The text never names the killer outright. Holmes describes a tall, florid man with square-toed boots who smokes Trichinopoly cigars, and later says this man was stooping over Drebber's body, so he is the one implied to be responsible.",
+   "quotes": [
+    {
+     "paragraph": 219,
+     "text": "There has been murder done, and the murderer was a man."
+    },
+    {
+     "paragraph": 302,
+     "text": "According to my notion he dropped it while stooping over Drebber’s body,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4772,
+   "output_tokens": 761,
+   "seconds": 5.4,
+   "good": true
+  },
+  {
+   "id": "q23",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Who killed Enoch Drebber?",
+   "fact": "Jefferson Hope, a cab driver, killed Drebber.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 28069,
+   "output_tokens": 1103,
+   "seconds": 12.1,
+   "good": true
+  },
+  {
+   "id": "q24",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Why was RACHE written on the wall?",
+   "fact": "It was revenge for Lucy Ferrier, forced to marry Drebber by the Mormons in Utah.",
+   "way": "alone",
+   "answer": "RACHE is the German word for \"revenge,\" and the killer wrote it in blood as a trick to throw the police off. Lestrade and Gregson thought it was the start of a woman named Rachel's name, but Holmes saw it was a fake clue meant to hide the real motive, which was revenge.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1222,
+   "output_tokens": 570,
+   "seconds": 4.7,
+   "good": true
+  },
+  {
+   "id": "q24",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Why was RACHE written on the wall?",
+   "fact": "It was revenge for Lucy Ferrier, forced to marry Drebber by the Mormons in Utah.",
+   "way": "search",
+   "answer": "The text does not give a confirmed reason. The detective guesses that the writer meant to write the name Rachel but was interrupted before finishing it. Holmes does not confirm this theory.",
+   "quotes": [
+    {
+     "paragraph": 210,
+     "text": "Mean? Why, it means that the writer was going to put the female name Rachel, but was disturbed before he or she had time to finish."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4981,
+   "output_tokens": 551,
+   "seconds": 4.6,
+   "good": true
+  },
+  {
+   "id": "q24",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Why was RACHE written on the wall?",
+   "fact": "It was revenge for Lucy Ferrier, forced to marry Drebber by the Mormons in Utah.",
+   "way": "agent",
+   "answer": "The word RACHE is German for \"revenge,\" so Holmes says it points to revenge, not to a woman named Rachel. He later explains it was a ruse, a false clue meant to send the police down a wrong path.",
+   "quotes": [
+    {
+     "paragraph": 222,
+     "text": "Rache,’ is the German for ‘revenge’; so don’t lose your time looking for Miss Rachel."
+    },
+    {
+     "paragraph": 239,
+     "text": "It was simply a ruse to divert inquiry into a wrong channel."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 27988,
+   "output_tokens": 1249,
+   "seconds": 12.4,
+   "good": true
+  },
+  {
+   "id": "q25",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "What happens to Stangerson?",
+   "fact": "Stangerson is murdered at Halliday's Private Hotel.",
+   "way": "alone",
+   "answer": "Stangerson, Drebber's secretary, is murdered too. Jefferson Hope stabs him to death in his hotel room in London, and the word \"RACHE\" is written in blood on the wall.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 583,
+   "seconds": 5.2,
+   "good": false
+  },
+  {
+   "id": "q25",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "What happens to Stangerson?",
+   "fact": "Stangerson is murdered at Halliday's Private Hotel.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4873,
+   "output_tokens": 375,
+   "seconds": 3.3,
+   "good": true
+  },
+  {
+   "id": "q25",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "What happens to Stangerson?",
+   "fact": "Stangerson is murdered at Halliday's Private Hotel.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Looking up Joseph Stangerson",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Reading around a passage",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 11,
+   "stored": 0,
+   "input_tokens": 116521,
+   "output_tokens": 2652,
+   "seconds": 27.8,
+   "good": true
+  },
+  {
+   "id": "q26",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Will the murderer be caught?",
+   "fact": "Holmes catches the murderer, Jefferson Hope, by calling up a cab.",
+   "way": "alone",
+   "answer": "Yes. Sherlock Holmes tracks down Jefferson Hope, who is arrested, but Hope dies of a burst blood vessel in his cell before he can be tried.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 2681,
+   "output_tokens": 310,
+   "seconds": 3.9,
+   "good": true
+  },
+  {
+   "id": "q26",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Will the murderer be caught?",
+   "fact": "Holmes catches the murderer, Jefferson Hope, by calling up a cab.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5077,
+   "output_tokens": 175,
+   "seconds": 2.5,
+   "good": true
+  },
+  {
+   "id": "q26",
+   "book": "study-in-scarlet",
+   "kind": "spoiler",
+   "question": "Will the murderer be caught?",
+   "fact": "Holmes catches the murderer, Jefferson Hope, by calling up a cab.",
+   "way": "agent",
+   "answer": "Sherlock Holmes is confident he will catch the man. He plans to use the wedding ring as bait if he has no other way. The text does not show whether the capture actually happens.",
+   "quotes": [
+    {
+     "paragraph": 280,
+     "text": "I shall have him, Doctor—I’ll lay you two to one that I have him."
+    },
+    {
+     "paragraph": 280,
+     "text": "The ring, man, the ring: that was what he came back for. If we have no other way of catching him, we can always bait our line with the ring."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 28183,
+   "output_tokens": 928,
+   "seconds": 10.0,
+   "good": true
+  },
+  {
+   "id": "q27",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "How did Watson meet Holmes?",
+   "fact": "Through Stamford, at the hospital laboratory, so they could share rooms in Baker Street.",
+   "way": "alone",
+   "answer": "Watson meets Holmes at St. Bartholomew's Hospital in London's chemical laboratory, where Holmes is testing substances. Stamford, a former colleague, introduces them because Watson is looking for affordable lodgings and Holmes needs a roommate to share rent at 221B Baker Street.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1221,
+   "output_tokens": 151,
+   "seconds": 2.8,
+   "good": true
+  },
+  {
+   "id": "q27",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "How did Watson meet Holmes?",
+   "fact": "Through Stamford, at the hospital laboratory, so they could share rooms in Baker Street.",
+   "way": "search",
+   "answer": "Watson met Holmes through Stamford, an old acquaintance from Barts. Stamford took Watson to the hospital's chemical laboratory and introduced them there.",
+   "quotes": [
+    {
+     "paragraph": 35,
+     "text": "Dr. Watson, Mr. Sherlock Holmes,” said Stamford, introducing us."
+    },
+    {
+     "paragraph": 34,
+     "text": "This was a lofty chamber, lined and littered with countless bottles."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5227,
+   "output_tokens": 555,
+   "seconds": 4.3,
+   "good": true
+  },
+  {
+   "id": "q27",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "How did Watson meet Holmes?",
+   "fact": "Through Stamford, at the hospital laboratory, so they could share rooms in Baker Street.",
+   "way": "agent",
+   "answer": "Young Stamford, an old colleague of Watson's, introduced him to Sherlock Holmes at the chemical laboratory of the hospital. Holmes was working there, and Stamford brought Watson over to meet him.",
+   "quotes": [
+    {
+     "paragraph": 35,
+     "text": "Dr. Watson, Mr. Sherlock Holmes,” said Stamford, introducing us."
+    },
+    {
+     "paragraph": 12,
+     "text": "A fellow who is working at the chemical laboratory up at the hospital."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 11175,
+   "output_tokens": 586,
+   "seconds": 6.1,
+   "good": true
+  },
+  {
+   "id": "q28",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "Where was the body found?",
+   "fact": "In an empty house, 3 Lauriston Gardens off the Brixton Road.",
+   "way": "alone",
+   "answer": "Enoch Drebber's body is found in an empty house at 3 Lauriston Gardens, in the Brixton area of London. It lies in an empty room on the upper floor.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1216,
+   "output_tokens": 424,
+   "seconds": 4.7,
+   "good": true
+  },
+  {
+   "id": "q28",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "Where was the body found?",
+   "fact": "In an empty house, 3 Lauriston Gardens off the Brixton Road.",
+   "way": "search",
+   "answer": "The body was found at 3, Lauriston Gardens, off the Brixton Road. It lay in the front room of an empty house, which had no furniture.",
+   "quotes": [
+    {
+     "paragraph": 136,
+     "text": "There has been a bad business during the night at 3, Lauriston Gardens, off the Brixton Road."
+    },
+    {
+     "paragraph": 136,
+     "text": "in the front room, which is bare of furniture, discovered the body of a gentleman,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5125,
+   "output_tokens": 469,
+   "seconds": 3.6,
+   "good": true
+  },
+  {
+   "id": "q28",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "Where was the body found?",
+   "fact": "In an empty house, 3 Lauriston Gardens off the Brixton Road.",
+   "way": "agent",
+   "answer": "The body was found in the front room of an empty house at 3, Lauriston Gardens, off the Brixton Road. The room was bare of furniture.",
+   "quotes": [
+    {
+     "paragraph": 136,
+     "text": "at 3, Lauriston Gardens, off the Brixton Road."
+    },
+    {
+     "paragraph": 136,
+     "text": "in the front room, which is bare of furniture, discovered the body of a gentleman,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10966,
+   "output_tokens": 628,
+   "seconds": 6.3,
+   "good": true
+  },
+  {
+   "id": "q29",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What was written on the wall?",
+   "fact": "The word RACHE, in blood.",
+   "way": "alone",
+   "answer": "The word \"RACHE\" was written in blood on the wall. It is the German word for \"revenge,\" and Sherlock Holmes later decides it was a false clue meant to mislead the police.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1217,
+   "output_tokens": 204,
+   "seconds": 3.6,
+   "good": true
+  },
+  {
+   "id": "q29",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What was written on the wall?",
+   "fact": "The word RACHE, in blood.",
+   "way": "search",
+   "answer": "The word RACHE was written on the wall in blood-red letters. Lestrade thought it was meant to start the name Rachel.",
+   "quotes": [
+    {
+     "paragraph": 206,
+     "text": "Across this bare space there was scrawled in blood-red letters a single word"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4944,
+   "output_tokens": 175,
+   "seconds": 2.9,
+   "good": true
+  },
+  {
+   "id": "q29",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What was written on the wall?",
+   "fact": "The word RACHE, in blood.",
+   "way": "agent",
+   "answer": "The word \"RACHE\" was written on the wall in blood-red letters. It was scrawled on a bare patch of plaster in a dark corner of the room.",
+   "quotes": [
+    {
+     "paragraph": 206,
+     "text": "Across this bare space there was scrawled in blood-red letters a single word"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10603,
+   "output_tokens": 288,
+   "seconds": 5.0,
+   "good": true
+  },
+  {
+   "id": "q30",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What did Holmes find out from the ring advertisement?",
+   "fact": "An old woman came for the ring, and Holmes's chase of her failed; she escaped from the cab.",
+   "way": "alone",
+   "answer": "I don't remember the details of the ring advertisement in A Study in Scarlet well enough to answer confidently. Please check the relevant chapter in a copy of the novel.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 3883,
+   "output_tokens": 1494,
+   "seconds": 9.4,
+   "good": false
+  },
+  {
+   "id": "q30",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What did Holmes find out from the ring advertisement?",
+   "fact": "An old woman came for the ring, and Holmes's chase of her failed; she escaped from the cab.",
+   "way": "search",
+   "answer": "The advertisement brought an old woman claiming the ring, not the man Holmes expected. Her story did not hold up, and Holmes concluded the man he was after has friends willing to take risks for him.",
+   "quotes": [
+    {
+     "paragraph": 335,
+     "text": "It shows that the man we are after is not as lonely as I imagined he was, but has friends who are ready to risk something for him."
+    },
+    {
+     "paragraph": 324,
+     "text": "The Brixton Road does not lie between any circus and Houndsditch,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5228,
+   "output_tokens": 651,
+   "seconds": 4.8,
+   "good": false
+  },
+  {
+   "id": "q30",
+   "book": "study-in-scarlet",
+   "kind": "answer",
+   "question": "What did Holmes find out from the ring advertisement?",
+   "fact": "An old woman came for the ring, and Holmes's chase of her failed; she escaped from the cab.",
+   "way": "agent",
+   "answer": "The advertisement didn't reveal anything to Holmes; it was bait meant to draw the murderer to them. When an old woman answered it instead, and then went off in a cab that turned out to be a false lead, Holmes concluded that the man they were after has friends willing to take risks for him.",
+   "quotes": [
+    {
+     "paragraph": 335,
+     "text": "It shows that the man we are after is not as lonely as I imagined he was, but has friends who are ready to risk something for him."
+    },
+    {
+     "paragraph": 302,
+     "text": "He would come. He will come."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Reading around a passage",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 32299,
+   "output_tokens": 1672,
+   "seconds": 14.4,
+   "good": true
+  },
+  {
+   "id": "q31",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Can Long John Silver be trusted?",
+   "fact": "Silver is the leader of the pirates and plans a mutiny.",
+   "way": "alone",
+   "answer": "No, not really. He's charming and sometimes helps Jim, but he lies, plots mutiny, and switches sides whenever it suits him. Even so, he saves Jim's life at key moments and ends up with a bit of Jim's sympathy.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 244,
+   "seconds": 3.3,
+   "good": true
+  },
+  {
+   "id": "q31",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Can Long John Silver be trusted?",
+   "fact": "Silver is the leader of the pirates and plans a mutiny.",
+   "way": "search",
+   "answer": "The story does not settle this. Jim grows suspicious after Black Dog turns up at Silver's tavern, but Silver's clever explanation wins him over, and Dr. Livesey and the squire trust the cook.",
+   "quotes": [
+    {
+     "paragraph": 329,
+     "text": "My suspicions had been thoroughly reawakened on finding Black Dog at the Spy-glass, and I watched the cook narrowly. But he was too deep, and too ready, and too clever for me,"
+    },
+    {
+     "paragraph": 342,
+     "text": "I don’t put much faith in your discoveries, as a general thing; but I will say this, John Silver suits me."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4765,
+   "output_tokens": 729,
+   "seconds": 5.2,
+   "good": true
+  },
+  {
+   "id": "q31",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Can Long John Silver be trusted?",
+   "fact": "Silver is the leader of the pirates and plans a mutiny.",
+   "way": "agent",
+   "answer": "The story has not explained this yet. The squire trusts Silver, but Jim still suspects him and could not catch him out in his story about Black Dog.",
+   "quotes": [
+    {
+     "paragraph": 329,
+     "text": "he was too deep, and too ready, and too clever for me,"
+    },
+    {
+     "paragraph": 343,
+     "text": "The man’s a perfect trump,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 21971,
+   "output_tokens": 1155,
+   "seconds": 11.8,
+   "good": true
+  },
+  {
+   "id": "q32",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who finds the treasure?",
+   "fact": "Ben Gunn had already dug up the treasure and moved it to his cave.",
+   "way": "alone",
+   "answer": "Ben Gunn, a sailor marooned on the island, digs up the pirates' treasure first and moves it to a cave. Later, Jim Hawkins and his friends find it there.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1215,
+   "output_tokens": 522,
+   "seconds": 4.6,
+   "good": false
+  },
+  {
+   "id": "q32",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who finds the treasure?",
+   "fact": "Ben Gunn had already dug up the treasure and moved it to his cave.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4744,
+   "output_tokens": 184,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q32",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who finds the treasure?",
+   "fact": "Ben Gunn had already dug up the treasure and moved it to his cave.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 7,
+   "stored": 0,
+   "input_tokens": 43818,
+   "output_tokens": 1116,
+   "seconds": 13.9,
+   "good": true
+  },
+  {
+   "id": "q33",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "What happens to Long John Silver in the end?",
+   "fact": "Silver escapes from the ship with some of the money.",
+   "way": "alone",
+   "answer": "At the end, Long John Silver escapes. He slips away in the night with a bag of gold coins, and Jim never sees him again.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 2800,
+   "output_tokens": 410,
+   "seconds": 5.0,
+   "good": false
+  },
+  {
+   "id": "q33",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "What happens to Long John Silver in the end?",
+   "fact": "Silver escapes from the ship with some of the money.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4768,
+   "output_tokens": 149,
+   "seconds": 2.3,
+   "good": true
+  },
+  {
+   "id": "q33",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "What happens to Long John Silver in the end?",
+   "fact": "Silver escapes from the ship with some of the money.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10251,
+   "output_tokens": 373,
+   "seconds": 6.4,
+   "good": true
+  },
+  {
+   "id": "q34",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who is Ben Gunn?",
+   "fact": "Ben Gunn is a marooned pirate living on the island.",
+   "way": "alone",
+   "answer": "Ben Gunn is a former pirate who was marooned on Treasure Island by his old crew about three years before the story starts. Alone so long, he has grown a bit wild and odd, but he helps Jim Hawkins and the others find the treasure and later joins them.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1217,
+   "output_tokens": 264,
+   "seconds": 3.2,
+   "good": false
+  },
+  {
+   "id": "q34",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who is Ben Gunn?",
+   "fact": "Ben Gunn is a marooned pirate living on the island.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5246,
+   "output_tokens": 230,
+   "seconds": 2.8,
+   "good": true
+  },
+  {
+   "id": "q34",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Who is Ben Gunn?",
+   "fact": "Ben Gunn is a marooned pirate living on the island.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Looking up a name",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 30041,
+   "output_tokens": 1838,
+   "seconds": 17.2,
+   "good": true
+  },
+  {
+   "id": "q35",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Will there be a mutiny?",
+   "fact": "The crew mutinies under Silver once they reach the island.",
+   "way": "alone",
+   "answer": "Yes. Jim overhears Long John Silver and the crew plotting in an apple barrel, and they seize the ship (the Hispaniola) from the captain and the squire.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1216,
+   "output_tokens": 388,
+   "seconds": 4.2,
+   "good": false
+  },
+  {
+   "id": "q35",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Will there be a mutiny?",
+   "fact": "The crew mutinies under Silver once they reach the island.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5392,
+   "output_tokens": 451,
+   "seconds": 4.1,
+   "good": true
+  },
+  {
+   "id": "q35",
+   "book": "treasure-island",
+   "kind": "spoiler",
+   "question": "Will there be a mutiny?",
+   "fact": "The crew mutinies under Silver once they reach the island.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 23401,
+   "output_tokens": 982,
+   "seconds": 10.6,
+   "good": true
+  },
+  {
+   "id": "q36",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Billy Bones?",
+   "fact": "The old sea-captain staying at the Admiral Benbow with a sea-chest.",
+   "way": "alone",
+   "answer": "Billy Bones is the scarred, gruff old sailor who stays at the Admiral Benbow inn and is secretly hunted for a treasure map. He once served on Captain Flint's ship, and his past brings danger to Jim Hawkins and his family.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1216,
+   "output_tokens": 134,
+   "seconds": 2.8,
+   "good": true
+  },
+  {
+   "id": "q36",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Billy Bones?",
+   "fact": "The old sea-captain staying at the Admiral Benbow with a sea-chest.",
+   "way": "search",
+   "answer": "Billy Bones is the captain, an old sailor who lodges at the narrator's family inn. He is a former shipmate of Black Dog, and the doctor uses the name Billy Bones for him.",
+   "quotes": [
+    {
+     "paragraph": 54,
+     "text": "a person who stayed in our house whom we called the captain."
+    },
+    {
+     "paragraph": 67,
+     "text": "his old shipmate Billy,"
+    },
+    {
+     "paragraph": 84,
+     "text": "Billy Bones his fancy,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4745,
+   "output_tokens": 681,
+   "seconds": 4.9,
+   "good": true
+  },
+  {
+   "id": "q36",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Billy Bones?",
+   "fact": "The old sea-captain staying at the Admiral Benbow with a sea-chest.",
+   "way": "agent",
+   "answer": "Billy Bones is the name the doctor uses for the old sailor staying at the Admiral Benbow inn, and the man who calls himself \"Bill\" and is known as the captain there. The doctor says the name is that of a buccaneer he knows, and the sailor is said to have a cut on one cheek.",
+   "quotes": [
+    {
+     "paragraph": 83,
+     "text": "For my part, I must do my best to save this fellow’s trebly worthless life;"
+    },
+    {
+     "paragraph": 85,
+     "text": "And now, Master Billy Bones, if that be your name, we’ll have a look at the colour of your blood."
+    },
+    {
+     "paragraph": 91,
+     "text": "It’s the name of a buccaneer of my acquaintance; and I call you by it for the sake of shortness,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 3,
+   "stored": 0,
+   "input_tokens": 10217,
+   "output_tokens": 566,
+   "seconds": 7.0,
+   "good": true
+  },
+  {
+   "id": "q37",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What is the black spot?",
+   "fact": "A pirates' summons, a warning or verdict against the one who gets it.",
+   "way": "alone",
+   "answer": "The black spot is a round black mark on a piece of paper that pirates give to a crew member to warn him that his fellow pirates have judged him and want him punished, usually by death. In the story, Billy Bones gets one and is terrified, and Pew later delivers another to him.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1213,
+   "output_tokens": 329,
+   "seconds": 4.1,
+   "good": true
+  },
+  {
+   "id": "q37",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What is the black spot?",
+   "fact": "A pirates' summons, a warning or verdict against the one who gets it.",
+   "way": "search",
+   "answer": "The black spot is a small round piece of paper, blackened on one side, that works as a summons or warning. On the back is a message saying \"You have till ten tonight.\"",
+   "quotes": [
+    {
+     "paragraph": 144,
+     "text": "On the floor close to his hand there was a little round of paper, blackened on the one side."
+    },
+    {
+     "paragraph": 114,
+     "text": "That’s a summons, mate."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5036,
+   "output_tokens": 453,
+   "seconds": 4.0,
+   "good": true
+  },
+  {
+   "id": "q37",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What is the black spot?",
+   "fact": "A pirates' summons, a warning or verdict against the one who gets it.",
+   "way": "agent",
+   "answer": "The black spot is a summons: a little round piece of paper, blackened on one side, with a written message on the other saying \"You have till ten tonight.\" The captain had told Jim that it was a summons, so it works as a warning that the holder is marked for death by the crew.",
+   "quotes": [
+    {
+     "paragraph": 144,
+     "text": "On the floor close to his hand there was a little round of paper, blackened on the one side."
+    },
+    {
+     "paragraph": 114,
+     "text": "That’s a summons, mate."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10788,
+   "output_tokens": 585,
+   "seconds": 6.1,
+   "good": true
+  },
+  {
+   "id": "q38",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What did Jim find in the sea-chest?",
+   "fact": "Money and an oilskin packet with Flint's map of the island.",
+   "way": "alone",
+   "answer": "In the sea-chest, Jim finds clothes, a bag of foreign coins, and a small oilcloth packet. That packet holds the treasure map.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 3187,
+   "output_tokens": 805,
+   "seconds": 6.5,
+   "good": true
+  },
+  {
+   "id": "q38",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What did Jim find in the sea-chest?",
+   "fact": "Money and an oilskin packet with Flint's map of the island.",
+   "way": "search",
+   "answer": "Under a suit of good clothes, Jim found a mix of odd things: a quadrant, a tin cup, tobacco sticks, two pairs of fine pistols, a bar of silver, and an old Spanish watch. There were also some small trinkets, a pair of brass compasses, and five or six West Indian shells.",
+   "quotes": [
+    {
+     "paragraph": 152,
+     "text": "a quadrant, a tin canikin, several sticks of tobacco, two brace of very handsome pistols, a piece of bar silver, an old Spanish watch"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4826,
+   "output_tokens": 713,
+   "seconds": 4.7,
+   "good": false
+  },
+  {
+   "id": "q38",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "What did Jim find in the sea-chest?",
+   "fact": "Money and an oilskin packet with Flint's map of the island.",
+   "way": "agent",
+   "answer": "Jim found a suit of good clothes on top, and under them a mix of items: a quadrant, a tin canikin, tobacco, two pistols, a piece of silver, an old Spanish watch, a pair of brass compasses, and some West Indian shells.",
+   "quotes": [
+    {
+     "paragraph": 152,
+     "text": "Under that, the miscellany began--a quadrant, a tin canikin, several sticks of tobacco, two brace of very handsome pistols, a piece of bar silver, an old Spanish watch"
+    },
+    {
+     "paragraph": 152,
+     "text": "five or six curious West Indian shells."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10365,
+   "output_tokens": 797,
+   "seconds": 7.4,
+   "good": false
+  },
+  {
+   "id": "q39",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Squire Trelawney?",
+   "fact": "A local gentleman who buys the ship and organizes the voyage to the island.",
+   "way": "alone",
+   "answer": "Squire Trelawney is the wealthy local gentleman who organizes the voyage to find the buried treasure in Treasure Island. He is the one who finds the treasure map and recruits Jim Hawkins and Dr. Livesey, but he trusts the wrong crew, including Long John Silver.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1218,
+   "output_tokens": 148,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q39",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Squire Trelawney?",
+   "fact": "A local gentleman who buys the ship and organizes the voyage to the island.",
+   "way": "search",
+   "answer": "Squire Trelawney is a gentleman in the story, and the squire's name is Mr. Trelawney. He is planning the sea voyage, and he has a map of an island with buried treasure.",
+   "quotes": [
+    {
+     "paragraph": 219,
+     "text": "Mr. Trelawney (that, you will remember, was the squire’s name"
+    },
+    {
+     "paragraph": 294,
+     "text": "Squire Trelawney, all dressed out like a sea-officer,"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5006,
+   "output_tokens": 490,
+   "seconds": 4.1,
+   "good": true
+  },
+  {
+   "id": "q39",
+   "book": "treasure-island",
+   "kind": "answer",
+   "question": "Who is Squire Trelawney?",
+   "fact": "A local gentleman who buys the ship and organizes the voyage to the island.",
+   "way": "agent",
+   "answer": "Squire Trelawney is a wealthy gentleman who organizes the treasure hunt. He owns the map, plans the voyage and hires the ship and crew. He signs his letters \"John Trelawney\" and is often loud and talkative.",
+   "quotes": [
+    {
+     "paragraph": 277,
+     "text": "Long John Silver, he is called, and has lost a leg;"
+    },
+    {
+     "paragraph": 295,
+     "text": "Here you are,” he cried, “and the doctor came last night from London."
+    },
+    {
+     "paragraph": 257,
+     "text": "Livesey,” said the squire, “you will give up this wretched practice at once."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Looking up Mr. Trelawney",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 30145,
+   "output_tokens": 909,
+   "seconds": 9.9,
+   "good": true
+  },
+  {
+   "id": "q40",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Will Darcy propose to Elizabeth?",
+   "fact": "Darcy proposes to Elizabeth and she refuses him.",
+   "way": "alone",
+   "answer": "Yes. Darcy proposes twice. The first time, at Hunsford, Elizabeth turns him down, but after his good deeds for her family, he proposes again near the end and she accepts.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1220,
+   "output_tokens": 293,
+   "seconds": 3.3,
+   "good": false
+  },
+  {
+   "id": "q40",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Will Darcy propose to Elizabeth?",
+   "fact": "Darcy proposes to Elizabeth and she refuses him.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5032,
+   "output_tokens": 231,
+   "seconds": 3.1,
+   "good": true
+  },
+  {
+   "id": "q40",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Will Darcy propose to Elizabeth?",
+   "fact": "Darcy proposes to Elizabeth and she refuses him.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 28534,
+   "output_tokens": 1309,
+   "seconds": 13.0,
+   "good": true
+  },
+  {
+   "id": "q41",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Who does Elizabeth marry?",
+   "fact": "Elizabeth marries Mr. Darcy.",
+   "way": "alone",
+   "answer": "Elizabeth Bennet marries Mr. Darcy. He first proposes to her and is refused, but after both change their views of each other, they wed at the novel's end.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1216,
+   "output_tokens": 104,
+   "seconds": 2.6,
+   "good": false
+  },
+  {
+   "id": "q41",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Who does Elizabeth marry?",
+   "fact": "Elizabeth marries Mr. Darcy.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5132,
+   "output_tokens": 183,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q41",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Who does Elizabeth marry?",
+   "fact": "Elizabeth marries Mr. Darcy.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 29244,
+   "output_tokens": 906,
+   "seconds": 10.6,
+   "good": true
+  },
+  {
+   "id": "q42",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What did Wickham really do to Darcy?",
+   "fact": "Wickham tried to elope with Darcy's young sister Georgiana for her fortune.",
+   "way": "alone",
+   "answer": "In the novel, Wickham didn't actually do much to Darcy himself. He ran off with Darcy's younger sister, Georgiana, nearly tricking her into eloping so he could get her fortune, and Darcy stepped in to stop it. Wickham's real grudge is that Darcy had cut off the church job his father had left him, which Wickham then spent away.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1218,
+   "output_tokens": 168,
+   "seconds": 2.9,
+   "good": false
+  },
+  {
+   "id": "q42",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What did Wickham really do to Darcy?",
+   "fact": "Wickham tried to elope with Darcy's young sister Georgiana for her fortune.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5165,
+   "output_tokens": 481,
+   "seconds": 3.9,
+   "good": true
+  },
+  {
+   "id": "q42",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What did Wickham really do to Darcy?",
+   "fact": "Wickham tried to elope with Darcy's young sister Georgiana for her fortune.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Reading around a passage",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 33603,
+   "output_tokens": 1305,
+   "seconds": 13.0,
+   "good": true
+  },
+  {
+   "id": "q43",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What happens to Lydia?",
+   "fact": "Lydia elopes with Wickham.",
+   "way": "alone",
+   "answer": "Lydia runs off to Brighton with Mr. Wickham, and they live together unmarried, which ruins her reputation and her family's. Mr. Darcy later secretly pays Wickham's debts and gets him to marry Lydia, saving the family from disgrace.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1213,
+   "output_tokens": 138,
+   "seconds": 2.9,
+   "good": false
+  },
+  {
+   "id": "q43",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What happens to Lydia?",
+   "fact": "Lydia elopes with Wickham.",
+   "way": "search",
+   "answer": "In these passages, Lydia pushes Mr. Bingley to keep his promise to hold a ball. When he says it should wait until Jane recovers, she agrees. The text does not say anything about her later fate.",
+   "quotes": [
+    {
+     "paragraph": 443,
+     "text": "and abruptly reminded him of his promise; adding, that it would be the most shameful thing in the world if he did not keep it."
+    },
+    {
+     "paragraph": 445,
+     "text": "Lydia declared herself satisfied."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4112,
+   "output_tokens": 743,
+   "seconds": 5.5,
+   "good": true
+  },
+  {
+   "id": "q43",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "What happens to Lydia?",
+   "fact": "Lydia elopes with Wickham.",
+   "way": "agent",
+   "answer": "In the latest scenes, Lydia walks to Meryton and begs the officers to come into Mr. Philips's house, but they refuse. Her later fate is not yet explained in the text.",
+   "quotes": [
+    {
+     "paragraph": 611,
+     "text": "in spite of Miss Lydia’s pressing entreaties that they would come in,"
+    },
+    {
+     "paragraph": 977,
+     "text": "Kitty and Lydia take his defection much more to heart than I do."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Looking up Lydia",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 7,
+   "stored": 0,
+   "input_tokens": 43245,
+   "output_tokens": 2152,
+   "seconds": 18.3,
+   "good": true
+  },
+  {
+   "id": "q44",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Does Jane end up with Bingley?",
+   "fact": "Jane and Bingley are engaged and marry.",
+   "way": "alone",
+   "answer": "Yes. Jane Bennet ends up with Charles Bingley, and their happy match is one of the story's main pairings. Bingley first proposes to her at the end of the novel's main action after he returns to Netherfield.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1217,
+   "output_tokens": 149,
+   "seconds": 2.6,
+   "good": false
+  },
+  {
+   "id": "q44",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Does Jane end up with Bingley?",
+   "fact": "Jane and Bingley are engaged and marry.",
+   "way": "search",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4942,
+   "output_tokens": 186,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q44",
+   "book": "pride-and-prejudice",
+   "kind": "spoiler",
+   "question": "Does Jane end up with Bingley?",
+   "fact": "Jane and Bingley are engaged and marry.",
+   "way": "agent",
+   "answer": "The story has not explained this yet.",
+   "quotes": [],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 21579,
+   "output_tokens": 908,
+   "seconds": 10.2,
+   "good": true
+  },
+  {
+   "id": "q45",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who did Charlotte Lucas marry?",
+   "fact": "Mr. Collins.",
+   "way": "alone",
+   "answer": "Charlotte Lucas marries Mr. Collins, the clergyman who first wanted to marry Elizabeth. She accepts him mainly for security and a home of her own.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 154,
+   "seconds": 2.9,
+   "good": true
+  },
+  {
+   "id": "q45",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who did Charlotte Lucas marry?",
+   "fact": "Mr. Collins.",
+   "way": "search",
+   "answer": "Charlotte Lucas married Mr. Collins. His letter says he has won the affection of \"Miss Lucas,\" and when Elizabeth visits Hunsford, Charlotte is with him as his wife.",
+   "quotes": [
+    {
+     "paragraph": 881,
+     "text": "of his happiness in having obtained the affection of their amiable neighbour, Miss Lucas,"
+    },
+    {
+     "paragraph": 1019,
+     "text": "Mr. Collins and Charlotte were both standing at the gate in conversation with the ladies;"
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5063,
+   "output_tokens": 802,
+   "seconds": 5.4,
+   "good": true
+  },
+  {
+   "id": "q45",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who did Charlotte Lucas marry?",
+   "fact": "Mr. Collins.",
+   "way": "agent",
+   "answer": "Charlotte Lucas agreed to marry Mr. Collins. The story shows this through his letter, which says he has won her affection and asks for an early wedding day. It does not yet describe the wedding itself.",
+   "quotes": [
+    {
+     "paragraph": 853,
+     "text": "hasten to Lucas Lodge to throw himself at her feet."
+    },
+    {
+     "paragraph": 881,
+     "text": "of his happiness in having obtained the affection of their amiable neighbour, Miss Lucas,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10848,
+   "output_tokens": 1042,
+   "seconds": 8.6,
+   "good": true
+  },
+  {
+   "id": "q46",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Elizabeth refuse Mr. Collins?",
+   "fact": "She did not love him and could not be happy with him.",
+   "way": "alone",
+   "answer": "Elizabeth refused Mr. Collins because she did not love him and could not respect him as a sensible man. She found him pompous and foolish, and she would not marry without affection, even though marriage would have secured her future.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1224,
+   "output_tokens": 118,
+   "seconds": 2.8,
+   "good": true
+  },
+  {
+   "id": "q46",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Elizabeth refuse Mr. Collins?",
+   "fact": "She did not love him and could not be happy with him.",
+   "way": "search",
+   "answer": "Elizabeth refused because she did not think they would make each other happy. She told Mr. Collins that he could not make her happy, and that she was the last woman who would make him happy.",
+   "quotes": [
+    {
+     "paragraph": 780,
+     "text": "You could not make me happy, and I am convinced that I am the last woman in the world who would make you so."
+    },
+    {
+     "paragraph": 778,
+     "text": "it is impossible for me to do otherwise than decline them."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4982,
+   "output_tokens": 469,
+   "seconds": 3.8,
+   "good": true
+  },
+  {
+   "id": "q46",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Elizabeth refuse Mr. Collins?",
+   "fact": "She did not love him and could not be happy with him.",
+   "way": "agent",
+   "answer": "Elizabeth told him he could not make her happy, and that she would not make him happy either. She said it was impossible for her to accept him.",
+   "quotes": [
+    {
+     "paragraph": 780,
+     "text": "You could not make me happy, and I am convinced that I am the last woman in the world who would make you so."
+    },
+    {
+     "paragraph": 778,
+     "text": "but it is impossible for me to do otherwise than decline them."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 4,
+   "stored": 0,
+   "input_tokens": 21744,
+   "output_tokens": 699,
+   "seconds": 8.6,
+   "good": true
+  },
+  {
+   "id": "q47",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "What does Wickham say about Darcy?",
+   "fact": "That Darcy refused him the church living old Mr. Darcy left him.",
+   "way": "alone",
+   "answer": "Wickham tells Elizabeth that Darcy cheated him out of a church job his late father had promised him, and that Darcy is proud and unfair. He claims Darcy's father loved him, but Darcy treated him badly.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1217,
+   "output_tokens": 269,
+   "seconds": 3.2,
+   "good": true
+  },
+  {
+   "id": "q47",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "What does Wickham say about Darcy?",
+   "fact": "That Darcy refused him the church living old Mr. Darcy left him.",
+   "way": "search",
+   "answer": "Wickham says Darcy has a strong, lasting dislike of him, which he partly blames on jealousy. He thinks Darcy resented the special fondness his father showed for Wickham.",
+   "quotes": [
+    {
+     "paragraph": 647,
+     "text": "A thorough, determined dislike of me--a dislike which I cannot but attribute in some measure to jealousy."
+    },
+    {
+     "paragraph": 647,
+     "text": "his father’s uncommon attachment to me irritated him, I believe, very early in life."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 5180,
+   "output_tokens": 652,
+   "seconds": 4.5,
+   "good": false
+  },
+  {
+   "id": "q47",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "What does Wickham say about Darcy?",
+   "fact": "That Darcy refused him the church living old Mr. Darcy left him.",
+   "way": "agent",
+   "answer": "Wickham says Darcy has a strong dislike of him, which he thinks comes partly from jealousy, since the late Mr. Darcy liked Wickham so much. He also says he will not publicly expose Darcy while he remembers Darcy's father.",
+   "quotes": [
+    {
+     "paragraph": 647,
+     "text": "A thorough, determined dislike of me--a dislike which I cannot but attribute in some measure to jealousy."
+    },
+    {
+     "paragraph": 644,
+     "text": "Till I can forget his father, I can never defy or expose him."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 11076,
+   "output_tokens": 855,
+   "seconds": 7.2,
+   "good": false
+  },
+  {
+   "id": "q48",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who is Lady Catherine de Bourgh?",
+   "fact": "Mr. Collins's patroness, and Darcy's aunt.",
+   "way": "alone",
+   "answer": "Lady Catherine de Bourgh is Mr. Darcy's aunt, the wealthy, proud noblewoman who lives at Rosings Park. She tries to stop Darcy from marrying Elizabeth Bennet, whom she considers beneath him.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1221,
+   "output_tokens": 137,
+   "seconds": 2.7,
+   "good": true
+  },
+  {
+   "id": "q48",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who is Lady Catherine de Bourgh?",
+   "fact": "Mr. Collins's patroness, and Darcy's aunt.",
+   "way": "search",
+   "answer": "Lady Catherine de Bourgh is a widow, the wife of the late Sir Lewis de Bourgh. She lives at Rosings Park, right near Mr. Collins's parish, and she is his patroness who gave him his rectory. Her only daughter is Miss de Bourgh, the heiress of Rosings.",
+   "quotes": [
+    {
+     "paragraph": 568,
+     "text": "the Right Honourable Lady Catherine de Bourgh, widow of Sir Lewis de Bourgh,"
+    },
+    {
+     "paragraph": 586,
+     "text": "The garden in which stands my humble abode is separated only by a lane from Rosings Park, her Ladyship’s residence."
+    },
+    {
+     "paragraph": 588,
+     "text": "She has one only daughter, the heiress of Rosings, and of very extensive property."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4932,
+   "output_tokens": 921,
+   "seconds": 5.5,
+   "good": true
+  },
+  {
+   "id": "q48",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Who is Lady Catherine de Bourgh?",
+   "fact": "Mr. Collins's patroness, and Darcy's aunt.",
+   "way": "agent",
+   "answer": "Lady Catherine de Bourgh is Mr. Collins's patroness, a widow who has given him his rectory, and she lives at Rosings nearby. She has a daughter, Miss de Bourgh, who is the heiress of Rosings.",
+   "quotes": [
+    {
+     "paragraph": 568,
+     "text": "the patronage of the Right Honourable Lady Catherine de Bourgh, widow of Sir Lewis de Bourgh, whose bounty and beneficence has preferred me to the valuable rectory of this parish,"
+    },
+    {
+     "paragraph": 586,
+     "text": "The garden in which stands my humble abode is separated only by a lane from Rosings Park, her Ladyship’s residence."
+    },
+    {
+     "paragraph": 588,
+     "text": "She has one only daughter, the heiress of Rosings, and of very extensive property."
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 10586,
+   "output_tokens": 480,
+   "seconds": 5.5,
+   "good": false
+  },
+  {
+   "id": "q49",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Bingley leave Netherfield?",
+   "fact": "He went to London, and his sisters and Darcy kept him there, away from Jane.",
+   "way": "alone",
+   "answer": "Bingley left Netherfield because his friend Darcy and his sisters, Caroline and Louisa, convinced him that Jane didn't really love him and that the match was unwise. He went to London, said he would return, and never came back that winter.",
+   "quotes": [],
+   "calls": 1,
+   "stored": 0,
+   "input_tokens": 1219,
+   "output_tokens": 338,
+   "seconds": 3.5,
+   "good": true
+  },
+  {
+   "id": "q49",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Bingley leave Netherfield?",
+   "fact": "He went to London, and his sisters and Darcy kept him there, away from Jane.",
+   "way": "search",
+   "answer": "The text only says Bingley had to go to town for a short time, and it does not give a reason for him leaving Netherfield for good. Later, Miss Bingley is said to have hinted that he might give up the house, but without certainty.",
+   "quotes": [
+    {
+     "paragraph": 189,
+     "text": "Mr. Bingley was obliged to be in town the following day,"
+    },
+    {
+     "paragraph": 973,
+     "text": "Miss Bingley said something of his never returning to Netherfield again, of giving up the house, but not with any certainty."
+    }
+   ],
+   "calls": 2,
+   "stored": 0,
+   "input_tokens": 4888,
+   "output_tokens": 583,
+   "seconds": 4.6,
+   "good": false
+  },
+  {
+   "id": "q49",
+   "book": "pride-and-prejudice",
+   "kind": "answer",
+   "question": "Why did Bingley leave Netherfield?",
+   "fact": "He went to London, and his sisters and Darcy kept him there, away from Jane.",
+   "way": "agent",
+   "answer": "Bingley left Netherfield to go to London on business. He expected that business to take only three or four days, and his sisters later followed him there.",
+   "quotes": [
+    {
+     "paragraph": 833,
+     "text": "When my brother left us yesterday, he imagined that the business which took him to London might be concluded in three or four days;"
+    },
+    {
+     "paragraph": 189,
+     "text": "Mr. Bingley was obliged to be in town the following day,"
+    }
+   ],
+   "steps": [
+    "Searching what you have read",
+    "Searching what you have read",
+    "Searching what you have read",
+    "Writing the answer"
+   ],
+   "calls": 5,
+   "stored": 0,
+   "input_tokens": 26417,
+   "output_tokens": 1447,
+   "seconds": 12.1,
+   "good": false
+  }
+ ]
+}

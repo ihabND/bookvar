@@ -86,6 +86,15 @@ def counted():
         own_usage.reset(before)
 
 
+@contextmanager
+def nothing_failed():
+    """For measuring: a failed call must not look like a refusal or a wrong answer."""
+    with counted() as own:
+        yield own
+    if own["failed"]:
+        raise NotAvailable(f"{own['failed']} calls gave no usable answer. Run the same command again. Finished work is kept.")
+
+
 def count_tokens(read: int | None, written: int | None) -> None:
     read, written = read or 0, written or 0
     count(calls=1, input_tokens=read, output_tokens=written)
@@ -135,8 +144,8 @@ def ask(system: str, user: str, schema: dict, think: bool = False, purpose: str 
         refuse_if_offline()
         model, start = CLAUDE_MODEL if use_claude else MODEL, time.perf_counter()
         span.set_attribute("gen_ai.request.model", model)
-        answer = call_claude(system, user, schema) if use_claude else call_ollama(system, user, schema, think)
-        count(seconds=time.perf_counter() - start)
+        answer = ask_claude(system, user, schema) if use_claude else call_ollama(system, user, schema, think)
+        count(seconds=time.perf_counter() - start, failed=answer is None)
         if answer is not None:
             store(make_key(model, system, user, schema, think), json.dumps(answer))
         return answer
@@ -155,7 +164,9 @@ def next_step(messages: list[dict], tools: list) -> dict:
         refuse_if_offline()
         start = time.perf_counter()
         step = claude_step(messages, tools) if use_claude else ollama_step(messages, tools)
-        count(seconds=time.perf_counter() - start)
+        count(seconds=time.perf_counter() - start, failed=step is None)
+        if step is None:
+            return {"content": "", "calls": []}
         store(key, json.dumps(step))
         return step
 
@@ -174,7 +185,7 @@ def ollama_step(messages: list[dict], tools: list) -> dict:
     return {"content": response.message.content or "", "calls": calls}
 
 
-def claude_step(messages: list[dict], tools: list) -> dict:
+def claude_step(messages: list[dict], tools: list) -> dict | None:
     """Claude Code answers one question at a time, so it gets everything so far as text and names the next calls."""
     kinds, options = {str: "string", int: "integer"}, []
     for tool in tools:
@@ -190,8 +201,8 @@ def claude_step(messages: list[dict], tools: list) -> dict:
             lines.append(message["content"])
         for call in message.get("tool_calls", []):
             lines.append(f"You called {call['function']['name']}({json.dumps(call['function']['arguments'], ensure_ascii=False)})")
-    answer = call_claude(system, "\n\n".join(lines), make_object(calls=make_list({"anyOf": options})))
-    return {"content": "", "calls": answer["calls"] if answer else []}
+    answer = ask_claude(system, "\n\n".join(lines), make_object(calls=make_list({"anyOf": options})))
+    return answer and {"content": "", "calls": answer["calls"]}
 
 
 def run_all(label: str, function, items: list) -> list:
@@ -228,6 +239,11 @@ def call_ollama(system: str, user: str, schema: dict, think: bool) -> dict | Non
     if answer is None and think:  # thinking used up the limit
         return call_ollama(system, user, schema, think=False)
     return answer
+
+
+def ask_claude(system: str, user: str, schema: dict) -> dict | None:
+    """Some answers come back empty. The second try usually works."""
+    return call_claude(system, user, schema) or call_claude(system, user, schema)
 
 
 def call_claude(system: str, user: str, schema: dict) -> dict | None:

@@ -8,10 +8,19 @@ from fastapi.testclient import TestClient
 from mcp import Client
 
 from app import app
+from evaluation.questions import Watched
 from mcp_server import make_server
 from simplifier import llm, search
 from simplifier.agent import answer, real_quotes
 from simplifier.tools import BookTools
+
+
+def test_the_evaluation_sees_what_the_agent_was_shown(tiny_book):
+    tools = Watched("1", 8)
+    tools.recent()
+    assert tools.seen == set()  # the last paragraphs are always shown, so they are no result of a search
+    tools.read_paragraphs(2, 4)
+    assert tools.seen == {2, 3, 4}
 
 
 @pytest.mark.parametrize("position", [0, 5, 11])

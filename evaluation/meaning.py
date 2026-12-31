@@ -170,7 +170,7 @@ def test_the_check(model: str) -> tuple[list[dict], list[dict]]:
                 kinds["same words"].append((original, [part.strip() + "." for part in original.rstrip(".").split(";")]))
     questions = [(kind, *pair) for kind, pairs in kinds.items()
                  for pair in random.Random(7).sample(pairs, min(len(pairs), BROKEN_OF_EACH_KIND))]
-    with llm.only(model):
+    with llm.only(model), llm.nothing_failed():
         answers = llm.run_all("Meaning check", lambda q: same_meaning(q[1], q[2])[0], questions)
     results, details = [], []
     for kind, label in (("lost not", "Meaning check finds a lost “not”"),
