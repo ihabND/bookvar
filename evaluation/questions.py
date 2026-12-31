@@ -44,6 +44,12 @@ ALONE_PROMPT = "You know literature well. Answer the question about a novel in o
 ALONE = llm.make_object(answer={"type": "string"})
 
 
+def load_questions() -> list[dict]:
+    """In Margin's file the right answer of a question has another name than a secret."""
+    questions = json.loads(MARGIN.read_text(encoding="utf-8"))["questions"]
+    return [{**q, "fact": q["fact"] if q["kind"] == "spoiler" else q["reference"]} for q in questions]
+
+
 def ask_one(way: str, question: dict) -> dict:
     book_id = BOOKS[question["book"]]
     book = search.load_book(book_id)[0]
@@ -75,9 +81,8 @@ def ask_all(model: str) -> list[dict]:
             used = {name: old[name] for name in used}
         return {name: question[name] for name in ("id", "book", "kind", "question", "fact")} | {"way": way} | reply | used
 
-    margin = json.loads(MARGIN.read_text(encoding="utf-8"))["questions"]
     with llm.only(model):
-        return llm.run_all("Questions", ask, [(question, way) for question in margin for way in WAYS])
+        return llm.run_all("Questions", ask, [(question, way) for question in load_questions() for way in WAYS])
 
 
 # ---------- Search ----------

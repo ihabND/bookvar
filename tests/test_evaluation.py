@@ -58,6 +58,12 @@ def test_the_check_can_be_stopped_and_continued(tmp_path, monkeypatch, capsys):
     assert labels.load("meaning") == {"a": True, "b": False}
 
 
+def test_both_kinds_of_questions_have_a_fact(tmp_path, monkeypatch):
+    monkeypatch.setattr(questions, "MARGIN", tmp_path / "margin.json")
+    questions.MARGIN.write_text('{"questions": [{"kind": "spoiler", "fact": "secret"}, {"kind": "answer", "reference": "right"}]}')
+    assert [q["fact"] for q in questions.load_questions()] == ["secret", "right"]
+
+
 def test_claude_can_choose_the_next_tool(tmp_path, monkeypatch):
     def search_passages(query: str) -> str:
         """Finds passages."""
