@@ -116,6 +116,8 @@ def name_marks(sentences: list[str], characters: list[dict]) -> tuple[list, list
 
 
 def needs_speaker(paragraph: str) -> bool:
+    if paragraph.startswith("—"):  # some books write speech with a dash
+        return not SPEECH_VERB.search(paragraph)
     outside = re.sub(r"“[^”]*(?:”|$)", " ", paragraph)
     return "“" in paragraph and not SPEECH_VERB.search(outside)
 

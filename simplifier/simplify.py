@@ -70,7 +70,7 @@ def shorten(sentence: str, inside_speech: bool = False) -> list[str]:
 
 
 def split_piece(piece: str, is_speech: bool) -> list[str]:
-    core = piece.strip(" “”")
+    core = piece.strip(" “”").lstrip("—")
     start = piece.index(core)
     new = list(split_text(core, is_speech))
     if core[0].islower() and re.search(rf"\b{re.escape(new[0].split()[0].lower())}\b", core):
@@ -119,7 +119,7 @@ def same_meaning(original: str, new: list[str]) -> tuple[bool, str]:
 
 
 def shorten_paragraph(paragraph: dict) -> list[str]:
-    short, inside_speech = [], False
+    short, inside_speech = [], paragraph["original"][0].startswith("—")  # some books write speech with a dash
     for sentence in paragraph["original"]:
         short += shorten(sentence, inside_speech)
         inside_speech = speech_continues(sentence, inside_speech)

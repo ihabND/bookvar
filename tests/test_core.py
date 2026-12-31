@@ -118,6 +118,7 @@ def test_only_speech_without_a_speaker_needs_one():
     assert not needs_speaker("“No!” cried John.")
     assert not needs_speaker("“I am ill,” he muttered, “very ill.”")
     assert not needs_speaker("He went home.")
+    assert needs_speaker("—A gentleman.") and not needs_speaker("—Eight months, father, said Stephen.")  # James Joyce
 
 
 def test_text_before_the_first_known_heading_is_kept():
