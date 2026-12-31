@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 from unittest.mock import Mock
@@ -5,8 +6,10 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from mcp import Client
 
 from app import app
+from mcp_server import make_server
 from simplifier import llm, search
 from simplifier.agent import answer, real_quotes
 from simplifier.tools import BookTools
@@ -132,3 +135,16 @@ def test_every_question_starts_with_a_search(tiny_book, play):
     events = list(answer("Who found it?", BookTools("1", 5)))
     assert events[0] == {"step": "Searching what you have read"}
     assert "word5" in asked[0][-1]["content"]  # the model sees what the search found before it decides
+
+
+def test_other_ai_programs_get_the_tools_but_not_the_position(tiny_book):
+    async def use_server():
+        async with Client(make_server("1", 5)) as other_program:
+            tools = (await other_program.list_tools()).tools
+            reply = await other_program.call_tool("read_paragraphs", {"first": 0, "last": 11})
+            return tools, reply.content[0].text
+
+    tools, text = asyncio.run(use_server())
+    assert [tool.name for tool in tools] == ["search_passages", "find_person", "read_paragraphs", "chapter_summary"]
+    assert "position" not in str([tool.input_schema for tool in tools])
+    assert "word5" in text and "word6" not in text
