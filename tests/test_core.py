@@ -1,4 +1,5 @@
 from simplifier.clean import build_book, split_into_parts
+from simplifier.vocabulary import is_uncommon, measure
 
 RAW = ("Title: My Book\nAuthor: A Writer\n*** START OF THE PROJECT GUTENBERG EBOOK MY BOOK ***\n"
        "PART I\nCHAPTER I\nCHAPTER II\nCHAPTER III\n\nPART I\n\nCHAPTER I\n\n" + "The _old_ man\nwalked home. " * 80 +
@@ -22,3 +23,12 @@ def test_parts_split_long_and_keep_short():
 def test_book_without_chapters_is_one_chapter():
     raw = RAW.replace("CHAPTER", "").replace("PART I", "")
     assert len(build_book(raw, "1")["chapters"]) == 1
+
+
+def test_words_are_ranked_from_hardest():
+    result = measure([{"original": ["The forlorn sisters saw a sister in frippery."]}])
+    words = [w[0] for w in result["words"]]
+    assert words[:2] == ["frippery", "forlorn"]
+    assert words.count("sister") == 1 and "sisters" not in words
+    assert is_uncommon("whilst") and not is_uncommon("house")
+    assert measure([{"original": ["He franked the letter."]}])["words"][0][0] != "frank"
