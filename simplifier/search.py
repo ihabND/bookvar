@@ -91,7 +91,8 @@ def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict
     else:
         prompt, question = TEXT_PROMPT, f"Who or what is “{name}”?"
     question = "\n---\n".join(found) + f"\n\n{question}"
-    note = llm.cached(prompt, question, NOTE, think=True) or llm.ask(prompt, question, NOTE, think=think)
+    note = llm.cached(prompt, question, NOTE, think=True) or llm.ask(
+        prompt, question, NOTE, think=think, purpose="who is this")
     answer = note["answer"] if note else NOT_YET
     for other in characters:
         if mentions(answer, other["forms"]) and not mentions(read_so_far, other["forms"]):

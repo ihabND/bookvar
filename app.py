@@ -6,8 +6,9 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from simplifier import admin, dictionary, llm, people, search, speech
+from simplifier import admin, dictionary, llm, people, search, speech, tracing
 
+tracing.start()
 app = FastAPI(title="Book Simplifier", lifespan=admin.lifespan)
 app.include_router(admin.router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])

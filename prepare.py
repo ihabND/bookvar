@@ -10,12 +10,13 @@ import argparse
 import json
 import random
 import sys
+import time
 import urllib.error
 from pathlib import Path
 
 import numpy as np
 
-from simplifier import clean, llm, people, search, simplify, vocabulary
+from simplifier import clean, llm, people, search, simplify, tracing, vocabulary
 
 
 def load_or_build(book_id: str, folder: Path) -> dict:
@@ -147,13 +148,19 @@ def main() -> None:
     if args.search_only:
         search.DATA = search.DATA / "eval"
     llm.use_claude = args.claude
+    tracing.start()
+    start = time.perf_counter()
     try:
-        prepare(str(args.book), args.parts, not args.fast, args.characters, args.search_only)
+        with tracing.span(f"prepare book {args.book}"):
+            prepare(str(args.book), args.parts, not args.fast, args.characters, args.search_only)
     except urllib.error.URLError as problem:
         sys.exit(f"Problem: The book could not be downloaded. {problem}")
     except (llm.NotAvailable, ValueError) as problem:
         sys.exit(f"Problem: {problem}")
     finally:
+        used = llm.usage
+        print(f"{used['calls']} model calls and {used['stored']} stored answers, {used['input_tokens']:,} tokens read, "
+              f"{used['output_tokens']:,} written, {(time.perf_counter() - start) / 60:.0f} minutes")
         if llm.plan_usage:
             print("Used of your Claude plan:", ", ".join(f"{k} {v:.0%}" for k, v in llm.plan_usage.items()))
 

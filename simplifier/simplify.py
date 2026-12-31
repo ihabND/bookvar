@@ -89,7 +89,7 @@ def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
     system = SPLIT_PROMPT + (SPEECH_PROMPT if is_speech else "")
     question = text
     for _ in range(2):
-        answer = llm.ask(system, question, SENTENCES)
+        answer = llm.ask(system, question, SENTENCES, purpose="split")
         new = [s.strip(" “”") for s in answer["sentences"] if s.strip(" “”")] if answer else []
         same, problem = False, "Words were lost or invented."
         if new and keeps_content(text, new):
@@ -116,7 +116,7 @@ def keeps_content(original: str, new: list[str]) -> bool:
 
 
 def same_meaning(original: str, new: list[str]) -> tuple[bool, str]:
-    answer = llm.ask(CHECK_PROMPT, f"Original: {original}\nNew version: {' '.join(new)}", CHECK)
+    answer = llm.ask(CHECK_PROMPT, f"Original: {original}\nNew version: {' '.join(new)}", CHECK, purpose="meaning check")
     return (answer["same"], answer["problem"]) if answer else (False, "The meaning changed.")
 
 
@@ -159,7 +159,7 @@ def modern_words(paragraphs: list[dict], forms: set[str]) -> None:
             return f"[{asked.index((paragraph, word)) + 1}:{match[0]}]"
 
         marked = "\n".join(WORD.sub(lambda m: number_word(m, n), texts[n]) for n in block)
-        answer = llm.ask(WORDS_PROMPT, marked, NEW_WORDS) if asked else None
+        answer = llm.ask(WORDS_PROMPT, marked, NEW_WORDS, purpose="modern words") if asked else None
         for item in answer["words"] if answer else []:
             if 1 <= item["id"] <= len(asked):
                 paragraph, old = asked[item["id"] - 1]
@@ -173,7 +173,7 @@ def modern_words(paragraphs: list[dict], forms: set[str]) -> None:
 def summarise(chapter_text: str) -> str:
     """A chapter that doesn't fit into the model's memory is summarised in pieces, and then the summaries are."""
     def ask(text: str) -> str:
-        answer = llm.ask(SUMMARY_PROMPT, text, llm.make_object(summary=TEXT))
+        answer = llm.ask(SUMMARY_PROMPT, text, llm.make_object(summary=TEXT), purpose="summary")
         return answer["summary"] if answer else ""
 
     if len(chapter_text) <= MAX_CHARACTERS:

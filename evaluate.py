@@ -13,7 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from evaluation import meaning, people, report
-from simplifier import llm, search
+from simplifier import llm, search, tracing
 from simplifier.people import mark_people
 
 GITHUB = "https://raw.githubusercontent.com"
@@ -74,6 +74,7 @@ def main() -> None:
     parser.add_argument("set", nargs="?", choices=["meaning"], help="what you want to check")
     parser.add_argument("--model", help="an Ollama model that answers instead of the stored answers")
     args = parser.parse_args()
+    tracing.start()
     if args.what == "data":
         download_labels()
     elif args.what == "people":

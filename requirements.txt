@@ -7,6 +7,8 @@ wn==1.1.1
 numpy==2.6.0
 kokoro-onnx==0.7.0
 soundfile==0.14.0
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
 pytest==9.2.0
 ruff==0.17.8
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

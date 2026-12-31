@@ -1,11 +1,15 @@
 import gzip
 import re
+from types import SimpleNamespace
 
 import numpy as np
 from fastapi.testclient import TestClient
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from app import app
-from simplifier import admin, llm, search
+from simplifier import admin, llm, search, tracing
 from simplifier.clean import build_book, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.people import (
@@ -66,7 +70,7 @@ def test_half_a_name_at_the_start_of_a_sentence_is_not_a_form():
 
 def test_frequent_names_that_were_left_out_are_asked_again(monkeypatch):
     asked = []
-    def answer(system, user, schema, think=False):
+    def answer(system, user, schema, think=False, **_):
         asked.append(user)
         name = "Sonia" if len(asked) == 1 else "Nikolay"
         return {"people": [{"name": name, "full_name": name, "gender": "", "forms": [name]}]}
@@ -109,7 +113,7 @@ def test_speech_and_narration_are_separate_pieces():
 
 def test_split_speech_keeps_its_marks_and_its_place(monkeypatch):
     new = ["I went to the market in the rain.", "I bought the bread and I came home very tired."]
-    monkeypatch.setattr(llm, "ask", lambda system, user, schema: {"sentences": new, "problem": "", "same": True})
+    monkeypatch.setattr(llm, "ask", lambda system, user, schema, **_: {"sentences": new, "problem": "", "same": True})
     long = "I went to the market in the rain, and I bought the bread, and I came home so very, very tired"
     assert shorten(f"“{long},” said John.") == ["“I went to the market in the rain.",
                                                 "I bought the bread and I came home very tired,” said John."]
@@ -162,7 +166,7 @@ def test_nobody_is_named_before_the_book_names_them(monkeypatch):
                            {"original": ["“I am Magwitch,” he said, smiling."],
                             "short": ["“I am Magwitch,” he said.", "He smiled."]}], "chapters": [{"parts": [[0, 1]]}]}
     magwitch = {"id": "c1", "name": "Magwitch", "gender": "m", "forms": ["Magwitch"]}
-    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False: dict.fromkeys(schema["properties"], "Magwitch"))
+    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False, **_: dict.fromkeys(schema["properties"], "Magwitch"))
     mark_people(book, [magwitch], None)
     assert book["paragraphs"][0]["marks"]["original"] == []
     assert [m[4] for m in book["paragraphs"][1]["marks"]["original"]] == ["name", "pronoun"]
@@ -197,7 +201,7 @@ def test_a_name_on_its_first_appearance_uses_only_the_text_up_to_there(monkeypat
     monkeypatch.setattr(search, "load_index", lambda book_id: (search.build_chunks(book), np.ones((2, 2))))
     monkeypatch.setattr(llm, "embed", lambda texts: np.ones((1, 2)))
     monkeypatch.setattr(llm, "cached", lambda *a, **k: None)
-    monkeypatch.setattr(llm, "ask", lambda system, user, schema, think=False: asked.append(user) or {"answer": "John loves Mary."})
+    monkeypatch.setattr(llm, "ask", lambda system, user, schema, think=False, **_: asked.append(user) or {"answer": "John loves Mary."})
     first = search.who_is("1", "c1", 2)
     assert first["first_seen"] == 1 and "John came in." in asked[0] and "murderer" not in asked[0] and "Johnny" not in asked[0]
     assert first["answer"] == search.NOT_YET      # the answer names Mary, who has not appeared yet
@@ -246,3 +250,18 @@ def test_catalog_search_ignores_accents_and_other_languages(monkeypatch, tmp_pat
     (tmp_path / "catalog.csv.gz").write_bytes(gzip.compress(rows.encode()))
     assert admin.find("bronte villette") == [{"id": 9182, "title": "Villette", "author": "Charlotte Brontë"}]
     admin.catalog.cache_clear()
+
+
+def test_a_trace_shows_purpose_and_tokens_and_keeps_stored_answers(tmp_path, monkeypatch):
+    spans, provider = InMemorySpanExporter(), TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(spans))
+    monkeypatch.setattr(tracing, "tracer", provider.get_tracer("test"))
+    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
+    monkeypatch.setattr(llm.ollama, "chat", lambda **_: SimpleNamespace(
+        message=SimpleNamespace(content='{"ok": true}'), prompt_eval_count=12, eval_count=3))
+    llm.ask("s", "u", {}, purpose="split")
+    llm.run_all("Group", lambda user: llm.ask("s", user, {}, purpose="other"), ["u"])  # the same stored answer
+    first, second, group = spans.get_finished_spans()
+    assert (first.attributes["app.purpose"], first.attributes["gen_ai.usage.input_tokens"]) == ("split", 12)
+    assert (first.attributes["app.stored"], second.attributes["app.stored"]) == (False, True)
+    assert second.parent.span_id == group.context.span_id

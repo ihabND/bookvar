@@ -65,7 +65,7 @@ def ask_for_people(forms: list[tuple[str, int]], text: str) -> list[dict]:
     room = 45000 // max(1, len(forms))  # so that all names together fit into the model's memory
     listing = "\n\n".join(f"## {form} ({count} uses)\n{first_uses(form, text)[:room]}" for form, count in forms)
     schema = llm.make_object(people=llm.make_list(PERSON))
-    answer = llm.ask(GROUP_PROMPT, listing, schema, think=False)  # thinking gave the same groups
+    answer = llm.ask(GROUP_PROMPT, listing, schema, purpose="characters")  # thinking gave the same groups
     return answer["people"] if answer else []
 
 
@@ -258,7 +258,7 @@ def resolve(passage: dict, paragraphs: list[dict], first_named: dict, think: boo
     ids = [{c["name"]: c["id"] for c in possible} for _, _, possible in passage["questions"]]
     user = f"The text before:\n{passage['before']}\n\nThe passage:\n{passage['text'].strip()}"
     schema = llm.choices([[*names, "unknown"] for names in ids])
-    answer = llm.ask(WHO_PROMPT + passage["cast"], user, schema, think=think) or {}
+    answer = llm.ask(WHO_PROMPT + passage["cast"], user, schema, think=think, purpose="who is meant") or {}
     for n, (number, place, _) in enumerate(passage["questions"], 1):
         character = ids[n - 1].get(answer.get(str(n)))
         if character and first_named[character] > number:
