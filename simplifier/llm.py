@@ -24,7 +24,7 @@ CACHE = Path("data/cache.sqlite")
 CLAUDE_MODEL = "claude-haiku-5-5"  # the fastest Claude
 CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "--safe-mode", "--strict-mcp-config",
                   "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
-CLAUDE_AT_ONCE = 8
+CLAUDE_AT_ONCE = 16
 use_claude = False  # "prepare.py --claude" turns this on
 plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
 
