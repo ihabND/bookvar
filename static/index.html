@@ -20,24 +20,32 @@
 const make = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
 const number = value => value.toLocaleString("en");
 
-function makeBook(book, index) {
+const readingTime = words => {
+  const minutes = words / 200;
+  return minutes < 60 ? `${Math.max(1, Math.round(minutes))} min` : `${(minutes / 60).toFixed(minutes < 600 ? 1 : 0)} hours`;
+};
+
+function makeBook(book, index, isShort) {
   const row = make("article"), position = Number(localStorage.getItem(`position:${book.id}`)), names = make("div", "", {className: "names"});
-  names.append(make("h2", book.title), make("p", book.author));
-  if (position) names.append(make("p", `${Math.round(position / book.paragraphs * 100)}% read`, {className: "muted"}));
-  row.append(make("div", book.title[0], {className: `cover cover-${index % 5}`, ariaHidden: "true"}), names,
-             make("a", position ? "Continue" : "Read", {href: `reader.html?book=${book.id}`, className: "button primary"}));
+  const title = make("h2", isShort ? "" : book.title), href = `reader.html?book=${book.id}`;
+  const notes = [isShort && readingTime(book.vocabulary.total), position && `${Math.round(position / book.paragraphs * 100)}% read`].filter(Boolean);
+  names.append(title, make("p", book.author));
+  if (notes.length) names.append(make("p", notes.join(" · "), {className: "muted"}));
+  row.append(make("div", book.title[0], {className: `cover cover-${index % 5}`, ariaHidden: "true"}), names);
+  if (isShort) title.append(make("a", book.title, {href}));  // the whole tile is the link
+  else row.append(make("a", position ? "Continue" : "Read", {href, className: "button primary"}));
 
   const about = make("details"), content = make("div", "", {className: "about"});
-  about.append(make("summary", "About this book"), content);
+  about.append(make("summary", isShort ? "About this text" : "About this book"), content);
   about.addEventListener("toggle", () => showStats(book, content), {once: true});
   row.append(about);
   return row;
 }
 
 async function showStats(book, content) {
-  const v = book.vocabulary, minutes = v.total / 200, stats = make("dl");
+  const v = book.vocabulary, stats = make("dl");
   for (const [value, label] of [
-    [minutes < 60 ? `${Math.round(minutes)} min` : `${(minutes / 60).toFixed(minutes < 600 ? 1 : 0)} hours`, "reading time"],
+    [readingTime(v.total), "reading time"],
     [book.chapters, "chapters"], [number(v.unique), "different words"], [`${(v.hard_share * 100).toFixed(1)}%`, "hard words"],
     [`${Math.round(v.variety * 100)} of 100`, "word variety"], [v.average_sentence, "words per sentence"]]) {
     const stat = make("div");
@@ -67,14 +75,20 @@ document.querySelector(demo ? "#demo" : "#manage").hidden = false;
 const books = await (await fetch("/api/books")).json();
 const SHORT = 20000;  // words: stories and single chapters
 const list = document.querySelector("#books"), filter = document.querySelector("#filter");
-const rows = books.map((book, index) => ({row: makeBook(book, index), isShort: book.vocabulary.total < SHORT, text: `${book.title} ${book.author}`.toLowerCase()}));
+const rows = books.map((book, index) => {
+  const isShort = book.vocabulary.total < SHORT;
+  return {row: makeBook(book, index, isShort), isShort, text: `${book.title} ${book.author}`.toLowerCase()};
+});
 const isMixed = new Set(rows.map(r => r.isShort)).size > 1;
 
 function show() {
   const found = rows.filter(r => r.text.includes(filter.value.trim().toLowerCase()));
   const group = (title, isShort) => {
     const some = found.filter(r => r.isShort === isShort).map(r => r.row);
-    return some.length && isMixed ? [make("h2", title, {className: "heading"}), ...some] : some;
+    if (!some.length) return [];
+    const box = make("div", "", {className: isShort ? "tiles" : ""});
+    box.append(...some);
+    return isMixed ? [make("h2", title, {className: "heading"}), box] : [box];
   };
   const shown = [...group("Stories and chapters", true), ...group("Novels", false)];
   list.replaceChildren(...(shown.length ? shown : [make("p", books.length ? "Nothing found." : "No book is ready yet. Add one under “Manage books”.")]));
