@@ -12,8 +12,12 @@ PART_WORDS = 1500
 START = re.compile(r"\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG.*?\*\*\*", re.S | re.I)
 END = re.compile(r"\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG", re.I)
 ILLUSTRATION = re.compile(r"\[Illustration(?:[^\[\]]|\[[^\[\]]*\])*\]", re.I)
-GROUP = re.compile(r"(PART|BOOK|VOLUME|Part|Book|Volume) ([IVXLCDM]+|\d+)\b.*")
+GROUP = re.compile(r"(PART|BOOK|VOLUME|Part|Book|Volume) ([IVXLCDM]+|\d+|the \w+)\b.*")
 CHAPTER = re.compile(r"(?:CHAPTER|Chapter) ([IVXLCDM]+|\d+)\b.*|(PRELUDE|PROLOGUE|FINALE|EPILOGUE)\.?")
+
+# other ways to mark chapters, for books without "Chapter I": the first one that is found three times is used
+OTHER_HEADINGS = [re.compile(r"STAVE [IVX]+\b.*"), re.compile(r"[IVXLC]+\. [A-Z][A-Z .,’'-]{4,}"),
+                  re.compile(r"[IVXLC]+\.?|\d+\.?"), re.compile(r"[A-Z][A-Z .,’'-]{5,}[A-Z]")]
 
 
 @lru_cache
@@ -46,8 +50,15 @@ def clean_body(body: str) -> str:
     return body.replace('"', "”")
 
 
+def find_other_heading(lines: list[str]) -> re.Pattern | None:
+    if any(CHAPTER.fullmatch(line) for line in lines):
+        return None
+    return next((p for p in OTHER_HEADINGS if len({line for line in lines if p.fullmatch(line)}) >= 3), None)
+
+
 def split_chapters(body: str) -> list[tuple[str, str]]:
     prefix, found, opening = "", [], []
+    other = find_other_heading([line.strip() for line in body.split("\n")])
     for line in body.split("\n"):
         text = line.strip()
         if match := GROUP.fullmatch(text):
@@ -55,6 +66,9 @@ def split_chapters(body: str) -> list[tuple[str, str]]:
         elif match := CHAPTER.fullmatch(text):
             title = f"{prefix}Chapter {match[1]}" if match[1] else match[2].title()
             found.append((title, []))
+        elif other and other.fullmatch(text):
+            words = [w if re.fullmatch(r"[IVXLC]+[.:]?", w) else w.capitalize() for w in text.split()]
+            found.append((" ".join(words) if len(words) > 1 else f"Chapter {text.rstrip('.')}", []))
         else:
             (found[-1][1] if found else opening).append(line)
     if not found:

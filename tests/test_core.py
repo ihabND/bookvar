@@ -1,3 +1,4 @@
+import re
 import numpy as np
 
 from simplifier import llm, search
@@ -26,9 +27,10 @@ def test_parts_split_long_and_keep_short():
     assert split_into_parts([200, 300]) == [[0, 1]]
 
 
-def test_book_without_chapters_is_one_chapter():
-    raw = RAW.replace("CHAPTER", "").replace("PART I", "")
-    assert len(build_book(raw, "1")["chapters"]) == 1
+def test_chapters_with_plain_numbers_and_books_without_chapters():
+    numbers = RAW.replace("CHAPTER", "").replace("PART I", "")
+    assert [c["title"] for c in build_book(numbers, "1")["chapters"]] == ["Chapter I", "Chapter II", "Chapter III"]
+    assert len(build_book(re.sub("(CHAPTER|PART) [IVX]+", "", RAW), "1")["chapters"]) == 1
 
 
 def test_words_are_ranked_from_hardest():
