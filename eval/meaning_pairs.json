@@ -1,0 +1,560 @@
+[
+ {
+  "id": "11-249-0-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "Alice did not at all like the tone of this remark, and thought it would be as well to introduce some other subject of conversation.",
+  "new": [
+   "Alice did not at all like the tone of this remark.",
+   "She thought it would be as well to introduce some other subject of conversation."
+  ]
+ },
+ {
+  "id": "43-285-2-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "In that case, dear Lanyon, do my errand when it shall be most convenient for you in the course of the day; and once more expect my messenger at midnight.",
+  "new": [
+   "In that case, dear Lanyon, do my errand when it shall be most convenient for you in the course of the day.",
+   "Once more, expect my messenger at midnight."
+  ]
+ },
+ {
+  "id": "4217-1114-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "I believe, continued the director, that there is some talk now among the Capuchins themselves of doing away with it and following the example of the other Franciscans.",
+  "new": [
+   "I believe there is some talk now among the Capuchins themselves.",
+   "They are talking about doing away with it.",
+   "They might follow the example of the other Franciscans."
+  ]
+ },
+ {
+  "id": "11-33-0-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "After a time she heard a little pattering of feet in the distance, and she hastily dried her eyes to see what was coming.",
+  "new": [
+   "After a time she heard a little pattering of feet in the distance.",
+   "She hastily dried her eyes.",
+   "She wanted to see what was coming."
+  ]
+ },
+ {
+  "id": "2554-1652-5-0",
+  "book": "Crime and Punishment",
+  "original": "And even if you were right, if I really had determined on a vile action, is it not merciless on your part to speak to me like that?",
+  "new": [
+   "And even if you were right, suppose I really had determined on a vile action.",
+   "Is it not merciless on your part to speak to me like that?"
+  ]
+ },
+ {
+  "id": "11-195-1-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "However, at last she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand.",
+  "new": [
+   "At last she stretched her arms round it.",
+   "She stretched them as far as they would go.",
+   "She broke off a bit of the edge.",
+   "She broke off a bit with each hand."
+  ]
+ },
+ {
+  "id": "2554-165-13-0",
+  "book": "Crime and Punishment",
+  "original": "And in spite of Pyotr Petrovitch’s evasiveness, very natural at present (since he does not know you), Dounia is firmly persuaded that she will gain everything by her good influence over her future husband; this she is reckoning upon.",
+  "new": [
+   "Pyotr Petrovitch's evasiveness is very natural at present.",
+   "It is natural, since he does not know you.",
+   "And in spite of this, Dounia is firmly persuaded.",
+   "She is persuaded that she will gain everything.",
+   "She will gain it by her good influence over her future husband.",
+   "She is reckoning upon this."
+  ]
+ },
+ {
+  "id": "4217-35-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "He was caught in the whirl of a scrimmage and, fearful of the flashing eyes and muddy boots, bent down to look through the legs.",
+  "new": [
+   "He was caught in the whirl of a scrimmage.",
+   "He was fearful of the flashing eyes and muddy boots.",
+   "He bent down to look through the legs."
+  ]
+ },
+ {
+  "id": "43-95-10-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "He had in his hand a heavy cane, with which he was trifling; but he answered never a word, and seemed to listen with an ill-contained impatience.",
+  "new": [
+   "He had in his hand a heavy cane.",
+   "He was trifling with the cane.",
+   "He answered never a word.",
+   "He seemed to listen.",
+   "His impatience was ill-contained."
+  ]
+ },
+ {
+  "id": "43-162-8-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "But in the will, that idea had sprung from the sinister suggestion of the man Hyde; it was set there with a purpose all too plain and horrible.",
+  "new": [
+   "But in the will, that idea had sprung from the sinister suggestion of the man Hyde.",
+   "It was set there with a purpose.",
+   "That purpose was all too plain and horrible."
+  ]
+ },
+ {
+  "id": "11-629-1-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
+  "new": [
+   "However, she got up.",
+   "She began to repeat it.",
+   "But her head was so full of the Lobster Quadrille.",
+   "She hardly knew what she was saying.",
+   "The words came very queer indeed."
+  ]
+ },
+ {
+  "id": "43-175-2-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "They saw it but for a glimpse for the window was instantly thrust down; but that glimpse had been sufficient, and they turned and left the court without a word.",
+  "new": [
+   "They saw it, but only for a glimpse.",
+   "The window was instantly thrust down.",
+   "That glimpse had been sufficient.",
+   "They turned and left the court without a word."
+  ]
+ },
+ {
+  "id": "11-6-2-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "She took down a jar from one of the shelves as she passed; it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty: she did not like to drop the jar for fear of killing somebody underneath, so managed to put it into one of the cupboards as she fell past it.",
+  "new": [
+   "She took down a jar from one of the shelves.",
+   "It was labelled “ORANGE MARMALADE”.",
+   "To her great disappointment it was empty.",
+   "She did not like to drop the jar for fear of killing somebody underneath.",
+   "So she managed to put it into one of the cupboards as she fell past it."
+  ]
+ },
+ {
+  "id": "2554-944-8-0",
+  "book": "Crime and Punishment",
+  "original": "Therefore, in acquiring wealth solely and exclusively for myself, I am acquiring, so to speak, for all, and helping to bring to pass my neighbour’s getting a little more than a torn coat; and that not from private, personal liberality, but as a consequence of the general advance.",
+  "new": [
+   "Therefore, in acquiring wealth solely and exclusively for myself, I am acquiring, so to speak, for all.",
+   "I am helping to bring to pass my neighbour's getting a little more than a torn coat.",
+   "This comes not from private, personal liberality.",
+   "It comes as a consequence of the general advance."
+  ]
+ },
+ {
+  "id": "2554-298-7-0",
+  "book": "Crime and Punishment",
+  "original": "When he found the old woman he had felt an insurmountable repulsion for her at the first glance, though he knew nothing special about her.",
+  "new": [
+   "When he found the old woman, he felt an insurmountable repulsion for her.",
+   "He felt it at the first glance.",
+   "He knew nothing special about her."
+  ]
+ },
+ {
+  "id": "4217-38-8-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "She had taught him where the Mozambique Channel was and what was the longest river in America and what was the name of the highest mountain in the moon.",
+  "new": [
+   "She had taught him where the Mozambique Channel was.",
+   "She had taught him what was the longest river in America.",
+   "She had taught him what was the name of the highest mountain in the moon."
+  ]
+ },
+ {
+  "id": "4217-1479-1-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "I’ll take my dying bible there isn’t a bigger bloody ape, do you know, than you in the whole flaming bloody world!",
+  "new": [
+   "I'll take my dying bible.",
+   "There isn't a bigger bloody ape, do you know?",
+   "There isn't a bigger bloody ape than you in the whole flaming bloody world!"
+  ]
+ },
+ {
+  "id": "2554-3332-2-0",
+  "book": "Crime and Punishment",
+  "original": "I saw it all plain as daylight, but if I hadn’t expected you so specially, I should not have noticed anything in your laughter.",
+  "new": [
+   "I saw it all plain as daylight.",
+   "I had not expected you so specially.",
+   "If I had not expected you, I should not have noticed anything in your laughter."
+  ]
+ },
+ {
+  "id": "4217-1316-2-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "Stephen’s mind halted by instinct, checked by the strange tone and the imagery and by the priest’s face which seemed like an unlit lamp or a reflector hung in a false focus.",
+  "new": [
+   "Stephen's mind halted by instinct.",
+   "It was checked by the strange tone and the imagery.",
+   "It was checked by the priest's face.",
+   "The face seemed like an unlit lamp or a reflector hung in a false focus."
+  ]
+ },
+ {
+  "id": "4217-1265-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "Coupling this ambition with the young man’s humour Stephen had often called him one of the tame geese and there was even a point of irritation in the name pointed against that very reluctance of speech and deed in his friend which seemed so often to stand between Stephen’s mind, eager of speculation, and the hidden ways of Irish life.",
+  "new": [
+   "Stephen coupled this ambition with the young man's humour.",
+   "Stephen had often called him one of the tame geese.",
+   "There was even a point of irritation in the name.",
+   "The name was pointed against that very reluctance of speech and deed in his friend.",
+   "Stephen's mind was eager of speculation.",
+   "That reluctance seemed so often to stand between it and the hidden ways of Irish life."
+  ]
+ },
+ {
+  "id": "43-3-3-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "Tramps slouched into the recess and struck matches on the panels; children kept shop upon the steps; the schoolboy had tried his knife on the mouldings; and for close on a generation, no one had appeared to drive away these random visitors or to repair their ravages.",
+  "new": [
+   "Tramps slouched into the recess.",
+   "They struck matches on the panels.",
+   "Children kept shop upon the steps.",
+   "The schoolboy had tried his knife on the mouldings.",
+   "For close on a generation, no one had appeared to drive away these random visitors.",
+   "No one had appeared to repair their ravages."
+  ]
+ },
+ {
+  "id": "43-332-6-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "These passed away, and left me faint; and then as in its turn faintness subsided, I began to be aware of a change in the temper of my thoughts, a greater boldness, a contempt of danger, a solution of the bonds of obligation.",
+  "new": [
+   "These passed away, and left me faint.",
+   "Then, in its turn, faintness subsided.",
+   "I began to be aware of a change in the temper of my thoughts.",
+   "The change was a greater boldness.",
+   "The change was a contempt of danger.",
+   "The change was a solution of the bonds of obligation."
+  ]
+ },
+ {
+  "id": "11-39-0-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "As she said this she looked down at her hands, and was surprised to see that she had put on one of the Rabbit’s little white kid gloves while she was talking.",
+  "new": [
+   "As she said this, she looked down at her hands.",
+   "She was surprised to see something.",
+   "She had put on one of the Rabbit's little white kid gloves.",
+   "She had put it on while she was talking."
+  ]
+ },
+ {
+  "id": "11-222-0-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "The Fish-Footman began by producing from under his arm a great letter, nearly as large as himself, and this he handed over to the other, saying, in a solemn tone,",
+  "new": [
+   "The Fish-Footman began by producing a great letter from under his arm.",
+   "The letter was nearly as large as himself.",
+   "He handed this over to the other, saying, in a solemn tone."
+  ]
+ },
+ {
+  "id": "2554-217-4-0",
+  "book": "Crime and Punishment",
+  "original": "Then there will be the hospital directly (that’s always the luck of those girls with respectable mothers, who go wrong on the sly) and then... again the hospital... drink... the taverns... and more hospital, in two or three years--a wreck, and her life over at eighteen or nineteen....",
+  "new": [
+   "Then there will be the hospital directly.",
+   "That is always the luck of those girls with respectable mothers.",
+   "Those girls go wrong on the sly.",
+   "And then there is the hospital again.",
+   "There is drink.",
+   "There are the taverns.",
+   "And there is more hospital.",
+   "In two or three years, she is a wreck.",
+   "Her life is over at eighteen or nineteen."
+  ]
+ },
+ {
+  "id": "11-344-3-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "For instance, suppose it were nine o’clock in the morning, just time to begin lessons: you’d only have to whisper a hint to Time, and round goes the clock in a twinkling!",
+  "new": [
+   "For instance, suppose it were nine o'clock in the morning.",
+   "It is just time to begin lessons.",
+   "You would only have to whisper a hint to Time.",
+   "And round goes the clock in a twinkling!"
+  ]
+ },
+ {
+  "id": "4217-623-1-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "Uncle Charles had grown so witless that he could no longer be sent out on errands and the disorder in settling in the new house left Stephen freer than he had been in Blackrock.",
+  "new": [
+   "Uncle Charles had grown so witless that he could no longer be sent out on errands.",
+   "The disorder in settling in the new house left Stephen freer than he had been in Blackrock."
+  ]
+ },
+ {
+  "id": "11-8-5-1",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "(for, you see, Alice had learnt several things of this sort in her lessons in the schoolroom, and though this was not a very good opportunity for showing off her knowledge, as there was no one to listen to her, still it was good practice to say it over)",
+  "new": [
+   "For, you see, Alice had learnt several things of this sort in her lessons in the schoolroom.",
+   "This was not a very good opportunity for showing off her knowledge.",
+   "There was no one to listen to her.",
+   "Still, it was good practice to say it over."
+  ]
+ },
+ {
+  "id": "2554-1101-3-0",
+  "book": "Crime and Punishment",
+  "original": "And after I began counting the third, ‘No, excuse me,’ I would say, ‘I fancy I made a mistake in the seventh hundred in that second thousand, I am not sure.’",
+  "new": [
+   "After I began counting the third, I would say, No, excuse me.",
+   "I would say, I fancy I made a mistake in the seventh hundred in that second thousand.",
+   "I am not sure."
+  ]
+ },
+ {
+  "id": "43-110-3-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "From these embers the inspector disinterred the butt end of a green cheque book, which had resisted the action of the fire; the other half of the stick was found behind the door; and as this clinched his suspicions, the officer declared himself delighted.",
+  "new": [
+   "From these embers the inspector disinterred the butt end of a green cheque book.",
+   "The cheque book had resisted the action of the fire.",
+   "The other half of the stick was found behind the door.",
+   "This clinched his suspicions.",
+   "The officer declared himself delighted."
+  ]
+ },
+ {
+  "id": "4217-1025-17-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "His soul sickened at the thought of a torpid snaky life feeding itself out of the tender marrow of his life and fattening upon the slime of lust.",
+  "new": [
+   "His soul sickened at the thought of a torpid snaky life.",
+   "It was feeding itself out of the tender marrow of his life.",
+   "It was fattening upon the slime of lust."
+  ]
+ },
+ {
+  "id": "43-329-11-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "Hyde was thenceforth impossible; whether I would or not, I was now confined to the better part of my existence; and O, how I rejoiced to think of it!",
+  "new": [
+   "Hyde was thenceforth impossible.",
+   "Whether I would or not, I was now confined to the better part of my existence.",
+   "O, how I rejoiced to think of it!"
+  ]
+ },
+ {
+  "id": "4217-998-7-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "Nor can nature escape from these intense and various tortures by succumbing to them for the soul is sustained and maintained in evil so that its suffering may be the greater.",
+  "new": [
+   "Nor can nature escape from these intense and various tortures by succumbing to them.",
+   "For the soul is sustained and maintained in evil.",
+   "It is maintained so that its suffering may be the greater."
+  ]
+ },
+ {
+  "id": "11-82-1-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "However, it was over at last, and they sat down again in a ring, and begged the Mouse to tell them something more.",
+  "new": [
+   "However, it was over at last.",
+   "They sat down again in a ring.",
+   "They begged the Mouse to tell them something more."
+  ]
+ },
+ {
+  "id": "43-134-0-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "Presently after, he sat on one side of his own hearth, with Mr. Guest, his head clerk, upon the other, and midway between, at a nicely calculated distance from the fire, a bottle of a particular old wine that had long dwelt unsunned in the foundations of his house.",
+  "new": [
+   "Presently after, he sat on one side of his own hearth.",
+   "Mr. Guest, his head clerk, sat upon the other side.",
+   "Midway between them stood a bottle of a particular old wine.",
+   "It stood at a nicely calculated distance from the fire.",
+   "The wine had long dwelt unsunned in the foundations of his house."
+  ]
+ },
+ {
+  "id": "43-84-0-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "The large handsome face of Dr. Jekyll grew pale to the very lips, and there came a blackness about his eyes.",
+  "new": [
+   "The large handsome face of Dr. Jekyll grew pale to the very lips.",
+   "There came a blackness about his eyes."
+  ]
+ },
+ {
+  "id": "2554-1492-2-0",
+  "book": "Crime and Punishment",
+  "original": "Avdotya Romanovna sat at the table, listening attentively, then got up again and began walking to and fro with her arms folded and her lips compressed, occasionally putting in a question, without stopping her walk.",
+  "new": [
+   "Avdotya Romanovna sat at the table, listening attentively.",
+   "Then she got up again.",
+   "She began walking to and fro.",
+   "She walked with her arms folded and her lips compressed.",
+   "She occasionally put in a question.",
+   "She did not stop walking while she asked."
+  ]
+ },
+ {
+  "id": "2554-2953-2-0",
+  "book": "Crime and Punishment",
+  "original": "I began to suspect it from some special circumstances known to me only, which I will explain at once to everyone: they account for everything.",
+  "new": [
+   "I began to suspect it.",
+   "I suspected it from some special circumstances.",
+   "These circumstances are known to me only.",
+   "I will explain them at once to everyone.",
+   "They account for everything."
+  ]
+ },
+ {
+  "id": "4217-1730-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "With guns and cattle, added Stephen, pointing to the titlepage of Cranly’s book on which was printed Diseases of the Ox.",
+  "new": [
+   "With guns and cattle, added Stephen.",
+   "He pointed to the titlepage of Cranly's book.",
+   "On the titlepage was printed Diseases of the Ox."
+  ]
+ },
+ {
+  "id": "43-336-3-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "In short, from that day forth it seemed only by a great effort as of gymnastics, and only under the immediate stimulation of the drug, that I was able to wear the countenance of Jekyll.",
+  "new": [
+   "In short, from that day forth it seemed only by a great effort as of gymnastics.",
+   "It seemed only under the immediate stimulation of the drug.",
+   "I was able to wear the countenance of Jekyll."
+  ]
+ },
+ {
+  "id": "11-470-1-0",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "So she tucked it away under her arm, that it might not escape again, and went back for a little more conversation with her friend.",
+  "new": [
+   "So she tucked it away under her arm.",
+   "She did this so that it might not escape again.",
+   "She went back for a little more conversation with her friend."
+  ]
+ },
+ {
+  "id": "43-2-3-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "Even on Sunday, when it veiled its more florid charms and lay comparatively empty of passage, the street shone out in contrast to its dingy neighbourhood, like a fire in a forest; and with its freshly painted shutters, well-polished brasses, and general cleanliness and gaiety of note, instantly caught and pleased the eye of the passenger.",
+  "new": [
+   "Even on Sunday, the street shone out in contrast to its dingy neighbourhood.",
+   "On Sunday it veiled its more florid charms.",
+   "It lay comparatively empty of passage.",
+   "The street shone like a fire in a forest.",
+   "Its shutters were freshly painted.",
+   "Its brasses were well-polished.",
+   "The street showed general cleanliness and gaiety of note.",
+   "It instantly caught and pleased the eye of the passenger."
+  ]
+ },
+ {
+  "id": "4217-1244-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "The lane behind the terrace was waterlogged and as he went down it slowly, choosing his steps amid heaps of wet rubbish, he heard a mad nun screeching in the nuns’ madhouse beyond the wall.",
+  "new": [
+   "The lane behind the terrace was waterlogged.",
+   "He went down it slowly.",
+   "He chose his steps amid heaps of wet rubbish.",
+   "He heard a mad nun screeching.",
+   "The nun was in the nuns' madhouse beyond the wall."
+  ]
+ },
+ {
+  "id": "2554-58-0-0",
+  "book": "Crime and Punishment",
+  "original": "I may be bringing you something else in a day or two, Alyona Ivanovna--a valuable thing--silver--a cigarette-box, as soon as I get it back from a friend...",
+  "new": [
+   "I may be bringing you something else in a day or two, Alyona Ivanovna.",
+   "It is a valuable thing.",
+   "It is silver.",
+   "It is a cigarette-box.",
+   "I will bring it as soon as I get it back from a friend."
+  ]
+ },
+ {
+  "id": "43-333-11-0",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "and how should I, an unknown and displeasing visitor, prevail on the famous physician to rifle the study of his colleague, Dr. Jekyll?",
+  "new": [
+   "I am an unknown and displeasing visitor.",
+   "How should I prevail on the famous physician?",
+   "He is to rifle the study of his colleague.",
+   "The colleague is Dr. Jekyll."
+  ]
+ },
+ {
+  "id": "2554-115-1-0",
+  "book": "Crime and Punishment",
+  "original": "A very poor-looking room about ten paces long was lighted up by a candle-end; the whole of it was visible from the entrance.",
+  "new": [
+   "The room was very poor-looking.",
+   "It was about ten paces long.",
+   "It was lighted up by a candle-end.",
+   "The whole of it was visible from the entrance."
+  ]
+ },
+ {
+  "id": "2554-164-48-0",
+  "book": "Crime and Punishment",
+  "original": "This letter, which remained in Mr. Svidrigaïlov’s hands after her departure, she had written to refuse personal explanations and secret interviews, for which he was entreating her.",
+  "new": [
+   "This letter remained in Mr. Svidrigaïlov's hands after her departure.",
+   "She had written it to refuse personal explanations and secret interviews.",
+   "He had been entreating her for these things."
+  ]
+ },
+ {
+  "id": "11-23-1-1",
+  "book": "Alice's Adventures in Wonderland",
+  "original": ", holding her hand on the top of her head to feel which way it was growing, and she was quite surprised to find that she remained the same size: to be sure, this generally happens when one eats cake, but Alice had got so much into the way of expecting nothing but out-of-the-way things to happen, that it seemed quite dull and stupid for life to go on in the common way.",
+  "new": [
+   "Alice held her hand on the top of her head.",
+   "She wanted to feel which way it was growing.",
+   "She was quite surprised to find that she remained the same size.",
+   "To be sure, this generally happens when one eats cake.",
+   "But Alice had got so much into the way of expecting nothing but out-of-the-way things to happen.",
+   "It seemed quite dull and stupid for life to go on in the common way."
+  ]
+ },
+ {
+  "id": "4217-795-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "This spirit of quarrelsome comradeship which he had observed lately in his rival had not seduced Stephen from his habits of quiet obedience.",
+  "new": [
+   "Stephen had observed this spirit of quarrelsome comradeship lately in his rival.",
+   "It had not seduced Stephen from his habits of quiet obedience."
+  ]
+ },
+ {
+  "id": "2554-1245-1-0",
+  "book": "Crime and Punishment",
+  "original": "If you don’t find her at home, leave word that her father has been run over and that she is to come here at once... when she comes in.",
+  "new": [
+   "If you don't find her at home, leave word that her father has been run over.",
+   "Tell her she is to come here at once.",
+   "She is to come here at once when she comes in."
+  ]
+ },
+ {
+  "id": "4217-885-0-0",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "As he stood silent in the middle of the room she came over to him and embraced him gaily and gravely.",
+  "new": [
+   "He stood silent in the middle of the room.",
+   "She came over to him.",
+   "She embraced him gaily and gravely."
+  ]
+ }
+]

@@ -1,3 +1,5 @@
+from evaluation import labels
+from evaluation.meaning import break_sentences
 from evaluation.report import interval, percent
 from simplifier import llm
 
@@ -21,3 +23,26 @@ def test_only_one_model_is_used(tmp_path, monkeypatch):
     with llm.only("qwen3:8b"):
         assert llm.ask("s", "u", {}) == {"from": "qwen3:8b"}
     assert llm.ask("s", "u", {}) == {"from": "claude"}
+
+
+def test_sentences_are_broken_on_purpose():
+    people = [{"id": "c1", "forms": ["Luzhin", "Pyotr Petrovitch"]}, {"id": "c2", "forms": ["Sonia"]}]
+    assert ("lost not", ["He did go home."]) in break_sentences(["He did not go home."], people)
+    assert ("swapped people", ["Sonia gave Pyotr Petrovitch a letter."]) in break_sentences(
+        ["Pyotr Petrovitch gave Sonia a letter."], people)
+    for unchanged in ("It rained.", "Pyotr Petrovitch is Luzhin.", "They saw Luzhin and Sonia.",
+                      "Luzhin saw Sonia Marmeladov.", "Not only that, he came not only once."):
+        assert break_sentences([unchanged], people) == []
+
+
+def test_the_check_can_be_stopped_and_continued(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(labels, "PATH", tmp_path / "labels.jsonl")
+    items = [{"id": "a", "text": "first"}, {"id": "b", "text": "second"}]
+    replies = iter(["maybe", "y", "q"])
+    monkeypatch.setattr("builtins.input", lambda _: next(replies))
+    labels.ask("meaning", items, "Same meaning?")
+    assert labels.load("meaning") == {"a": True}
+    replies = iter(["n"])
+    monkeypatch.setattr("builtins.input", lambda _: next(replies))
+    labels.ask("meaning", items, "Same meaning?")
+    assert labels.load("meaning") == {"a": True, "b": False}

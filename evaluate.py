@@ -3,13 +3,16 @@
 python evaluate.py data                    downloads the labels that people made
 python evaluate.py people                  scores the prepared books: who speaks, and who "he" and "she" are
 python evaluate.py people --model NAME     asks this Ollama model again for the first parts, and scores its answers
+python evaluate.py check meaning           shows you 51 sentences with their short version, and saves what you say
+python evaluate.py meaning                 counts your answers
+python evaluate.py meaning --model NAME    tests this model's own meaning check with sentences broken on purpose
 """
 import argparse
 import copy
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from evaluation import people, report
+from evaluation import meaning, people, report
 from simplifier import llm, search
 from simplifier.people import mark_people
 
@@ -67,13 +70,20 @@ def measure_people(model: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["data", "people"])
+    parser.add_argument("what", choices=["data", "people", "meaning", "check"])
+    parser.add_argument("set", nargs="?", choices=["meaning"], help="what you want to check")
     parser.add_argument("--model", help="an Ollama model that answers instead of the stored answers")
     args = parser.parse_args()
     if args.what == "data":
         download_labels()
     elif args.what == "people":
         measure_people(args.model)
+    elif args.what == "check":
+        {"meaning": meaning.check}[args.set or "meaning"]()
+    elif args.model:
+        report.save("meaning-check", args.model, *meaning.test_the_check(args.model))
+    else:
+        report.save("meaning", "as prepared", *meaning.by_hand())
 
 
 if __name__ == "__main__":

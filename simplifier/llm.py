@@ -26,6 +26,7 @@ CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "-
 CLAUDE_AT_ONCE = 16
 use_claude = False  # "prepare.py --claude" turns this on
 stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
+offline = False  # only stored answers, no model is called
 plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
 
 
@@ -51,6 +52,11 @@ def only(model: str):
         yield
     finally:
         MODEL, stored_from, use_claude = before
+
+
+def refuse_if_offline() -> None:
+    if offline:
+        raise NotAvailable("This works in the full version, which runs on your own computer.")
 
 
 def make_key(model: str, *request) -> str:
@@ -87,6 +93,7 @@ def ask(system: str, user: str, schema: dict, think: bool = False) -> dict | Non
     """None means the model gave no usable answer."""
     answer = cached(system, user, schema, think)
     if answer is None:
+        refuse_if_offline()
         answer = call_claude(system, user, schema) if use_claude else call_ollama(system, user, schema, think)
         if answer is not None:
             model = CLAUDE_MODEL if use_claude else MODEL
@@ -156,6 +163,8 @@ def embed(texts: list[str]) -> np.ndarray:
     keys = [make_key(EMBEDDING_MODEL, text) for text in texts]
     vectors = {key: load(key) for key in keys}
     missing = [i for i, key in enumerate(keys) if vectors[key] is None]
+    if missing:
+        refuse_if_offline()
     for start in range(0, len(missing), 32):
         batch = missing[start:start + 32]
         try:
