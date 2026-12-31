@@ -21,7 +21,7 @@ from simplifier.people import (
     names_over_time,
     needs_speaker,
 )
-from simplifier.simplify import accept_word, keeps_content, pieces, shorten, summarise
+from simplifier.simplify import accept_word, keeps_content, pieces, shorten, split_text, summarise, torn_apart
 from simplifier.vocabulary import is_uncommon, measure
 
 RAW = ("Title: My Book\nAuthor: A Writer\n*** START OF THE PROJECT GUTENBERG EBOOK MY BOOK ***\n"
@@ -132,6 +132,24 @@ def test_bad_rewrites_are_refused():
     assert not keeps_content(original, ["The old man had lost his son in the war.", "He walked slowly to the gate.",
                                         "Love, vanity and money ruined marriage in those days."])
     assert accept_word("forlorn", "sad") and not accept_word("sad", "forlorn")
+
+
+def test_connected_words_are_not_torn_apart(monkeypatch):
+    full = "Her head was so full of the Quadrille, that she hardly knew what she was saying."
+    assert torn_apart(full, ["Her head was so full of the Quadrille.", "She hardly knew what she was saying."])
+    assert not torn_apart(full, ["Her head was very full of the Quadrille.", "So she hardly knew what she was saying."])
+    were = "If I were working for my own advantage, I would not have spoken out so directly."
+    assert torn_apart(were, ["I am not working for my own advantage.", "I would not have spoken out so directly."])
+    assert not torn_apart("He said that he was ill and so on, and that he left.", ["He said he was ill and so on.", "He left."])
+    assert not torn_apart("If the wine change into vinegar, is it holy?", ["Suppose the wine changes into vinegar.", "Is it holy?"])
+
+    asked = []
+    def answer(system, user, schema, purpose="", **_):
+        asked.append(purpose)
+        return {"sentences": ["I was so angry.", "I left."] if len(asked) == 1 else ["I was very angry.", "So I left."]} | {"same": True, "problem": ""}
+    monkeypatch.setattr(llm, "ask", answer)
+    assert split_text("I was so angry that I left.", False) == ("I was very angry.", "So I left.")
+    assert asked == ["split", "split", "meaning check"]
 
 
 def test_only_speech_without_a_speaker_needs_one():

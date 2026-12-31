@@ -62,7 +62,7 @@ Pairs of an original and its short version, chosen at random and checked by one 
 |---|---|---|---|---|
 | Short versions that keep the meaning | as prepared | 38 of 44 | 86% | 73% to 94% |
 
-<details><summary>Mistakes of as prepared: 13 of 13</summary>
+<details><summary>Mistakes and unsure cases of as prepared: 13 of 13</summary>
 
 - **meaning changed**: “However, at last she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand.” became “At last she stretched her arms round it. She stretched them as far as they would go. She broke off a bit of the edge. She broke off a bit with each hand.”
 - **unsure**: “And in spite of Pyotr Petrovitch’s evasiveness, very natural at present (since he does not know you), Dounia is firmly persuaded that she will gain everything by her good influence over her future husband; this she is reckoning upon.” became “Pyotr Petrovitch's evasiveness is very natural at present. It is natural, since he does not know you. And in spite of this, Dounia is firmly persuaded. She is persuaded that she will gain everything. She will gain it by her good influence over her future husband. She is reckoning upon this.”

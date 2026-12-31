@@ -12,6 +12,9 @@ MAX_WORDS = 20
 BLOCK_WORDS = 400
 MAX_CHARACTERS = 90000  # what fits into the model's memory
 PIECE_CHARACTERS = 60000
+SO_THAT = re.compile(r"\b(?:so|such)\b(?! (?:that|on|forth)\b)[^.,;:!?]{1,60},? that\b", re.I)  # "so tired that"
+SO = re.compile(r"\b(?:so|such) (?!on\b|forth\b)\w")
+CONDITION = re.compile(r"\b(?:if|unless|whether|suppose|when|until)\b", re.I)
 SPEECH = re.compile(r"“[^”]*”?")
 # not in the middle of a compound, and not the first half of "couldn’t"
 WORD = re.compile(r"(?<![\w’-])(?:’(?=[Tt](?:is|was)\b))?[^\W\d_]+(?![\w-]|’t)")
@@ -93,7 +96,9 @@ def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
         new = [s.strip(" “”") for s in answer["sentences"] if s.strip(" “”")] if answer else []
         same, problem = False, "Words were lost or invented."
         if new and keeps_content(text, new):
-            same, problem = same_meaning(text, new)
+            problem = torn_apart(text, new)
+            if not problem:
+                same, problem = same_meaning(text, new)
         if same:
             counts["split"] += 1
             return tuple(new)
@@ -113,6 +118,15 @@ def keeps_content(original: str, new: list[str]) -> bool:
     before, after = content_words(original), content_words(" ".join(new))
     shared = len(before & after)
     return shared >= 0.7 * len(before) and shared >= 0.7 * len(after)
+
+
+def torn_apart(original: str, new: list[str]) -> str:
+    """Says what is wrong if two parts that need each other are in different sentences. The model often misses this."""
+    if SO_THAT.search(original) and any(SO.search(s) and " that " not in s for s in new):
+        return "“so” lost its “that”. Keep both in one sentence, or write “very” and begin the next sentence with “So”."
+    if re.search(r"\b(?:if|unless)\b", original, re.I) and not any(CONDITION.search(s) for s in new):
+        return "The condition was lost. Keep the “if” and its result in one sentence."
+    return ""
 
 
 def same_meaning(original: str, new: list[str]) -> tuple[bool, str]:

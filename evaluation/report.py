@@ -139,8 +139,8 @@ def write_page() -> None:
             page += ["\n| Way | Model | Model calls | Tokens per question | Usual time |", "|---|---|---|---|---|", *cost_rows(runs)]
         for run in runs:
             if wrong := mistakes(run):
-                some = wrong[:MISTAKES]
-                page += [f"\n<details><summary>Mistakes of {run['model']}: {len(some)} of {len(wrong)}</summary>\n", *some, "\n</details>"]
+                some, what = wrong[:MISTAKES], "Mistakes and unsure cases" if name == "meaning" else "Mistakes"
+                page += [f"\n<details><summary>{what} of {run['model']}: {len(some)} of {len(wrong)}</summary>\n", *some, "\n</details>"]
         page.append(f"\nMeasured on {', '.join(sorted({run['date'] for run in runs}))}.\n")
     PAGE.write_text("\n".join(page), encoding="utf-8", newline="\n")
     print("saved in", PAGE)

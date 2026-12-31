@@ -23,7 +23,7 @@ def letters(text: str) -> str:
 
 
 def long_pieces(book: dict):
-    """(id, original, short version) of everything that was too long, from stored answers only."""
+    """(id, original, whether it is speech) of everything that was too long."""
     for number, paragraph in enumerate(book["paragraphs"]):
         inside = paragraph["original"][0].startswith("—")
         for index, sentence in enumerate(paragraph["original"]):
