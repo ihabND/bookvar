@@ -1,0 +1,330 @@
+[
+ {
+  "id": "4217-901-3-0-new",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "If at moments he felt an impulse to rise from his post of honour and, confessing before them all his unworthiness, to leave the chapel, a glance at their faces restrained him.",
+  "new": [
+   "If at moments he felt an impulse to rise, a glance at their faces restrained him.",
+   "The impulse was to rise from his post of honour.",
+   "He would confess his unworthiness before them all.",
+   "Then he would leave the chapel."
+  ]
+ },
+ {
+  "id": "43-335-6-0-new",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "I still hated and feared the thought of the brute that slept within me, and I had not of course forgotten the appalling dangers of the day before; but I was once more at home, in my own house and close to my drugs; and gratitude for my escape shone so strong in my soul that it almost rivalled the brightness of hope.",
+  "new": [
+   "I still hated and feared the thought of the brute that slept within me.",
+   "I had not, of course, forgotten the appalling dangers of the day before.",
+   "But I was once more at home, in my own house and close to my drugs.",
+   "Gratitude for my escape shone so strong in my soul that it almost rivalled the brightness of hope."
+  ]
+ },
+ {
+  "id": "2554-3775-0-0-new",
+  "book": "Crime and Punishment",
+  "original": "The colour had rushed into his pale exhausted face, but as he uttered his last explanation, he happened to meet Dounia’s eyes and he saw such anguish in them that he could not help being checked.",
+  "new": [
+   "The colour had rushed into his pale exhausted face.",
+   "But as he uttered his last explanation, he happened to meet Dounia's eyes.",
+   "He saw such anguish in them that he could not help being checked."
+  ]
+ },
+ {
+  "id": "2554-91-15-0-new",
+  "book": "Crime and Punishment",
+  "original": "And she was left at his death with three children in a wild and remote district where I happened to be at the time; and she was left in such hopeless poverty that, although I have seen many ups and downs of all sorts, I don’t feel equal to describing it even.",
+  "new": [
+   "And she was left at his death with three children.",
+   "She was left in a wild and remote district where I happened to be at the time.",
+   "She was left in such hopeless poverty that I don't feel equal to describing it.",
+   "I have seen many ups and downs of all sorts.",
+   "Even so, I don't feel equal to describing it."
+  ]
+ },
+ {
+  "id": "11-777-0-1-new",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "said Alice, (she had grown so large in the last few minutes that she wasn’t a bit afraid of interrupting him,)",
+  "new": [
+   "Alice said.",
+   "She had grown very large in the last few minutes.",
+   "So she wasn't a bit afraid of interrupting him."
+  ]
+ },
+ {
+  "id": "2554-91-15-0-old",
+  "book": "Crime and Punishment",
+  "original": "And she was left at his death with three children in a wild and remote district where I happened to be at the time; and she was left in such hopeless poverty that, although I have seen many ups and downs of all sorts, I don’t feel equal to describing it even.",
+  "new": [
+   "She was left at his death with three children in a wild and remote district.",
+   "I happened to be in that district at the time.",
+   "She was left in such hopeless poverty.",
+   "I have seen many ups and downs of all sorts.",
+   "I don't feel equal to describing it even."
+  ]
+ },
+ {
+  "id": "2554-169-7-0-new",
+  "book": "Crime and Punishment",
+  "original": "A magnificent excuse: ‘Pyotr Petrovitch is such a busy man that even his wedding has to be in post-haste, almost by express.’",
+  "new": [
+   "This is a magnificent excuse.",
+   "Pyotr Petrovitch is such a busy man that even his wedding has to be in post-haste.",
+   "It has to be almost by express."
+  ]
+ },
+ {
+  "id": "4217-1004-0-0-old",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "I pray to God that my poor words may have availed today to confirm in holiness those who are in a state of grace, to strengthen the wavering, to lead back to the state of grace the poor soul that has strayed if any such be among you.",
+  "new": [
+   "I pray to God that my poor words may have availed today.",
+   "I pray that they confirm in holiness those who are in a state of grace.",
+   "I pray that they strengthen the wavering.",
+   "I pray that they lead back to the state of grace the poor soul that has strayed.",
+   "The poor soul may be among you."
+  ]
+ },
+ {
+  "id": "11-216-0-0-new",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "This was such a new idea to Alice, that she was quite silent for a minute or two, which gave the Pigeon the opportunity of adding,",
+  "new": [
+   "This was such a new idea to Alice that she was quite silent for a minute or two.",
+   "Her silence gave the Pigeon the opportunity of adding."
+  ]
+ },
+ {
+  "id": "2554-169-7-0-old",
+  "book": "Crime and Punishment",
+  "original": "A magnificent excuse: ‘Pyotr Petrovitch is such a busy man that even his wedding has to be in post-haste, almost by express.’",
+  "new": [
+   "This is a magnificent excuse.",
+   "Pyotr Petrovitch is such a busy man.",
+   "Even his wedding has to be in post-haste.",
+   "It has to be almost by express."
+  ]
+ },
+ {
+  "id": "2554-1101-5-0-new",
+  "book": "Crime and Punishment",
+  "original": "And when I had finished, I’d pick out one from the fifth and one from the second thousand and take them again to the light and ask again, ‘Change them, please,’ and put the clerk into such a stew that he would not know how to get rid of me.",
+  "new": [
+   "And when I had finished, I'd pick out one from the fifth.",
+   "I'd pick out one from the second thousand.",
+   "I'd take them again to the light.",
+   "I'd ask again, 'Change them, please.'",
+   "It put the clerk into such a stew that he wouldn't know how to get rid of me."
+  ]
+ },
+ {
+  "id": "11-629-1-0-old",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
+  "new": [
+   "However, she got up.",
+   "She began to repeat it.",
+   "But her head was so full of the Lobster Quadrille.",
+   "She hardly knew what she was saying.",
+   "The words came very queer indeed."
+  ]
+ },
+ {
+  "id": "2554-1101-5-0-old",
+  "book": "Crime and Punishment",
+  "original": "And when I had finished, I’d pick out one from the fifth and one from the second thousand and take them again to the light and ask again, ‘Change them, please,’ and put the clerk into such a stew that he would not know how to get rid of me.",
+  "new": [
+   "And when I had finished, I'd pick out one from the fifth.",
+   "I'd pick out one from the second thousand.",
+   "I'd take them again to the light.",
+   "I'd ask again: Change them, please.",
+   "I'd put the clerk into such a stew.",
+   "He would not know how to get rid of me."
+  ]
+ },
+ {
+  "id": "2554-3775-0-0-old",
+  "book": "Crime and Punishment",
+  "original": "The colour had rushed into his pale exhausted face, but as he uttered his last explanation, he happened to meet Dounia’s eyes and he saw such anguish in them that he could not help being checked.",
+  "new": [
+   "The colour had rushed into his pale exhausted face.",
+   "But as he uttered his last explanation, he happened to meet Dounia's eyes.",
+   "He saw such anguish in them.",
+   "He could not help being checked."
+  ]
+ },
+ {
+  "id": "11-629-1-0-new",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
+  "new": [
+   "However, she got up and began to repeat it.",
+   "But her head was so full of the Lobster Quadrille, that she hardly knew what she was saying.",
+   "The words came very queer indeed."
+  ]
+ },
+ {
+  "id": "2554-3669-1-0-old",
+  "book": "Crime and Punishment",
+  "original": "It was a room so low-pitched that Svidrigaïlov could only just stand up in it; it had one window; the bed, which was very dirty, and the plain-stained chair and table almost filled it up.",
+  "new": [
+   "The room was so low-pitched.",
+   "Svidrigaïlov could only just stand up in it.",
+   "It had one window.",
+   "The bed was very dirty.",
+   "The chair and table were plain and stained.",
+   "The bed, chair and table almost filled it up."
+  ]
+ },
+ {
+  "id": "2554-2764-7-0-new",
+  "book": "Crime and Punishment",
+  "original": "Pyotr Petrovitch so enjoyed hearing his own praises that he did not disdain even such virtues when they were attributed to him.",
+  "new": [
+   "Pyotr Petrovitch so enjoyed hearing his own praises that he did not disdain even such virtues.",
+   "He did not disdain them when they were attributed to him."
+  ]
+ },
+ {
+  "id": "11-777-0-1-old",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "said Alice, (she had grown so large in the last few minutes that she wasn’t a bit afraid of interrupting him,)",
+  "new": [
+   "Alice said.",
+   "She had grown so large in the last few minutes.",
+   "She was not a bit afraid of interrupting him."
+  ]
+ },
+ {
+  "id": "2554-584-3-0-old",
+  "book": "Crime and Punishment",
+  "original": "Now if the whole room had been filled, not with police officers, but with those nearest and dearest to him, he would not have found one human word for them, so empty was his heart.",
+  "new": [
+   "Now imagine the whole room had been filled.",
+   "The people filling it would not be police officers.",
+   "They would be those nearest and dearest to him.",
+   "He would not have found one human word for them.",
+   "His heart was so empty."
+  ]
+ },
+ {
+  "id": "2554-3669-1-0-new",
+  "book": "Crime and Punishment",
+  "original": "It was a room so low-pitched that Svidrigaïlov could only just stand up in it; it had one window; the bed, which was very dirty, and the plain-stained chair and table almost filled it up.",
+  "new": [
+   "It was a room so low-pitched that Svidrigaïlov could only just stand up in it.",
+   "It had one window.",
+   "The bed was very dirty.",
+   "The plain-stained chair and table almost filled it up."
+  ]
+ },
+ {
+  "id": "2554-2764-7-0-old",
+  "book": "Crime and Punishment",
+  "original": "Pyotr Petrovitch so enjoyed hearing his own praises that he did not disdain even such virtues when they were attributed to him.",
+  "new": [
+   "Pyotr Petrovitch enjoyed hearing his own praises very much.",
+   "He did not disdain even such virtues.",
+   "These virtues were attributed to him.",
+   "He still enjoyed hearing them."
+  ]
+ },
+ {
+  "id": "2554-384-5-0-new",
+  "book": "Crime and Punishment",
+  "original": "And this hapless Lizaveta was so simple and had been so thoroughly crushed and scared that she did not even raise a hand to guard her face, though that was the most necessary and natural action at the moment, for the axe was raised over her face.",
+  "new": [
+   "And this hapless Lizaveta was very simple.",
+   "She had been so thoroughly crushed and scared that she did not even raise a hand.",
+   "Guarding her face was the most necessary and natural action at the moment.",
+   "The axe was raised over her face."
+  ]
+ },
+ {
+  "id": "2554-2270-0-0-new",
+  "book": "Crime and Punishment",
+  "original": "This last complaint was so characteristic of Pyotr Petrovitch, that Raskolnikov, pale with anger and with the effort of restraining it, could not help breaking into laughter.",
+  "new": [
+   "Raskolnikov was pale with anger and with the effort of restraining it.",
+   "This last complaint was so characteristic of Pyotr Petrovitch, that he could not help breaking into laughter."
+  ]
+ },
+ {
+  "id": "2554-584-3-0-new",
+  "book": "Crime and Punishment",
+  "original": "Now if the whole room had been filled, not with police officers, but with those nearest and dearest to him, he would not have found one human word for them, so empty was his heart.",
+  "new": [
+   "If the room had been filled with his nearest, not police, he would have found no human word.",
+   "His heart was so empty."
+  ]
+ },
+ {
+  "id": "2554-2270-0-0-old",
+  "book": "Crime and Punishment",
+  "original": "This last complaint was so characteristic of Pyotr Petrovitch, that Raskolnikov, pale with anger and with the effort of restraining it, could not help breaking into laughter.",
+  "new": [
+   "This last complaint was so characteristic of Pyotr Petrovitch.",
+   "Raskolnikov was pale with anger.",
+   "He was also pale with the effort of restraining it.",
+   "He could not help breaking into laughter."
+  ]
+ },
+ {
+  "id": "4217-1004-0-0-new",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "I pray to God that my poor words may have availed today to confirm in holiness those who are in a state of grace, to strengthen the wavering, to lead back to the state of grace the poor soul that has strayed if any such be among you.",
+  "new": [
+   "I pray to God that my poor words may have availed today.",
+   "They may have availed to confirm in holiness those who are in a state of grace.",
+   "They may have availed to strengthen the wavering.",
+   "If any such be among you, I pray my words lead the poor strayed soul back to grace."
+  ]
+ },
+ {
+  "id": "4217-901-3-0-old",
+  "book": "A Portrait of the Artist as a Young Man",
+  "original": "If at moments he felt an impulse to rise from his post of honour and, confessing before them all his unworthiness, to leave the chapel, a glance at their faces restrained him.",
+  "new": [
+   "At moments he felt an impulse to rise from his post of honour.",
+   "The impulse was to confess his unworthiness before them all.",
+   "He also wanted to leave the chapel.",
+   "A glance at their faces restrained him."
+  ]
+ },
+ {
+  "id": "11-216-0-0-old",
+  "book": "Alice's Adventures in Wonderland",
+  "original": "This was such a new idea to Alice, that she was quite silent for a minute or two, which gave the Pigeon the opportunity of adding,",
+  "new": [
+   "This was such a new idea to Alice.",
+   "She was quite silent for a minute or two.",
+   "This gave the Pigeon the opportunity of adding."
+  ]
+ },
+ {
+  "id": "43-335-6-0-old",
+  "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+  "original": "I still hated and feared the thought of the brute that slept within me, and I had not of course forgotten the appalling dangers of the day before; but I was once more at home, in my own house and close to my drugs; and gratitude for my escape shone so strong in my soul that it almost rivalled the brightness of hope.",
+  "new": [
+   "I still hated and feared the thought of the brute that slept within me.",
+   "I had not, of course, forgotten the appalling dangers of the day before.",
+   "I was once more at home, in my own house and close to my drugs.",
+   "Gratitude for my escape shone so strongly in my soul.",
+   "It almost rivalled the brightness of hope."
+  ]
+ },
+ {
+  "id": "2554-384-5-0-old",
+  "book": "Crime and Punishment",
+  "original": "And this hapless Lizaveta was so simple and had been so thoroughly crushed and scared that she did not even raise a hand to guard her face, though that was the most necessary and natural action at the moment, for the axe was raised over her face.",
+  "new": [
+   "And this hapless Lizaveta was so simple.",
+   "She had been so thoroughly crushed and scared.",
+   "She did not even raise a hand to guard her face.",
+   "That was the most necessary and natural action at the moment.",
+   "The axe was raised over her face."
+  ]
+ }
+]
