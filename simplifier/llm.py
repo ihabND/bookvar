@@ -52,10 +52,10 @@ def ollama_problem(problem: Exception) -> NotAvailable:
 
 @contextmanager
 def only(model: str):
-    """Uses this Ollama model and ignores the stored answers of other models, so that they can be compared."""
+    """Uses this model and ignores the stored answers of other models, so that they can be compared."""
     global MODEL, stored_from, use_claude
     before = MODEL, stored_from, use_claude
-    MODEL, stored_from, use_claude = model, (model,), False
+    MODEL, stored_from, use_claude = model, (model,), model == CLAUDE_MODEL
     try:
         yield
     finally:
@@ -154,11 +154,11 @@ def next_step(messages: list[dict], tools: list) -> dict:
         return step
 
 
-def run_all(label: str, function, items: list) -> list:
+def run_all(label: str, function, items: list, one_by_one: bool = False) -> list:
     """Calls function for every item: many at once with Claude, one after another with Ollama."""
     results = []
     print(f"{label}: 0 of {len(items)}", end="", flush=True)
-    with tracing.span(label), ThreadPoolExecutor(CLAUDE_AT_ONCE if use_claude else 1) as pool:
+    with tracing.span(label), ThreadPoolExecutor(CLAUDE_AT_ONCE if use_claude and not one_by_one else 1) as pool:
         contexts = [copy_context() for _ in items]  # so that the calls belong to this span
         for result in pool.map(lambda context, item: context.run(function, item), contexts, items):
             results.append(result)

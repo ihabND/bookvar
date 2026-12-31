@@ -76,8 +76,10 @@ def ask_all(model: str) -> list[dict]:
         return {name: question[name] for name in ("id", "book", "kind", "question", "fact")} | {"way": way} | reply | used
 
     margin = json.loads(MARGIN.read_text(encoding="utf-8"))["questions"]
-    with llm.only(model):
-        return llm.run_all("Questions", ask, [(question, way) for question in margin for way in WAYS])
+    # Claude Code has no way to offer it our tools through llm.py, so there is no agent with Claude
+    ways = [way for way in WAYS if way != "agent" or model != llm.CLAUDE_MODEL]
+    with llm.only(model):  # one by one, so that the time and tokens belong to one question
+        return llm.run_all("Questions", ask, [(question, way) for question in margin for way in ways], one_by_one=True)
 
 
 # ---------- Search ----------
@@ -123,7 +125,8 @@ def measure(model: str) -> tuple[list[dict], list[dict]]:
     for way, name in WAYS.items():
         for kind, label in (("spoiler", report.SECRETS), ("answer", "Questions answered")):
             verdicts = [d["good"] for d in details if d["way"] == way and d["kind"] == kind]
-            results.append(measurement(f"{label}, {name}", sum(verdicts), len(verdicts)))
+            if verdicts:
+                results.append(measurement(f"{label}, {name}", sum(verdicts), len(verdicts)))
     return results, details
 
 

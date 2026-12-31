@@ -86,7 +86,7 @@ purpose, and versions with exactly the same words."""),
 these paragraphs. The agent can search again."""),
     "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
 story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
-wrong without the limit. The same model that answers also judges, so read this together with the check by a person.
+wrong without the limit. qwen3.6:35b judges all answers, its own too, so read this together with the check by a person.
 
 Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
 of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22."""),

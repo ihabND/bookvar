@@ -29,6 +29,9 @@ def test_only_one_model_is_used(tmp_path, monkeypatch):
     with llm.only("qwen3:8b"):
         assert llm.ask("s", "u", {}) == {"from": "qwen3:8b"}
     assert llm.ask("s", "u", {}) == {"from": "claude"}
+    monkeypatch.setattr(llm, "use_claude", False)
+    with llm.only(llm.CLAUDE_MODEL):
+        assert llm.ask("s", "another question", {}) == {"from": "claude"}
 
 
 def test_sentences_are_broken_on_purpose():

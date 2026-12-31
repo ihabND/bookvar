@@ -81,7 +81,7 @@ def main() -> None:
     parser.add_argument("what", choices=["data", "people", "meaning", "search", "questions", "answers", "check", "report", "limits"])
     parser.add_argument("checked", nargs="?", choices=["meaning", "answers"], default="meaning", help="what you want to check")
     parser.add_argument("--set", action="store_true", help="make new limits")
-    parser.add_argument("--model", help="an Ollama model that answers instead of the stored answers")
+    parser.add_argument("--model", help="the model that answers instead of the stored answers. claude-haiku-5-5 counts towards your Claude plan")
     args = parser.parse_args()
     tracing.start()
     if args.what == "data":
