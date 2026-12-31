@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from simplifier import llm, search
+from simplifier.agent import answer, real_quotes
 from simplifier.tools import BookTools
 
 
@@ -53,3 +54,50 @@ def test_nonsense_gets_a_short_error_and_no_crash(tiny_book):
 def test_a_later_person_is_as_unknown_as_an_invented_one(tiny_book):
     tools = BookTools("1", 5)
     assert tools.find_person("Bob") == tools.find_person("Eve").replace("Eve", "Bob")
+
+
+@pytest.fixture
+def play(monkeypatch):
+    """Replaces the model with prepared replies. Returns the messages that the model got."""
+    def start(steps: list, final: dict) -> list:
+        asked, left = [], iter(steps)
+
+        def next_step(messages, tools):
+            asked.append(list(messages))
+            return {"content": "", "calls": [{"name": name, "arguments": a} for name, a in next(left)]}
+
+        monkeypatch.setattr(llm, "next_step", next_step)
+        monkeypatch.setattr(llm, "ask", lambda *a, **k: final)
+        return asked
+    return start
+
+
+def test_only_real_quotes_count(tiny_book):
+    tools = BookTools("1", 5)
+    good = {"paragraph": 4, "text": '"I  found word2 there.'}
+    assert real_quotes([good], tools) == [{"paragraph": 2, "text": "I found word2 there."}]
+    not_real = [{"paragraph": 2, "text": "I lost word2 there."}, {"paragraph": 9, "text": "I found word9 there."},
+                {"paragraph": 2, "text": "I found"}]
+    assert real_quotes(not_real, tools) == []
+
+
+def test_an_answer_without_a_real_quote_is_not_shown(tiny_book, play):
+    play(steps=[[]], final={"answer": "Anna is the thief.", "quotes": [{"paragraph": 1, "text": "Anna stole it."}]})
+    assert list(answer("Who is the thief?", BookTools("1", 5)))[-1] == {"answer": search.NOT_YET, "quotes": []}
+
+
+def test_the_loop_ends_and_survives_wrong_calls(tiny_book, play):
+    asked = play(steps=[[("fly_away", {})], [("read_paragraphs", {"first": "x"})]]
+                 + [[("search_passages", {"query": "a"})]] * 20,
+                 final={"answer": "Anna found it.", "quotes": [{"paragraph": 2, "text": "I found word2 there."}]})
+    events = list(answer("What did Anna find?", BookTools("1", 5)))
+    assert len(asked) == 6 and events[-1]["answer"] == "Anna found it."
+
+
+def test_nothing_the_reader_sees_names_a_later_person(tiny_book, play):
+    quote = {"paragraph": 2, "text": "I found word2 there."}
+    play(steps=[[("search_passages", {"query": "Bob is the thief"}), ("find_person", {"name": "Bob"}),
+                 ("find_person", {"name": "Anna"})], []], final={"answer": "It was Bob.", "quotes": [quote]})
+    events = list(answer("Who is the thief?", BookTools("1", 5)))
+    assert "Bob" not in str(events) and "Anna" in str(events)
+    assert events[-1]["answer"] == search.NOT_YET

@@ -127,6 +127,32 @@ def ask(system: str, user: str, schema: dict, think: bool = False, purpose: str 
         return answer
 
 
+def next_step(messages: list[dict], tools: list) -> dict:
+    """Lets the model call tools: {"content": str, "calls": [{"name", "arguments"}]}. No calls means it is done."""
+    with tracing.span("next step", **{"app.purpose": "next step", "gen_ai.request.model": MODEL}) as span:
+        key = make_key(MODEL, messages, [[tool.__name__, tool.__doc__] for tool in tools])
+        stored = load(key)
+        span.set_attribute("app.stored", stored is not None)
+        if stored:
+            count(stored=1)
+            return json.loads(stored)
+        refuse_if_offline()
+        options, start = {**OPTIONS, "num_predict": 1000}, time.perf_counter()
+        if sum(len(message["content"]) for message in messages) > 40000:
+            options["num_ctx"] = 32768
+        try:
+            response = ollama.chat(model=MODEL, messages=messages, tools=tools, think=False, options=options)
+        except OLLAMA_PROBLEMS as problem:
+            raise ollama_problem(problem) from None
+        count(seconds=time.perf_counter() - start)
+        count_tokens(response.prompt_eval_count, response.eval_count)
+        calls = [{"name": call.function.name, "arguments": dict(call.function.arguments)}
+                 for call in response.message.tool_calls or []]
+        step = {"content": response.message.content or "", "calls": calls}
+        store(key, json.dumps(step))
+        return step
+
+
 def run_all(label: str, function, items: list) -> list:
     """Calls function for every item: many at once with Claude, one after another with Ollama."""
     results = []
