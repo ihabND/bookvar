@@ -3,11 +3,11 @@ import math
 import urllib.request
 from collections import Counter, defaultdict
 from functools import lru_cache
-from pathlib import Path
 
+from simplifier import settings
 from simplifier.clean import language_model
 
-WORD_LIST = Path("data/words/en_full.txt")  # film and TV subtitles, CC BY-SA 4.0
+WORD_LIST = settings.DATA / "words" / "en_full.txt"  # film and TV subtitles, CC BY-SA 4.0
 WORD_LIST_URL = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_full.txt"
 UNCOMMON_BELOW = 3.3
 WINDOW = 500

@@ -1,0 +1,11 @@
+# only what the app needs
+*
+!requirements.txt
+!app.py
+!prepare.py
+!mcp_server.py
+!simplifier
+!static
+!models
+!demo-data
+**/__pycache__
