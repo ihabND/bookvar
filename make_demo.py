@@ -35,6 +35,7 @@ def main() -> None:
     llm.use_claude = True
     books = find_books()
     examples = [e for e in search.read_json(EXAMPLES) if str(e["book"]) in books]
+    print("Everybody can read these texts in the demo:", *(search.load_book(n)[0]["title"] for n in books), sep="\n  ")
     for book_id in books:
         if "Project Gutenberg" in (search.DATA / book_id / "book.json").read_text(encoding="utf-8"):
             raise SystemExit(f"Book {book_id} still contains the name “Project Gutenberg”. Its license forbids that here.")

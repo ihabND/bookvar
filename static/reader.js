@@ -355,14 +355,14 @@ $("#ask").onclick = () => explain(selected);
 
 // ---------- Questions ----------
 
-// The last paragraph that ends on the page. If one paragraph fills the page, it is this one.
+// The last paragraph that ends on the page. The rest of a longer one has not been read yet.
 function lastRead() {
   const view = page.getBoundingClientRect();
   const ended = [...page.querySelectorAll(".paragraph")].filter(box => {
     const end = [...box.getClientRects()].at(-1);
     return end.right <= view.right + 1 && end.bottom <= view.bottom + 1;
   });
-  return Math.max(current, Number(ended.at(-1)?.dataset.number || 0));
+  return Number(ended.at(-1)?.dataset.number ?? Math.max(0, current - 1));
 }
 
 let returnTo = null;  // before looking at a quote: the reader's place, and the last paragraph read
@@ -604,7 +604,7 @@ try {
   showSettings();
   applyLook();
   await document.fonts.load(`20px "${settings.font}"`);
-  const saved = Number(localStorage.getItem(`position:${bookId}`) || 0);
+  const saved = Math.min(parts.at(-1)[1], Number(localStorage.getItem(`position:${bookId}`) || 0));
   await openPart(Math.max(0, parts.findIndex(([a, b]) => a <= saved && saved <= b)), saved);
 } catch (error) {
   page.textContent = `The book can't be opened. ${error.message}`;

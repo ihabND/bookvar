@@ -137,6 +137,29 @@ def client():
     return TestClient(app, base_url="http://127.0.0.1")
 
 
+def test_no_answer_of_the_model_is_not_a_fact_about_the_book(tiny_book, client, play):
+    play(steps=[[]], final=None)
+    lines = client.post("/api/books/1/ask", json={"question": "Who is Anna?", "paragraph": 3}).text.splitlines()
+    assert "gave no answer" in json.loads(lines[-1])["error"]
+    note = client.get("/api/books/1/who", params={"name": "c1", "paragraph": 7})
+    assert note.status_code == 503 and "gave no answer" in note.json()["detail"]
+
+
+def test_a_later_name_of_a_known_person_stays_secret(tiny_book, play):
+    path = tiny_book / "1" / "characters.json"
+    people = json.loads(path.read_text(encoding="utf-8"))
+    people[0]["forms"] += ["Miss Anna", "Countess Orlova"]  # Anna's real name, which has not been said
+    path.write_text(json.dumps(people), encoding="utf-8")
+    search.load_book.cache_clear()
+    tools = BookTools("1", 5)
+    assert "Nobody called" in tools.find_person("Countess Orlova")
+    assert tools.find_person("Miss Anna").startswith("Names so far: Anna\n")
+    quote = {"paragraph": 2, "text": "I found word2 there."}
+    for text, shown in (("Countess Orlova found it.", search.NOT_YET), ("Miss Anna found it.", "Miss Anna found it.")):
+        play(steps=[[]], final={"answer": text, "quotes": [quote]})
+        assert list(answer("Who found it?", BookTools("1", 5)))[-1]["answer"] == shown
+
+
 def test_bad_questions_are_refused_before_a_model_runs(tiny_book, client, play):
     asked = play(steps=[[]], final={})
     for question in ("", "   ", "a" * 301):

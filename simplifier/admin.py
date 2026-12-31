@@ -23,7 +23,7 @@ from simplifier.clean import build_own_text
 CATALOG_URL = "https://gutenberg.pglaf.org/cache/epub/feeds/pg_catalog.csv.gz"
 STEPS = ["Short sentences", "Modern words", "Who is meant", "Summaries", "Character notes"]
 OWN_TEXTS = 1_000_000  # texts that the admin has pasted get numbers above this, Gutenberg is far below
-LEAST_WORDS, MOST_WORDS = 50, 50_000
+LEAST_WORDS, MOST_WORDS, MOST_CHARACTERS = 50, 50_000, 500_000
 PROGRESS = re.compile(rf"({'|'.join(STEPS)}): (\d+) of (\d+)")
 
 router = APIRouter(prefix="/api/admin")
@@ -59,6 +59,7 @@ def forget_books() -> None:
 
 @asynccontextmanager
 async def lifespan(app):
+    search.DATA.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=work, daemon=True).start()
     yield
     if running:
@@ -190,12 +191,19 @@ class OwnText(BaseModel):
 
 @router.post("/texts")
 def add_text(own: OwnText) -> dict:
-    words = len(own.text.split())
+    words = sum(any(c.isalpha() for c in word) for word in own.text.split())
+    if not own.title.strip():
+        raise HTTPException(400, "The text needs a title.")
+    if len(own.text) > MOST_CHARACTERS:
+        raise HTTPException(400, f"The text is too long. It can have {MOST_CHARACTERS:,} letters.")
     if not LEAST_WORDS <= words <= MOST_WORDS:
         raise HTTPException(400, f"The text has {words:,} words. It needs {LEAST_WORDS} to {MOST_WORDS:,}.")
     with changed:
         number = max([OWN_TEXTS, *(int(p.name) for p in search.DATA.iterdir() if p.name.isdigit())]) + 1
-        book = build_own_text(own.text, str(number), own.title.strip(), own.author.strip()) | {"public": own.public}
+        try:
+            book = build_own_text(own.text, str(number), own.title.strip(), own.author.strip()) | {"public": own.public}
+        except ValueError as problem:
+            raise HTTPException(400, str(problem)) from None
         folder = search.DATA / str(number)
         folder.mkdir()
         (folder / "book.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")

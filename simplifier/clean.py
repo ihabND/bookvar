@@ -19,6 +19,8 @@ CHAPTER = re.compile(r"(?:CHAPTER|Chapter) ([IVXLCDM]+|\d+)\b.*|(PRELUDE|PROLOGU
 OTHER_HEADINGS = [re.compile(r"STAVE [IVX]+\b.*"), re.compile(r"[IVXLC]+\. [A-Z][A-Z .,’'-]{4,}"),
                   re.compile(r"[IVXLC]+\.?|\d+\.?"), re.compile(r"[A-Z][A-Z .,’'-]{5,}[A-Z]")]
 
+SENTENCE = re.compile(r"\w+ (?:the )?\w+,? [a-z]")  # "Chapter 3 of his book was ..." is no heading
+
 
 @lru_cache
 def language_model():
@@ -62,15 +64,22 @@ def find_other_heading(lines: list[str]) -> re.Pattern | None:
     return next((p for p in OTHER_HEADINGS if len({line for line in lines if p.fullmatch(line)}) >= 3), None)
 
 
-def split_chapters(body: str) -> list[tuple[str, str]]:
+def split_chapters(body: str, own: bool = False) -> list[tuple[str, str]]:
+    """own: a pasted text. It has no title page, so everything before the first heading belongs to the story."""
     prefix, found, opening = "", [], []
-    other = find_other_heading([line.strip() for line in body.split("\n")])
+    lines = [line.strip() for line in body.split("\n")]
+    other = find_other_heading(lines)
+    if own and not other and not any(CHAPTER.fullmatch(line) for line in lines):
+        other = GROUP  # a story with parts, but without chapters
     for line in body.split("\n"):
         text = line.strip()
-        if match := GROUP.fullmatch(text):
+        if own and (len(text.split()) > 12 or SENTENCE.match(text)):
+            text = ""
+        if other is not GROUP and (match := GROUP.fullmatch(text)):
             prefix = f"{match[1].title()} {match[2]}, "
         elif match := CHAPTER.fullmatch(text):
             title = f"{prefix}Chapter {match[1]}" if match[1] else match[2].title()
+            title = prefix + text if own else title
             found.append((title, []))
         elif other and other.fullmatch(text):
             words = [w if re.fullmatch(r"[IVXLC]+[.:]?", w) else w.capitalize() for w in text.split()]
@@ -88,7 +97,9 @@ def split_chapters(body: str) -> list[tuple[str, str]]:
         found = found[start:]
 
     # a preface, or a first chapter whose heading was not recognised
-    if (words := len(" ".join(opening).split())) > 300:
+    if own:
+        found.insert(0, ("", opening))
+    elif (words := len(" ".join(opening).split())) > 300:
         print(f"Warning: {words} words before {found[0][0]} are kept as a chapter called Opening.")
         found.insert(0, ("Opening", opening))
     return [(title, "\n".join(lines)) for title, lines in found]
@@ -130,14 +141,15 @@ def build_own_text(text: str, book_id: str, title: str, author: str) -> dict:
     if start := START.search(text):  # somebody copied a whole Gutenberg file
         end = END.search(text)
         text = text[start.end():end.start() if end else None].strip()
-    if not re.search(r"\n\s*\n", text):  # copied from a website, where every line is a paragraph
+    long_lines = sum(len(line) for line in text.split("\n") if len(line) > 100) > len(text) / 2
+    if long_lines or not re.search(r"\n\s*\n", text):  # copied from a website, where every line is a paragraph
         text = text.replace("\n", "\n\n")
-    return make_book(text, book_id, title, author)
+    return make_book(text, book_id, title, author, own=True)
 
 
-def make_book(body: str, book_id: str, title: str, author: str) -> dict:
+def make_book(body: str, book_id: str, title: str, author: str, own: bool = False) -> dict:
     chapters, paragraphs = [], []
-    for name, text in split_chapters(clean_body(body)):
+    for name, text in split_chapters(clean_body(body), own):
         found = split_paragraphs(text)
         if not found:
             continue
@@ -146,8 +158,11 @@ def make_book(body: str, book_id: str, title: str, author: str) -> dict:
         chapters.append({"title": name, "summary": "", "parts": [[a + offset, b + offset] for a, b in parts]})
         paragraphs += found
 
+    if not chapters:
+        raise ValueError("This text has no paragraphs.")
     if chapters[0]["title"] == "":
-        print("Warning: no chapter headings found, so the whole book is one chapter.")
+        if not own:
+            print("Warning: no chapter headings found, so the whole book is one chapter.")
         chapters[0]["title"] = title
 
     result = []

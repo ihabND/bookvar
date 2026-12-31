@@ -44,6 +44,7 @@ class NotAvailable(Exception):
     """The model can't be reached. The message tells the admin what to do."""
 
 
+NO_ANSWER = "The AI gave no answer. Please ask again."
 OLLAMA_PROBLEMS = (ConnectionError, httpx.TransportError, ollama.ResponseError)
 
 
@@ -253,7 +254,7 @@ def call_claude(system: str, user: str, schema: dict) -> dict | None:
     try:
         run = subprocess.run(command, input=user, capture_output=True, encoding="utf-8", env=without_keys)
     except FileNotFoundError:
-        raise NotAvailable("Claude Code is not installed. The README explains how. Finished work is kept.") from None
+        raise NotAvailable("Claude Code is not installed. docs/setup.md explains how. Finished work is kept.") from None
 
     messages = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
     result = next((m for m in messages if m["type"] == "result"), {"is_error": True, "result": run.stderr.strip()})

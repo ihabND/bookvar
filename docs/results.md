@@ -8,7 +8,8 @@
 Compared with labels that people made: [LitBank](https://github.com/dbamman/litbank) for "he" and "she", and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus) for speakers. LitBank covers only about the first
 2,000 words of a book. "As prepared" means the books as readers see them. They were mostly prepared with Claude Haiku 5.5.
-The other rows are models that run on one computer, asked again for the same text.
+
+Ten of the added speakers in *Alice* are not in PDNC, because they stand at verses that somebody recites.
 
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|
@@ -54,7 +55,8 @@ Measured on 2026-12-31.
 
 ## Do short sentences keep the meaning?
 
-Pairs of an original and its short version, chosen at random and checked by one person.
+Pairs of an original and its short version, chosen at random and checked by one person. Pairs where the person was unsure
+are not counted. They are in the list below. All pairs are from before the rule against torn connections.
 
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|

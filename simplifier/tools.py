@@ -65,7 +65,8 @@ class BookTools:
         name = re.sub(r"^(?:the|an?) ", "", str(name).strip(), flags=re.I)
         person = next((c for c in self.characters if name.lower() in {f.lower() for f in c["forms"]}), None)
         names = [f for f in (person["forms"] if person else [name]) if search.mentions(self.read_so_far, [f])]
-        if not name or not names:
+        form = next((f for f in person["forms"] if f.lower() == name.lower()), name) if person else name
+        if not name or not names or person and not search.is_known(form, person, self.read_so_far):
             return f"Nobody called “{name}” has appeared so far."
         named = [i for i in self.read_chunks()
                  if search.mentions(self.show(self.chunks[i]["first"], self.chunks[i]["last"]), names)]

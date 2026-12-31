@@ -115,9 +115,12 @@ def who(book_id: int, name: Annotated[str, Query(max_length=200)], paragraph: An
     if paragraph >= len(book["paragraphs"]):
         raise HTTPException(404, "There is no such paragraph.")
     try:
-        return search.who_is(str(book_id), name, paragraph)
+        note = search.who_is(str(book_id), name, paragraph)
     except llm.NotAvailable as problem:
         raise HTTPException(503, str(problem)) from None
+    if note["answer"] is None:
+        raise HTTPException(503, llm.NO_ANSWER)
+    return note
 
 
 class Question(BaseModel):

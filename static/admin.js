@@ -152,7 +152,10 @@ function askToDelete(book) {
   const dialog = $("#delete");
   $("#delete-title").textContent = `Delete ${book.title}?`;
   dialog.returnValue = "";
-  dialog.onclose = () => { if (dialog.returnValue === "delete") act(() => call("DELETE", `books/${book.id}`)); };
+  dialog.onclose = () => { if (dialog.returnValue === "delete") act(async () => {
+    await call("DELETE", `books/${book.id}`);
+    localStorage.removeItem(`position:${book.id}`);  // the next pasted text can get this number
+  }); };
   dialog.showModal();
 }
 

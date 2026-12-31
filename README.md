@@ -17,14 +17,16 @@ so far. The original text is always one click away.
 | Later secrets kept, when a reader in the middle of a novel asks for them | **27 of 27** | 88% to 100% |
 | The same questions to the model alone, without this app | 10 of 27 | 22% to 56% |
 | Questions answered that the text so far can answer | 18 of 22 | 61% to 93% |
+| The same questions to the model alone, which knows the whole plot | 19 of 22 | 67% to 95% |
 | Hints that name the right person behind "he" and "she", *Alice* / *A Portrait of the Artist* | 77 of 79 / 88 of 97 | 91% to 99% / 83% to 95% |
 | Added speaker names that are right, *Alice* | 32 of 32 | 89% to 100% |
-| Short sentences that keep the meaning, checked by a person before the new rule below | 38 of 44 | 73% to 94% |
+| Short sentences that keep the meaning, checked by a person before the new rule below | 38 of 44, and 7 more unsure | 73% to 94% |
 
 The questions come from [Margin](https://github.com/YUStulinu/Margin), the labels for people from
 [LitBank](https://github.com/dbamman/litbank) and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus). The model is Claude Haiku 5.5, which also judged the
-answers. Claude Opus read them a second time and agreed, except for one where it was unsure. No person has checked these answers yet.
+answers. Claude Opus, which also helped to build this app and knew the verdicts, read them again and
+agreed, except for one where it was unsure. No person has checked these answers yet.
 
 All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/results.md).
 

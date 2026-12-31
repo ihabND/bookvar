@@ -10,7 +10,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from app import app
 from simplifier import admin, llm, search, tracing
-from simplifier.clean import build_book, clean_body, split_chapters, split_into_parts
+from simplifier.clean import build_book, build_own_text, clean_body, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.people import (
     find_forms,
@@ -281,6 +281,45 @@ def test_a_pasted_text_becomes_a_book(monkeypatch, tmp_path):
     assert len(story["paragraphs"]) == 2  # without empty lines, every line is a paragraph
     assert [c["title"] for c in chapters["chapters"]] == ["Chapter 1", "Chapter 2"]
     assert add("Too short.").status_code == 400
+
+
+def test_a_pasted_text_keeps_every_word():
+    part = "He walked home in the rain and said nothing. " * 5
+    wrapped = part.replace("rain ", "rain\n")
+    texts = {
+        "sections": (f"{part}\n\n2\n\n{part}\n\n3\n\n{part}\n\n4\n\n{part}", ["T", "Chapter 2", "Chapter 3", "Chapter 4"]),
+        "introduction": (f"{part}\n\nChapter 1: The Rain\n\n{part}", ["T", "Chapter 1: The Rain"]),
+        "parts": (f"Part I\n\n{part}\n\nPart II\n\n{part}", ["Part I", "Part II"]),
+        "sentences": (f"{part}\nPart I of my life was over.\nChapter 3 of his book was about me.\n{part}", ["T"]),
+        "wrapped": (f"{wrapped}\n\n{wrapped}", ["T"]),
+        "title and lines": (f"The Rain\n\n{part}\n{part}\n{part}", ["T"]),
+    }
+    paragraphs = {}
+    for name, (text, titles) in texts.items():
+        book = build_own_text(text, "1", "T", "")
+        kept = [word for p in book["paragraphs"] for s in p["original"] for word in s.split()]
+        assert kept.count("walked") == text.count("walked") and ("life" in kept) == ("life" in text), name
+        assert [c["title"] for c in book["chapters"]] == titles, name
+        paragraphs[name] = len(book["paragraphs"])
+    assert (paragraphs["sentences"], paragraphs["wrapped"], paragraphs["title and lines"]) == (4, 2, 4)
+
+
+def test_pasted_nonsense_gets_a_clear_message(monkeypatch, tmp_path):
+    monkeypatch.setattr(search, "DATA", tmp_path)
+    client = TestClient(app, base_url="http://127.0.0.1", raise_server_exceptions=False)
+    story = "He walked home in the rain. " * 20
+    headings = "\n\n".join(f"Chapter {n}" for n in range(1, 60))
+    for title, text in (("T", headings), ("T", "... " * 60), ("T", "12 " * 60), ("T", story + "a" * 1_000_001), ("  ", story)):
+        response = client.post("/api/admin/texts", json={"title": title, "text": text})
+        assert (response.status_code, type(response.json()["detail"])) == (400, str), text[:20]
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_admin_panel_works_before_there_is_any_data(monkeypatch, tmp_path):
+    monkeypatch.setattr(search, "DATA", tmp_path / "data")
+    monkeypatch.setattr(llm, "use_claude", False)
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        assert client.get("/api/admin/books").json() == []
 
 
 def test_catalog_search_ignores_accents_and_other_languages(monkeypatch, tmp_path):

@@ -56,9 +56,14 @@ def mentions(text: str, forms: list[str]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", text) for form in forms)
 
 
+def is_known(form: str, person: dict, read_so_far: str) -> bool:
+    """Has the book used this name yet? "Miss Anna" is known after "Anna", but not her real name "Countess Orlova"."""
+    return any(mentions(read_so_far, [seen]) for seen in person["forms"] if seen in form)
+
+
 def names_too_early(answer: str, characters: list[dict], read_so_far: str) -> bool:
-    """Does the answer name a person who has not appeared yet? Then the model used something it knows from elsewhere."""
-    return any(mentions(answer, c["forms"]) and not mentions(read_so_far, c["forms"]) for c in characters)
+    """Does the answer use a name that has not appeared yet? Then the model used something it knows from elsewhere."""
+    return any(mentions(answer, [form]) and not is_known(form, c, read_so_far) for c in characters for form in c["forms"])
 
 
 def passages(chunks: list[dict], vectors: np.ndarray, query_vector: np.ndarray, forms: list[str], limit: int,
@@ -106,7 +111,9 @@ def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict
     question = "\n---\n".join(found) + f"\n\n{question}"
     note = llm.cached(prompt, question, NOTE, think=True) or llm.ask(
         prompt, question, NOTE, think=think, purpose="who is this")
-    answer = note["answer"] if note else NOT_YET
+    if not note:
+        return {"first_seen": first_seen, "answer": None}
+    answer = note["answer"]
     if names_too_early(answer, characters, read_so_far):
         answer = NOT_YET
     return {"first_seen": first_seen, "answer": answer}

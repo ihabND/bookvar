@@ -78,8 +78,10 @@ SECTIONS = {
     "people": ("Who is meant, and who speaks", """Compared with labels that people made: [LitBank](https://github.com/dbamman/litbank) for "he" and "she", and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus) for speakers. LitBank covers only about the first
 2,000 words of a book. "As prepared" means the books as readers see them. They were mostly prepared with Claude Haiku 5.5.
-The other rows are models that run on one computer, asked again for the same text."""),
-    "meaning": ("Do short sentences keep the meaning?", "Pairs of an original and its short version, chosen at random and checked by one person."),
+
+Ten of the added speakers in *Alice* are not in PDNC, because they stand at verses that somebody recites."""),
+    "meaning": ("Do short sentences keep the meaning?", """Pairs of an original and its short version, chosen at random and checked by one person. Pairs where the person was unsure
+are not counted. They are in the list below. All pairs are from before the rule against torn connections."""),
     "repaired": ("Does the rule against torn connections help?", """The first check showed that "so tired that he slept" can become "He was so tired. He slept." A rule now refuses this. Here
 is a random choice of the sentences that it changed. The person saw the old and the new versions mixed, without being told
 which is which."""),

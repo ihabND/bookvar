@@ -1,13 +1,15 @@
 # Set up and use
 
-You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com). The big model needs about 24 GB of memory
-(graphics card and main memory together). Everything was built and tested on Windows 11 with Python 3.13.
+You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com). With
+[Claude Code](https://code.claude.com/docs/en/setup), you only need the small model `bge-m3`. The big one needs about 24 GB
+of memory (graphics card and main memory together). On Windows, install Claude Code with the installer on that page, not
+with npm. Everything was built and tested on Windows 11 with Python 3.13.
 
 ```
 uv venv --python 3.13
 uv pip install -r requirements.txt
-ollama pull qwen3.6:35b
 ollama pull bge-m3
+ollama pull qwen3.6:35b      # only without Claude Code
 ```
 
 For the voice, download [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx)
@@ -110,6 +112,8 @@ books and stored answers in `demo-data`: four novels, and all pasted texts that 
 docker build -t book-simplifier .
 docker run --rm -p 127.0.0.1:8000:8080 -m 1g -e DEMO=1 -e DATA_FOLDER=demo-data book-simplifier
 ```
+
+The demo also runs with a read-only disk: add `--read-only --tmpfs /tmp:exec`.
 
 ## Host the demo on AWS
 

@@ -34,7 +34,9 @@ def real_quotes(quotes: list[dict], tools: BookTools) -> list[dict]:
 def final_answer(question: str, texts: list[str], tools: BookTools) -> dict:
     """Asks for the answer and checks it: without a real quote, or with a later person, it is not shown."""
     user = "\n\n".join(texts) + f"\n\nQuestion: {question}"
-    reply = llm.ask(ANSWER_PROMPT, user, ANSWER, purpose="answer") or {"answer": NOT_YET, "quotes": []}
+    reply = llm.ask(ANSWER_PROMPT, user, ANSWER, purpose="answer")
+    if not reply:
+        raise llm.NotAvailable(llm.NO_ANSWER)
     quotes = real_quotes(reply["quotes"], tools)
     if not quotes or search.names_too_early(reply["answer"], tools.characters, tools.read_so_far):
         return {"answer": NOT_YET, "quotes": []}
