@@ -1,7 +1,6 @@
 fastapi
 uvicorn
 ollama
-anthropic
 spacy
 wn
 numpy

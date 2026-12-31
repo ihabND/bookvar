@@ -29,7 +29,8 @@ The number is the one in the book's Gutenberg address, such as 11 for Alice's Ad
 1. The trial prints examples of every step: shortened sentences, replaced words, and who is meant.
 2. Then open `data/11/characters.json`. A mistake there repeats through the whole book, so it's worth two minutes.
    Correct names, `gender` ("m", "f" or "") and `forms`, the names the book uses for this person.
-3. Prepare the whole book. You can stop at any time and run the same command again, because finished work is kept.
+3. Prepare the whole book. You can stop at any time (Ctrl+C, it first finishes the current questions) and run the same
+   command again, because finished work is kept.
 
 `--fast` skips the model's thinking time. That is quicker, but more pronouns will point to the wrong person.
 
@@ -47,21 +48,16 @@ Then open http://127.0.0.1:8000. Restart this command after you prepare a book a
 .venv\Scripts\python prepare.py 11 --claude
 ```
 
-This uses Claude Haiku 5.5, the fastest and cheapest Claude. It costs money, so it is only used with `--claude`. The book's text is then sent to Anthropic.
-Ollama is still needed for the search. You can start a book with Ollama and continue with Claude: finished answers are
-not asked again.
+This is much faster. It asks Claude Haiku 5.5 through [Claude Code](https://code.claude.com/docs/en/setup), which must be
+installed and signed in with your Claude plan. It counts towards the plan's limits and costs nothing extra:
 
-1. Sign in once. This needs a Claude Console account with credit. A Claude Pro subscription does not cover it.
+- API keys are never used, and the program stops if Claude Code reports paid usage. To be sure, keep "Usage credits"
+  turned off at https://claude.ai/settings/usage.
+- When a limit of your plan is reached, the program stops. Run the same command again after the limit resets, or run it
+  without `--claude`. Finished answers are kept either way, and are not asked again.
 
-   ```
-   ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-   ```
-
-2. Set a monthly spend limit at https://platform.claude.com/spending/spend-limits, so that a mistake can't get expensive.
-
-Estimated from the number of questions: under $1 for Alice, $1 to $3 for Crime and Punishment, and $2 to $6 for
-Middlemarch. The program prints about how much each run cost. The model is `CLAUDE_MODEL` in `simplifier/llm.py`. If you choose
-another one, change the price in `CLAUDE_DOLLARS` too.
+The book's text is sent to Anthropic. Ollama is still needed for the search. Your plan is only for your own use, so don't
+offer `--claude` to other people through your account.
 
 ## Known limits
 

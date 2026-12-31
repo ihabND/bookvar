@@ -1,16 +1,18 @@
-"""The only file that talks to AI models: Ollama on this computer, or Claude if you ask for it.
+"""The only file that talks to AI models: Ollama on this computer, or Claude Code if you ask for it.
 
 Every answer is stored in data/cache.sqlite, so a restarted run continues where it stopped.
 """
 import hashlib
 import json
+import os
 import sqlite3
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 
-import anthropic
+import httpx
 import numpy as np
 import ollama
 
@@ -19,15 +21,24 @@ OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 16384}
 EMBEDDING_MODEL = "bge-m3"
 CACHE = Path("data/cache.sqlite")
 
-CLAUDE_MODEL = "claude-haiku-5-5"  # the fastest and cheapest Claude
-CLAUDE_DOLLARS = (0.10, 0.50)  # for a million tokens read and written
-CLAUDE_AT_ONCE = 50
-use_claude = False  # "prepare.py --claude" turns this on, because Claude costs money
-claude_tokens = []  # (read, written) for every call
+CLAUDE_MODEL = "claude-haiku-5-5"  # the fastest Claude
+CLAUDE_COMMAND = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", "low", "--safe-mode", "--strict-mcp-config",
+                  "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
+CLAUDE_AT_ONCE = 8
+use_claude = False  # "prepare.py --claude" turns this on
+plan_usage = {}  # how full the limits of the Claude plan are, such as {"five_hour": 0.31}
 
 
 class NotAvailable(Exception):
     """The model can't be reached. The message tells the admin what to do."""
+
+
+OLLAMA_PROBLEMS = (ConnectionError, httpx.TransportError, ollama.ResponseError)
+
+
+def ollama_problem(problem: Exception) -> NotAvailable:
+    return NotAvailable(f"Ollama did not answer: {problem} Check that it is running and that the model is installed, "
+                        "then try again. Finished work is kept.")
 
 
 def make_key(model: str, *request) -> str:
@@ -96,48 +107,35 @@ def call_ollama(system: str, user: str, schema: dict, think: bool) -> dict | Non
         options |= {"num_ctx": 32768, "num_predict": 16000}
     try:
         response = ollama.chat(model=MODEL, messages=messages, format=schema, think=think, options=options)
-    except ConnectionError:
-        raise NotAvailable("Ollama is not running. Start it and run the same command again. "
-                           "Finished work is kept.") from None
+    except OLLAMA_PROBLEMS as problem:
+        raise ollama_problem(problem) from None
     answer = read_json(response.message.content)
     if answer is None and think:  # thinking used up the limit
         return call_ollama(system, user, schema, think=False)
     return answer
 
 
-@lru_cache
-def claude_client() -> anthropic.Anthropic:
-    return anthropic.Anthropic(max_retries=8)
-
-
 def call_claude(system: str, user: str, schema: dict) -> dict | None:
+    """Asks Claude Code, which answers through the admin's own Claude plan and never through a paid API key."""
+    command = [*CLAUDE_COMMAND, "--system-prompt", system, "--json-schema", json.dumps(schema)]
+    without_keys = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
     try:
-        response = claude_client().messages.create(
-            model=CLAUDE_MODEL,
-            max_tokens=16000,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},  # low is fastest
-        )
-    except (TypeError, anthropic.AuthenticationError) as error:
-        if isinstance(error, TypeError) and "authentication" not in str(error):
-            raise
-        raise NotAvailable("Claude is not signed in. The README explains how. "
-                           "Finished work is kept.") from None
-    except anthropic.APIError as error:
-        raise NotAvailable(f"Claude stopped: {error.message} Finished work is kept.") from None
+        run = subprocess.run(command, input=user, capture_output=True, encoding="utf-8", env=without_keys)
+    except FileNotFoundError:
+        raise NotAvailable("Claude Code is not installed. The README explains how. Finished work is kept.") from None
 
-    claude_tokens.append((response.usage.input_tokens, response.usage.output_tokens))
-    if response.stop_reason != "end_turn":  # cut off, or declined, which can happen with violent scenes
-        return None
-    texts = [block.text for block in response.content if block.type == "text"]
-    return read_json(texts[-1]) if texts else None
+    messages = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
+    result = next((m for m in messages if m["type"] == "result"), {"is_error": True, "result": run.stderr.strip()})
+    for message in messages:
+        limits = message.get("rate_limit_info", {})
+        if limits.get("isUsingOverage") or message.get("apiKeySource", "none") != "none":
+            raise NotAvailable("Stopped, because Claude would now cost extra money. Finished work is kept.")
+        plan_usage.update({name: window["utilization"] for name, window in limits.get("unifiedWindows", {}).items()})
 
-
-def claude_cost() -> str:
-    read, written = (sum(tokens) for tokens in zip(*claude_tokens))
-    dollars = (read * CLAUDE_DOLLARS[0] + written * CLAUDE_DOLLARS[1]) / 1e6
-    return f"Claude answered {len(claude_tokens)} questions for about ${dollars:.2f}."
+    text = result.get("result") or ""
+    if result["is_error"] and (result.get("api_error_status") or not messages or "login" in text):
+        raise NotAvailable(f"Claude stopped: {text} Finished work is kept.")  # limit reached, not signed in, offline
+    return result.get("structured_output")  # missing if Claude declined, which can happen with violent scenes
 
 
 def embed(texts: list[str]) -> np.ndarray:
@@ -149,9 +147,8 @@ def embed(texts: list[str]) -> np.ndarray:
         batch = missing[start:start + 32]
         try:
             response = ollama.embed(model=EMBEDDING_MODEL, input=[texts[i] for i in batch])
-        except ConnectionError:
-            raise NotAvailable("Ollama is not running. It is needed for the search, even with Claude. "
-                               "Start it and run the same command again. Finished work is kept.") from None
+        except OLLAMA_PROBLEMS as problem:
+            raise ollama_problem(problem) from None
         for i, vector in zip(batch, response.embeddings):
             vectors[keys[i]] = np.array(vector, dtype=np.float32).tobytes()
             store(keys[i], vectors[keys[i]])

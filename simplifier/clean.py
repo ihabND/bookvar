@@ -47,7 +47,7 @@ def clean_body(body: str) -> str:
 
 
 def split_chapters(body: str) -> list[tuple[str, str]]:
-    prefix, found = "", []
+    prefix, found, opening = "", [], []
     for line in body.split("\n"):
         text = line.strip()
         if match := GROUP.fullmatch(text):
@@ -55,15 +55,22 @@ def split_chapters(body: str) -> list[tuple[str, str]]:
         elif match := CHAPTER.fullmatch(text):
             title = f"{prefix}Chapter {match[1]}" if match[1] else match[2].title()
             found.append((title, []))
-        elif found:
-            found[-1][1].append(line)
+        else:
+            (found[-1][1] if found else opening).append(line)
     if not found:
         return [("", body)]
 
     # the contents page lists every title once before the book really starts
     titles = [title for title, _ in found]
     if titles.count(titles[0]) > 1 and len(" ".join(found[0][1]).split()) < 200:
-        found = found[titles.index(titles[0], 1):]
+        start = titles.index(titles[0], 1)
+        opening += [line for _, lines in found[:start] for line in lines]
+        found = found[start:]
+
+    # a preface, or a first chapter whose heading was not recognised
+    if (words := len(" ".join(opening).split())) > 300:
+        print(f"Warning: {words} words before {found[0][0]} are kept as a chapter called Opening.")
+        found.insert(0, ("Opening", opening))
     return [(title, "\n".join(lines)) for title, lines in found]
 
 

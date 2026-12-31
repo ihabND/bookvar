@@ -2,6 +2,7 @@
 import re
 import threading
 from collections import Counter
+from functools import lru_cache
 
 from simplifier import llm
 from simplifier.clean import language_model
@@ -45,7 +46,7 @@ def pieces(sentence: str, inside_speech: bool = False) -> list[str]:
         cuts.add(sentence.find("”") + 1 or len(sentence))
     for match in SPEECH.finditer(sentence):
         before = sentence[:match.start()].rstrip()
-        if not before or before[-1] in ",:;—–-":
+        if not before or before[-1] in ",:;—–-)":
             cuts |= set(match.span())
     cuts = sorted(cuts)
     return [sentence[a:b] for a, b in zip(cuts, cuts[1:])]
@@ -71,17 +72,18 @@ def shorten(sentence: str, inside_speech: bool = False) -> list[str]:
 def split_piece(piece: str, is_speech: bool) -> list[str]:
     core = piece.strip(" “”")
     start = piece.index(core)
-    new = split_text(core, is_speech)
+    new = list(split_text(core, is_speech))
     if core[0].islower() and re.search(rf"\b{re.escape(new[0].split()[0].lower())}\b", core):
         new[0] = new[0][0].lower() + new[0][1:]  # “Yes,” he said. and not “Yes,” He said.
     if core[-1] in ",;:—–-":
-        new[-1] = new[-1].rstrip(".") + core[-1]
+        new[-1] = new[-1].rstrip(" .,;:—–-") + core[-1]
     new[0] = piece[:start] + new[0]
     new[-1] += piece[start + len(core):]
     return new
 
 
-def split_text(text: str, is_speech: bool) -> list[str]:
+@lru_cache(maxsize=None)  # the step "who is meant" needs exactly the same sentences again
+def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
     system = SPLIT_PROMPT + (SPEECH_PROMPT if is_speech else "")
     question = text
     for _ in range(2):
@@ -92,11 +94,11 @@ def split_text(text: str, is_speech: bool) -> list[str]:
             same, problem = same_meaning(text, new)
         if same:
             counts["split"] += 1
-            return new
+            return tuple(new)
         question = f"{text}\n\nA first try was wrong: {problem} Avoid this mistake."
     counts["kept"] += 1
     halves = re.split(r"; ", text)
-    return [half + "." for half in halves[:-1]] + halves[-1:] if len(halves) > 1 else [text]
+    return (*(half + "." for half in halves[:-1]), halves[-1])
 
 
 def content_words(text: str) -> set[str]:
@@ -167,5 +169,7 @@ def modern_words(paragraphs: list[dict], forms: set[str]) -> None:
 
 
 def summarise(chapter_text: str) -> str:
+    if len(chapter_text) > 90000:  # a whole book without chapter headings doesn't fit into the model's memory
+        return ""
     answer = llm.ask(SUMMARY_PROMPT, chapter_text, llm.make_object(summary=TEXT))
     return answer["summary"] if answer else ""

@@ -111,7 +111,7 @@ function showPart() {
 // ---------- Pages and position ----------
 
 const isPaged = () => settings.layout === "pages";
-const pageWidth = () => page.clientWidth + 40;  // 40 is the column gap
+const pageWidth = () => page.getBoundingClientRect().width + 40;  // 40 is the column gap
 const pageCount = () => Math.max(1, Math.round((page.scrollWidth + 40) / pageWidth()));
 const pageNumber = () => Math.round(page.scrollLeft / pageWidth());
 
@@ -199,6 +199,8 @@ function change(values) {
   showSettings();
   showPart();
   goToParagraph(place);
+  if ("font" in values)  // the pages change once the new font has loaded
+    document.fonts.load(`20px "${settings.font}"`).then(() => { applyLook(); goToParagraph(place); });
 }
 
 $("#settings").addEventListener("input", ({target}) => {
@@ -286,7 +288,7 @@ $("#ask").onclick = () => explain(selected);
 const audio = new Audio();
 let reading = null;  // the sentence that is being read aloud
 
-const play = () => { audio.playbackRate = settings.speed; return audio.play().catch(() => stopListening()); };
+const play = () => { audio.playbackRate = settings.speed; return audio.play().catch(e => { if (e.name !== "AbortError") stopListening(); }); };
 const isVisible = span => { const r = span.getClientRects()[0], v = page.getBoundingClientRect();
   return r.left >= v.left - 1 && r.right <= v.right + 1 && r.top >= v.top - 1 && r.bottom <= v.bottom + 1; };
 

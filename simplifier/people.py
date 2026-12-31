@@ -3,6 +3,7 @@ import re
 from collections import Counter, defaultdict
 
 from simplifier import llm
+from simplifier.search import mentions as is_mentioned
 from simplifier.simplify import shorten, speech_continues
 
 TITLE = (r"(?:Mr|Mrs|Ms|Dr|St|Miss|Sir|Lady|Lord|Captain|Colonel|Major|Madame|Uncle|Aunt|Father|Mother|"
@@ -147,7 +148,11 @@ def mark_people(book: dict, characters: list[dict], part_limit: int | None, thin
             passages += make_passages(paragraphs, numbers, characters)
             chosen += numbers
 
-    llm.run_all("Who is meant", lambda passage: resolve(passage, paragraphs, think), passages)
+    # nobody is named before the book has named them, because that could be a spoiler
+    first_named = {c["id"]: next((n for n, p in enumerate(paragraphs)
+                                  if is_mentioned(" ".join(p["original"]), c["forms"])), len(paragraphs))
+                   for c in characters}
+    llm.run_all("Who is meant", lambda passage: resolve(passage, paragraphs, first_named, think), passages)
     for number in chosen:
         mark_short_text(paragraphs[number], characters)
 
@@ -192,13 +197,15 @@ def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict]) 
     return passages
 
 
-def resolve(passage: dict, paragraphs: list[dict], think: bool) -> None:
+def resolve(passage: dict, paragraphs: list[dict], first_named: dict, think: bool) -> None:
     ids = [{c["name"]: c["id"] for c in possible} for _, _, possible in passage["questions"]]
     user = f"The text before:\n{passage['before']}\n\nThe passage:\n{passage['text'].strip()}"
     schema = llm.choices([[*names, "unknown"] for names in ids])
     answer = llm.ask(WHO_PROMPT + passage["cast"], user, schema, think=think) or {}
     for n, (number, place, _) in enumerate(passage["questions"], 1):
         character = ids[n - 1].get(answer.get(str(n)))
+        if character and first_named[character] > number:
+            continue
         if character and place:
             index, start, end, kind = place
             paragraphs[number]["marks"]["original"].append([index, start, end, character, kind])
@@ -209,7 +216,8 @@ def resolve(passage: dict, paragraphs: list[dict], think: bool) -> None:
 
 
 def mark_short_text(paragraph: dict, characters: list[dict]) -> None:
-    """The short sentences inherit the answers, if they are the same everywhere in the original sentence."""
+    """The short sentences inherit the answers, if they are the same everywhere in the original sentence.
+    An extra "he" that the split added stays unmarked, because it could be someone else."""
     marks, first, inside_speech = [], 0, False
     known = {(index, start): character for index, start, _, character, _ in paragraph["marks"]["original"]}
 
@@ -218,16 +226,19 @@ def mark_short_text(paragraph: dict, characters: list[dict]) -> None:
         return PRONOUNS.get(text, text)
 
     for index, sentence in enumerate(paragraph["original"]):
-        answers = defaultdict(set)
+        answers, extra = defaultdict(set), Counter()
         for start, end, _, _ in find_mentions(sentence, characters)[1]:
             answers[meaning(sentence, start, end)].add(known.get((index, start)))
+            extra[meaning(sentence, start, end)] -= 1
         short = shorten(sentence, inside_speech)
+        for new in short:
+            extra.update(meaning(new, start, end) for start, end, _, _ in find_mentions(new, characters)[1])
         for new_index, new in enumerate(short, first):
             sure, mentions = find_mentions(new, characters)
             marks += [[new_index, *mark[1:]] for mark in sure]
             for start, end, kind, _ in mentions:
                 found = answers[meaning(new, start, end)]
-                if len(found) == 1 and None not in found:
+                if len(found) == 1 and None not in found and extra[meaning(new, start, end)] <= 0:
                     marks.append([new_index, start, end, *found, kind])
         if short == [sentence]:  # nothing changed, so every mark still fits
             marks = [m for m in marks if m[0] != first]

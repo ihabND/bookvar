@@ -1,7 +1,7 @@
 """Admin command: prepares one Project Gutenberg book for the reader.
 
 python prepare.py 11             uses Ollama on this computer: free, but takes hours
-python prepare.py 11 --claude    uses Claude: much faster, but costs money
+python prepare.py 11 --claude    uses Claude Code: much faster, counts towards your Claude plan
 python prepare.py 11 --parts 1   prepares only the first part, as a trial
 """
 import argparse
@@ -125,7 +125,7 @@ def prepare(book_id: str, part_limit: int | None, think: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Prepare a Project Gutenberg book.")
     parser.add_argument("book", type=int, help="the number in the book's Gutenberg address, such as 11")
-    parser.add_argument("--claude", action="store_true", help="use Claude instead of Ollama (costs money)")
+    parser.add_argument("--claude", action="store_true", help="use Claude Code instead of Ollama")
     parser.add_argument("--parts", type=int, help="prepare only the first parts, as a trial")
     parser.add_argument("--fast", action="store_true", help="skip the model's thinking time (more mistakes)")
     args = parser.parse_args()
@@ -135,8 +135,8 @@ def main() -> None:
     except llm.NotAvailable as problem:
         sys.exit(str(problem))
     finally:
-        if llm.claude_tokens:
-            print(llm.claude_cost())
+        if llm.plan_usage:
+            print("Used of your Claude plan:", ", ".join(f"{k} {v:.0%}" for k, v in llm.plan_usage.items()))
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 import numpy as np
 
 from simplifier import llm, search
+from simplifier.clean import build_book, split_chapters, split_into_parts
 from simplifier.dictionary import define
-from simplifier.clean import build_book, split_into_parts
-from simplifier.people import find_forms, group_forms, name_marks, needs_speaker
+from simplifier.people import find_forms, group_forms, mark_people, name_marks, needs_speaker
 from simplifier.simplify import accept_word, keeps_content, pieces, shorten
 from simplifier.vocabulary import is_uncommon, measure
 
@@ -116,6 +116,21 @@ def test_only_speech_without_a_speaker_needs_one():
     assert not needs_speaker("“No!” cried John.")
     assert not needs_speaker("“I am ill,” he muttered, “very ill.”")
     assert not needs_speaker("He went home.")
+
+
+def test_text_before_the_first_known_heading_is_kept():
+    body = "It is a truth. " * 100 + "\n\nCHAPTER II.\n\nMr. Bennet was early."
+    assert [title for title, _ in split_chapters(body)] == ["Opening", "Chapter II"]
+
+
+def test_nobody_is_named_before_the_book_names_them(monkeypatch):
+    texts = ["He stood on the stairs.", "“I am Magwitch,” he said."]
+    book = {"paragraphs": [{"original": [t]} for t in texts], "chapters": [{"parts": [[0, 1]]}]}
+    magwitch = {"id": "c1", "name": "Magwitch", "gender": "m", "forms": ["Magwitch"]}
+    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False: dict.fromkeys(schema["properties"], "Magwitch"))
+    mark_people(book, [magwitch], None)
+    assert book["paragraphs"][0]["marks"]["original"] == []
+    assert [m[4] for m in book["paragraphs"][1]["marks"]["original"]] == ["name", "pronoun"]
 
 
 def test_who_is_never_sees_later_text():
