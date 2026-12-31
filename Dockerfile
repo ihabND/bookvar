@@ -1,4 +1,7 @@
 FROM python:3.13-slim
+# Lets the same image run on AWS Lambda. Everywhere else this file does nothing.
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
+
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

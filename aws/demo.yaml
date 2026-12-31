@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The public demo of Book Simplifier. One Lambda function with a public address, no database, no AI models.
+
+Parameters:
+  Image:
+    Type: String
+    Description: The image in ECR, with its digest or tag
+  ParallelRequests:
+    Type: Number
+    Default: 0
+    Description: The most requests at the same time. 0 leaves the limit to the project, which new projects need (100 must stay free).
+
+Conditions:
+  LimitParallelRequests: !Not [!Equals [!Ref ParallelRequests, 0]]
+
+Resources:
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/book-simplifier-demo
+      RetentionInDays: 14
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+
+  Demo:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: book-simplifier-demo
+      PackageType: Image
+      Code: {ImageUri: !Ref Image}
+      Role: !GetAtt Role.Arn
+      MemorySize: 2048  # more memory also means more processor time, which the voice needs
+      Timeout: 30
+      ReservedConcurrentExecutions: !If [LimitParallelRequests, !Ref ParallelRequests, !Ref AWS::NoValue]
+      LoggingConfig: {LogGroup: !Ref Logs}
+      Environment:
+        Variables:
+          DEMO: "1"
+          DATA_FOLDER: demo-data
+          ALLOWED_HOSTS: !Sub "*.lambda-url.${AWS::Region}.on.aws"
+
+  Address:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Demo.Arn
+      AuthType: NONE  # everybody may read the demo; it holds no private data and can't change anything
+
+  # A public address needs both permissions.
+  AllowAddress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Demo.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+  AllowCallsThroughAddress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Demo.Arn
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Address:
+    Value: !GetAtt Address.FunctionUrl

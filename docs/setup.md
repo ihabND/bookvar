@@ -1,0 +1,138 @@
+# Set up and use
+
+You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com). The big model needs about 24 GB of memory
+(graphics card and main memory together). Everything was built and tested on Windows 11 with Python 3.13.
+
+```
+uv venv --python 3.13
+uv pip install -r requirements.txt
+ollama pull qwen3.6:35b
+ollama pull bge-m3
+```
+
+For the voice, download [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx)
+and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin)
+into the folder `models`. The word list and the dictionary download themselves the first time they are needed.
+
+## Read
+
+Double-click `run_project_local.bat`. It starts the reader and opens it in the browser. Or use the terminal:
+
+```
+.venv\Scripts\python -m uvicorn app:app
+```
+
+Then open http://127.0.0.1:8000. Restart this command after you prepare a book again. Reading never costs anything: it
+uses prepared answers, and Ollama for new questions.
+
+## Add and manage books
+
+Click **Manage books** on the start page. There you can:
+
+1. Search for a book by title, author or Gutenberg number, and add it. The first search downloads the list of all
+   Gutenberg books (6 MB).
+2. Check its characters. A mistake there repeats through the whole book.
+3. Prepare it with Claude or Ollama, and watch, stop or continue it. Books are prepared one after another.
+4. Delete it again.
+
+The preparation stops when the reader is closed. "Continue" goes on where it stopped. The panel only works on this
+computer, and other websites can't use it.
+
+## Prepare a book in the terminal
+
+The number is the one in the book's Gutenberg address, such as 11 for Alice's Adventures in Wonderland.
+
+```
+.venv\Scripts\python prepare.py 11 --parts 2    # a trial with the first two parts
+.venv\Scripts\python prepare.py 11              # the whole book
+```
+
+1. The trial prints examples of every step: shortened sentences, replaced words, and who is meant.
+2. Then open `data/11/characters.json`. A mistake there repeats through the whole book, so it's worth two minutes.
+   Correct names, `gender` ("m", "f" or "") and `forms`, the names the book uses for this person.
+3. Prepare the whole book. You can stop at any time (Ctrl+C, it first finishes the current questions) and run the same
+   command again, because finished work is kept.
+
+`--fast` skips the model's thinking time. That is quicker, but more pronouns will point to the wrong person.
+
+### With Claude instead of Ollama
+
+```
+.venv\Scripts\python prepare.py 11 --claude
+```
+
+This is much faster. It asks Claude Haiku 5.5 through [Claude Code](https://code.claude.com/docs/en/setup), which must be
+installed and signed in with your Claude plan. It counts towards the plan's limits and costs nothing extra:
+
+- API keys are never used, and the program stops if Claude Code reports paid usage. To be sure, keep "Usage credits"
+  turned off at https://claude.ai/settings/usage.
+- When a limit of your plan is reached, the program stops. Run the same command again after the limit resets, or run it
+  without `--claude`. Finished answers are kept either way, and are not asked again.
+
+The book's text is sent to Anthropic. Ollama is still needed for the search. Your plan is only for your own use, so don't
+offer `--claude` to other people through your account.
+
+## Use the book tools in another AI program
+
+`mcp_server.py` offers the four tools of "Ask the book" through the Model Context Protocol. You choose the book and the
+last paragraph that you have read. The AI program can't see or change this limit.
+
+```
+claude mcp add novel -- .venv\Scripts\python mcp_server.py 2554 600
+```
+
+## See every model call
+
+Start [Phoenix](https://github.com/Arize-ai/phoenix), a trace viewer that runs on your computer, and tell the app where
+it is. Then http://127.0.0.1:6006 shows each question with its searches, model calls, tokens and times.
+
+```
+uvx --python 3.13 --from arize-phoenix==23.5.0 phoenix serve
+$env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://127.0.0.1:6006"
+.venv\Scripts\python -m uvicorn app:app
+```
+
+## Docker
+
+```
+docker build -t book-simplifier .
+docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/models:ro -e OLLAMA_HOST=http://host.docker.internal:11434 book-simplifier
+```
+
+This uses your own books and the Ollama on your computer. The demo needs neither. `make_demo.py` first collects its
+books and stored answers in `demo-data`, and the next `docker build` puts them into the image:
+
+```
+.venv\Scripts\python make_demo.py
+docker build -t book-simplifier .
+docker run --rm -p 127.0.0.1:8000:8080 -m 1g -e DEMO=1 -e DATA_FOLDER=demo-data book-simplifier
+```
+
+## Host the demo on AWS
+
+One Lambda function runs the image and gets a public address. It costs nothing while nobody visits it, except about
+$0.10 a month for each GB of the stored image. Replace `NUMBER` and `REGION` with those of your AWS project.
+
+```
+aws ecr create-repository --repository-name book-simplifier
+aws ecr get-login-password | docker login --username AWS --password-stdin NUMBER.dkr.ecr.REGION.amazonaws.com
+docker build --provenance=false -t NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1 .
+docker push NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1
+aws cloudformation deploy --stack-name book-simplifier-demo --template-file aws/demo.yaml --capabilities CAPABILITY_IAM --parameter-overrides Image=NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1
+aws cloudformation describe-stacks --stack-name book-simplifier-demo --query Stacks[0].Outputs
+```
+
+For an update, build and push the image with the next number and run `aws cloudformation deploy` with that number. This
+deletes everything again:
+
+```
+aws cloudformation delete-stack --stack-name book-simplifier-demo
+aws ecr delete-repository --repository-name book-simplifier --force
+```
+
+## Tests and evaluation
+
+```
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python evaluate.py --help
+```

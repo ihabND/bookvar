@@ -5,7 +5,7 @@ cd /d "%~dp0"
 set "ADDRESS=http://127.0.0.1:8000/"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo The project is not set up yet. Follow "Set up" in README.md first.
+    echo The project is not set up yet. Follow docs\setup.md first.
     pause
     exit /b 1
 )
