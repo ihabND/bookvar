@@ -54,6 +54,34 @@ The other rows are models that run on one computer, asked again for the same tex
 
 Measured on 2026-12-31.
 
+## Do short sentences keep the meaning?
+
+Pairs of an original and its short version, chosen at random and checked by one person.
+
+| What | Model | Result | Share | 95% range |
+|---|---|---|---|---|
+| Short versions that keep the meaning | as prepared | 38 of 44 | 86% | 73% to 94% |
+
+<details><summary>Mistakes of as prepared: 13 of 13</summary>
+
+- **meaning changed**: “However, at last she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand.” became “At last she stretched her arms round it. She stretched them as far as they would go. She broke off a bit of the edge. She broke off a bit with each hand.”
+- **unsure**: “And in spite of Pyotr Petrovitch’s evasiveness, very natural at present (since he does not know you), Dounia is firmly persuaded that she will gain everything by her good influence over her future husband; this she is reckoning upon.” became “Pyotr Petrovitch's evasiveness is very natural at present. It is natural, since he does not know you. And in spite of this, Dounia is firmly persuaded. She is persuaded that she will gain everything. She will gain it by her good influence over her future husband. She is reckoning upon this.”
+- **unsure**: “He had in his hand a heavy cane, with which he was trifling; but he answered never a word, and seemed to listen with an ill-contained impatience.” became “He had in his hand a heavy cane. He was trifling with the cane. He answered never a word. He seemed to listen. His impatience was ill-contained.”
+- **meaning changed**: “However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—” became “However, she got up. She began to repeat it. But her head was so full of the Lobster Quadrille. She hardly knew what she was saying. The words came very queer indeed.”
+- **unsure**: “I saw it all plain as daylight, but if I hadn’t expected you so specially, I should not have noticed anything in your laughter.” became “I saw it all plain as daylight. I had not expected you so specially. If I had not expected you, I should not have noticed anything in your laughter.”
+- **unsure**: “And after I began counting the third, ‘No, excuse me,’ I would say, ‘I fancy I made a mistake in the seventh hundred in that second thousand, I am not sure.’” became “After I began counting the third, I would say, No, excuse me. I would say, I fancy I made a mistake in the seventh hundred in that second thousand. I am not sure.”
+- **meaning changed**: “From these embers the inspector disinterred the butt end of a green cheque book, which had resisted the action of the fire; the other half of the stick was found behind the door; and as this clinched his suspicions, the officer declared himself delighted.” became “From these embers the inspector disinterred the butt end of a green cheque book. The cheque book had resisted the action of the fire. The other half of the stick was found behind the door. This clinched his suspicions. The officer declared himself delighted.”
+- **meaning changed**: “Nor can nature escape from these intense and various tortures by succumbing to them for the soul is sustained and maintained in evil so that its suffering may be the greater.” became “Nor can nature escape from these intense and various tortures by succumbing to them. For the soul is sustained and maintained in evil. It is maintained so that its suffering may be the greater.”
+- **unsure**: “I began to suspect it from some special circumstances known to me only, which I will explain at once to everyone: they account for everything.” became “I began to suspect it. I suspected it from some special circumstances. These circumstances are known to me only. I will explain them at once to everyone. They account for everything.”
+- **meaning changed**: “In short, from that day forth it seemed only by a great effort as of gymnastics, and only under the immediate stimulation of the drug, that I was able to wear the countenance of Jekyll.” became “In short, from that day forth it seemed only by a great effort as of gymnastics. It seemed only under the immediate stimulation of the drug. I was able to wear the countenance of Jekyll.”
+- **meaning changed**: “I may be bringing you something else in a day or two, Alyona Ivanovna--a valuable thing--silver--a cigarette-box, as soon as I get it back from a friend...” became “I may be bringing you something else in a day or two, Alyona Ivanovna. It is a valuable thing. It is silver. It is a cigarette-box. I will bring it as soon as I get it back from a friend.”
+- **unsure**: “and how should I, an unknown and displeasing visitor, prevail on the famous physician to rifle the study of his colleague, Dr. Jekyll?” became “I am an unknown and displeasing visitor. How should I prevail on the famous physician? He is to rifle the study of his colleague. The colleague is Dr. Jekyll.”
+- **unsure**: “If you don’t find her at home, leave word that her father has been run over and that she is to come here at once... when she comes in.” became “If you don't find her at home, leave word that her father has been run over. Tell her she is to come here at once. She is to come here at once when she comes in.”
+
+</details>
+
+Measured on 2026-12-31.
+
 ## Search
 
 Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of

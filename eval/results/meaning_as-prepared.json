@@ -1,0 +1,172 @@
+{
+ "name": "meaning",
+ "model": "as prepared",
+ "date": "2026-12-31",
+ "measurements": [
+  {
+   "label": "Short versions that keep the meaning",
+   "right": 38,
+   "total": 44
+  }
+ ],
+ "details": [
+  {
+   "kind": "meaning changed",
+   "id": "11-195-1-0",
+   "book": "Alice's Adventures in Wonderland",
+   "original": "However, at last she stretched her arms round it as far as they would go, and broke off a bit of the edge with each hand.",
+   "new": [
+    "At last she stretched her arms round it.",
+    "She stretched them as far as they would go.",
+    "She broke off a bit of the edge.",
+    "She broke off a bit with each hand."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "2554-165-13-0",
+   "book": "Crime and Punishment",
+   "original": "And in spite of Pyotr Petrovitch’s evasiveness, very natural at present (since he does not know you), Dounia is firmly persuaded that she will gain everything by her good influence over her future husband; this she is reckoning upon.",
+   "new": [
+    "Pyotr Petrovitch's evasiveness is very natural at present.",
+    "It is natural, since he does not know you.",
+    "And in spite of this, Dounia is firmly persuaded.",
+    "She is persuaded that she will gain everything.",
+    "She will gain it by her good influence over her future husband.",
+    "She is reckoning upon this."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "43-95-10-0",
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "original": "He had in his hand a heavy cane, with which he was trifling; but he answered never a word, and seemed to listen with an ill-contained impatience.",
+   "new": [
+    "He had in his hand a heavy cane.",
+    "He was trifling with the cane.",
+    "He answered never a word.",
+    "He seemed to listen.",
+    "His impatience was ill-contained."
+   ]
+  },
+  {
+   "kind": "meaning changed",
+   "id": "11-629-1-0",
+   "book": "Alice's Adventures in Wonderland",
+   "original": "However, she got up, and began to repeat it, but her head was so full of the Lobster Quadrille, that she hardly knew what she was saying, and the words came very queer indeed:—",
+   "new": [
+    "However, she got up.",
+    "She began to repeat it.",
+    "But her head was so full of the Lobster Quadrille.",
+    "She hardly knew what she was saying.",
+    "The words came very queer indeed."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "2554-3332-2-0",
+   "book": "Crime and Punishment",
+   "original": "I saw it all plain as daylight, but if I hadn’t expected you so specially, I should not have noticed anything in your laughter.",
+   "new": [
+    "I saw it all plain as daylight.",
+    "I had not expected you so specially.",
+    "If I had not expected you, I should not have noticed anything in your laughter."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "2554-1101-3-0",
+   "book": "Crime and Punishment",
+   "original": "And after I began counting the third, ‘No, excuse me,’ I would say, ‘I fancy I made a mistake in the seventh hundred in that second thousand, I am not sure.’",
+   "new": [
+    "After I began counting the third, I would say, No, excuse me.",
+    "I would say, I fancy I made a mistake in the seventh hundred in that second thousand.",
+    "I am not sure."
+   ]
+  },
+  {
+   "kind": "meaning changed",
+   "id": "43-110-3-0",
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "original": "From these embers the inspector disinterred the butt end of a green cheque book, which had resisted the action of the fire; the other half of the stick was found behind the door; and as this clinched his suspicions, the officer declared himself delighted.",
+   "new": [
+    "From these embers the inspector disinterred the butt end of a green cheque book.",
+    "The cheque book had resisted the action of the fire.",
+    "The other half of the stick was found behind the door.",
+    "This clinched his suspicions.",
+    "The officer declared himself delighted."
+   ]
+  },
+  {
+   "kind": "meaning changed",
+   "id": "4217-998-7-0",
+   "book": "A Portrait of the Artist as a Young Man",
+   "original": "Nor can nature escape from these intense and various tortures by succumbing to them for the soul is sustained and maintained in evil so that its suffering may be the greater.",
+   "new": [
+    "Nor can nature escape from these intense and various tortures by succumbing to them.",
+    "For the soul is sustained and maintained in evil.",
+    "It is maintained so that its suffering may be the greater."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "2554-2953-2-0",
+   "book": "Crime and Punishment",
+   "original": "I began to suspect it from some special circumstances known to me only, which I will explain at once to everyone: they account for everything.",
+   "new": [
+    "I began to suspect it.",
+    "I suspected it from some special circumstances.",
+    "These circumstances are known to me only.",
+    "I will explain them at once to everyone.",
+    "They account for everything."
+   ]
+  },
+  {
+   "kind": "meaning changed",
+   "id": "43-336-3-0",
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "original": "In short, from that day forth it seemed only by a great effort as of gymnastics, and only under the immediate stimulation of the drug, that I was able to wear the countenance of Jekyll.",
+   "new": [
+    "In short, from that day forth it seemed only by a great effort as of gymnastics.",
+    "It seemed only under the immediate stimulation of the drug.",
+    "I was able to wear the countenance of Jekyll."
+   ]
+  },
+  {
+   "kind": "meaning changed",
+   "id": "2554-58-0-0",
+   "book": "Crime and Punishment",
+   "original": "I may be bringing you something else in a day or two, Alyona Ivanovna--a valuable thing--silver--a cigarette-box, as soon as I get it back from a friend...",
+   "new": [
+    "I may be bringing you something else in a day or two, Alyona Ivanovna.",
+    "It is a valuable thing.",
+    "It is silver.",
+    "It is a cigarette-box.",
+    "I will bring it as soon as I get it back from a friend."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "43-333-11-0",
+   "book": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "original": "and how should I, an unknown and displeasing visitor, prevail on the famous physician to rifle the study of his colleague, Dr. Jekyll?",
+   "new": [
+    "I am an unknown and displeasing visitor.",
+    "How should I prevail on the famous physician?",
+    "He is to rifle the study of his colleague.",
+    "The colleague is Dr. Jekyll."
+   ]
+  },
+  {
+   "kind": "unsure",
+   "id": "2554-1245-1-0",
+   "book": "Crime and Punishment",
+   "original": "If you don’t find her at home, leave word that her father has been run over and that she is to come here at once... when she comes in.",
+   "new": [
+    "If you don't find her at home, leave word that her father has been run over.",
+    "Tell her she is to come here at once.",
+    "She is to come here at once when she comes in."
+   ]
+  }
+ ]
+}
