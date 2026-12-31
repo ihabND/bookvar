@@ -124,13 +124,15 @@ def test_text_before_the_first_known_heading_is_kept():
 
 
 def test_nobody_is_named_before_the_book_names_them(monkeypatch):
-    texts = ["He stood on the stairs.", "“I am Magwitch,” he said."]
-    book = {"paragraphs": [{"original": [t]} for t in texts], "chapters": [{"parts": [[0, 1]]}]}
+    book = {"paragraphs": [{"original": ["He stood on the stairs."], "short": ["He stood on the stairs."]},
+                           {"original": ["“I am Magwitch,” he said, smiling."],
+                            "short": ["“I am Magwitch,” he said.", "He smiled."]}], "chapters": [{"parts": [[0, 1]]}]}
     magwitch = {"id": "c1", "name": "Magwitch", "gender": "m", "forms": ["Magwitch"]}
     monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False: dict.fromkeys(schema["properties"], "Magwitch"))
     mark_people(book, [magwitch], None)
     assert book["paragraphs"][0]["marks"]["original"] == []
     assert [m[4] for m in book["paragraphs"][1]["marks"]["original"]] == ["name", "pronoun"]
+    assert [m[4] for m in book["paragraphs"][1]["marks"]["short"]] == ["name", "pronoun", "pronoun"]
 
 
 def test_who_is_never_sees_later_text():

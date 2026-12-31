@@ -4,7 +4,6 @@ from collections import Counter, defaultdict
 
 from simplifier import llm
 from simplifier.search import mentions as is_mentioned
-from simplifier.simplify import shorten, speech_continues
 
 TITLE = (r"(?:Mr|Mrs|Ms|Dr|St|Miss|Sir|Lady|Lord|Captain|Colonel|Major|Madame|Uncle|Aunt|Father|Mother|"
          r"Prince|Princess|Count|Countess)")
@@ -137,51 +136,63 @@ def find_mentions(sentence: str, characters: list[dict]) -> tuple[list, list]:
 
 
 def mark_people(book: dict, characters: list[dict], part_limit: int | None, think: bool = True) -> None:
-    """Fills "marks" and "speaker" of every paragraph."""
+    """Fills "marks" and "speaker" of every paragraph. The model reads the original text, and then the shortened
+    paragraphs, because these have more pronouns."""
     paragraphs, passages, chosen = book["paragraphs"], [], []
     parts_left = part_limit or len(paragraphs)
     for chapter in book["chapters"]:
         parts = chapter["parts"][:parts_left]
         parts_left -= len(parts)
         if parts:
-            numbers = range(parts[0][0], parts[-1][1] + 1)
-            passages += make_passages(paragraphs, numbers, characters)
-            chosen += numbers
+            chosen.append(range(parts[0][0], parts[-1][1] + 1))
+    for numbers in chosen:
+        for number in numbers:
+            paragraphs[number] |= {"marks": {"original": [], "short": []}, "speaker": None}
+        passages += make_passages(paragraphs, numbers, characters, "original")
+        passages += make_passages(paragraphs, numbers, characters, "short")
 
     # nobody is named before the book has named them, because that could be a spoiler
     first_named = {c["id"]: next((n for n, p in enumerate(paragraphs)
                                   if is_mentioned(" ".join(p["original"]), c["forms"])), len(paragraphs))
                    for c in characters}
     llm.run_all("Who is meant", lambda passage: resolve(passage, paragraphs, first_named, think), passages)
-    for number in chosen:
-        mark_short_text(paragraphs[number], characters)
+    for paragraph in (paragraphs[number] for numbers in chosen for number in numbers):
+        if paragraph["short"] == paragraph["original"]:
+            paragraph["marks"]["short"] = paragraph["marks"]["original"]
 
 
-def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict]) -> list[dict]:
-    """Marks the certain names of a chapter, and cuts it into passages with about 20 questions each."""
+def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict], version: str) -> list[dict]:
+    """Marks the certain names of a chapter, and cuts it into passages with about 20 questions each.
+    In the short version there are only questions about the paragraphs that have changed."""
     sure, unsure = name_marks([s for n in numbers for s in paragraphs[n]["original"]], everyone)
     present = {m[3] for m in sure} | {id_ for m in unsure for id_ in m[3]}
     characters = [c for c in everyone if c["id"] in present]
     cast = "; ".join(" = ".join(dict.fromkeys([c["name"], *c["forms"]])) for c in characters)
 
     passages, lines, questions, before = [], [], [], ""
+
+    def new_passage() -> dict:
+        return {"cast": cast, "before": before, "text": "\n".join(lines), "questions": questions, "version": version}
+
     for number in numbers:
         paragraph = paragraphs[number]
-        paragraph["marks"], paragraph["speaker"] = {"original": [], "short": []}, None
         if not questions:
             lines = []
-        for index, sentence in enumerate(paragraph["original"]):
+        if version == "short" and paragraph["short"] == paragraph["original"]:
+            lines += [" ".join(paragraph["short"])] if questions else []
+            continue
+        for index, sentence in enumerate(paragraph[version]):
             if not lines:  # a new passage starts here
-                earlier = [paragraphs[n]["original"] for n in range(max(numbers[0], number - 3), number)]
-                before = "\n".join(" ".join(s) for s in [*earlier, paragraph["original"][:index]])
+                earlier = [paragraphs[n][version] for n in range(max(numbers[0], number - 3), number)]
+                before = "\n".join(" ".join(s) for s in [*earlier, paragraph[version][:index]])
             if not lines or index == 0:
                 lines.append("")
-            if index == 0 and characters and needs_speaker(" ".join(paragraph["original"])):
+            if version == "original" and index == 0 and characters and needs_speaker(" ".join(paragraph["original"])):
                 questions.append((number, None, characters))
                 lines[-1] = f"[{len(questions)}:SPEECH] "
 
             names, mentions = find_mentions(sentence, characters)
-            paragraph["marks"]["original"] += [[index, *mark[1:]] for mark in names]
+            paragraph["marks"][version] += [[index, *mark[1:]] for mark in names]
             position = 0
             for start, end, kind, possible in mentions:
                 questions.append((number, (index, start, end, kind), possible))
@@ -190,10 +201,10 @@ def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict]) 
             lines[-1] += sentence[position:] + " "
 
             if len(questions) >= QUESTIONS_AT_ONCE:
-                passages.append({"cast": cast, "before": before, "text": "\n".join(lines), "questions": questions})
+                passages.append(new_passage())
                 lines, questions = [], []
     if questions:
-        passages.append({"cast": cast, "before": before, "text": "\n".join(lines), "questions": questions})
+        passages.append(new_passage())
     return passages
 
 
@@ -208,41 +219,8 @@ def resolve(passage: dict, paragraphs: list[dict], first_named: dict, think: boo
             continue
         if character and place:
             index, start, end, kind = place
-            paragraphs[number]["marks"]["original"].append([index, start, end, character, kind])
+            paragraphs[number]["marks"][passage["version"]].append([index, start, end, character, kind])
         elif character:
             paragraphs[number]["speaker"] = character
     for number in {q[0] for q in passage["questions"]}:
-        paragraphs[number]["marks"]["original"].sort()
-
-
-def mark_short_text(paragraph: dict, characters: list[dict]) -> None:
-    """The short sentences inherit the answers, if they are the same everywhere in the original sentence.
-    An extra "he" that the split added stays unmarked, because it could be someone else."""
-    marks, first, inside_speech = [], 0, False
-    known = {(index, start): character for index, start, _, character, _ in paragraph["marks"]["original"]}
-
-    def meaning(sentence: str, start: int, end: int) -> str:
-        text = sentence[start:end].lower()
-        return PRONOUNS.get(text, text)
-
-    for index, sentence in enumerate(paragraph["original"]):
-        answers, extra = defaultdict(set), Counter()
-        for start, end, _, _ in find_mentions(sentence, characters)[1]:
-            answers[meaning(sentence, start, end)].add(known.get((index, start)))
-            extra[meaning(sentence, start, end)] -= 1
-        short = shorten(sentence, inside_speech)
-        for new in short:
-            extra.update(meaning(new, start, end) for start, end, _, _ in find_mentions(new, characters)[1])
-        for new_index, new in enumerate(short, first):
-            sure, mentions = find_mentions(new, characters)
-            marks += [[new_index, *mark[1:]] for mark in sure]
-            for start, end, kind, _ in mentions:
-                found = answers[meaning(new, start, end)]
-                if len(found) == 1 and None not in found and extra[meaning(new, start, end)] <= 0:
-                    marks.append([new_index, start, end, *found, kind])
-        if short == [sentence]:  # nothing changed, so every mark still fits
-            marks = [m for m in marks if m[0] != first]
-            marks += [[first, *m[1:]] for m in paragraph["marks"]["original"] if m[0] == index]
-        first += len(short)
-        inside_speech = speech_continues(sentence, inside_speech)
-    paragraph["marks"]["short"] = sorted(marks)
+        paragraphs[number]["marks"][passage["version"]].sort()
