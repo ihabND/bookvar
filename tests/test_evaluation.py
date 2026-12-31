@@ -126,6 +126,22 @@ def test_each_question_has_its_own_tokens(monkeypatch):
     assert llm.run_all("Test", work, [1, 10, 100]) == [(2, 2), (20, 2), (200, 2)]
 
 
+def test_a_person_comes_before_claude_opus(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "RESULTS", tmp_path)
+    monkeypatch.setattr(labels, "PATH", tmp_path / "labels.jsonl")
+    monkeypatch.setattr(labels, "OPUS", tmp_path / "labels_opus.jsonl")
+    answered = {"id": "q1", "way": "agent", "kind": "answer", "answer": "Bob did it.", "good": True}
+    report.save("questions", "m", [], [answered])
+    def say(path, label):
+        path.write_text(f'{{"set": "answers", "id": "{questions.label_id(answered)}", "label": {label}}}\n')
+    say(labels.OPUS, "true")
+    label, right = questions.by_hand("m")[0][1]["label"], questions.by_hand("m")[0][1]["right"]
+    assert ("judged by Claude Opus" in label, right) == (True, 1)
+    say(labels.PATH, "false")
+    label, right = questions.by_hand("m")[0][1]["label"], questions.by_hand("m")[0][1]["right"]
+    assert ("judged by a person" in label, right) == (True, 0)
+
+
 def test_repaired_sentences_are_checked_in_both_versions(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(meaning, "REPAIRS", tmp_path / "repaired.json")
     monkeypatch.setattr(labels, "PATH", tmp_path / "labels.jsonl")

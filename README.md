@@ -24,7 +24,7 @@ so far. The original text is always one click away.
 The questions come from [Margin](https://github.com/YUStulinu/Margin), the labels for people from
 [LitBank](https://github.com/dbamman/litbank) and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus). The model is Claude Haiku 5.5, which also judged the
-answers.
+answers. Claude Opus read them a second time and agreed, except for one where it was unsure. No person has checked these answers yet.
 
 All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/results.md).
 
@@ -33,6 +33,7 @@ All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/
 - **A person found a mistake that the model's own check had missed.** In *Alice*, "her head was so full of the Lobster
   Quadrille, that she hardly knew what she was saying" had become "Her head was so full of the Lobster Quadrille. She
   hardly knew what she was saying." A rule now refuses such sentences. It changed 94 of about 4,900 split passages.
+  Whether the new versions are better for readers has not been measured yet.
 - **A better search was tried and not kept.** Keyword search, both kinds of search together, and shorter passages found no
   more of the 16 test passages in the same amount of text. The simple version stayed.
 - **The agent is worth it only for hard questions.** Its searches find the right passage for 14 of 16 test questions, and

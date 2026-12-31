@@ -180,14 +180,16 @@ def check(model: str) -> None:
 
 
 def by_hand(model: str) -> tuple[list[dict], list[dict]]:
-    """The same measurement with a person's judgement, and how often the judging model agrees with it."""
+    """The same measurement, judged by a person or until then by Claude Opus, and how often Haiku agrees."""
     run = json.loads(report.result_path("questions", model).read_text(encoding="utf-8"))
-    said, results = labels.load("answers"), []
+    said, who, results = labels.load("answers"), "a person", []
+    if not said:
+        said, who = labels.load("answers", labels.OPUS), "Claude Opus"
     agent_answers = [d for d in run["details"] if d["way"] == "agent"]
     checked = [d for d in agent_answers if said.get(label_id(d)) is not None]
     agree = sum((said[label_id(d)] != (d["kind"] == "spoiler")) == d["good"] for d in checked)
     for kind, label in (("spoiler", report.SECRETS), ("answer", "Questions answered")):
         verdicts = [kind == "spoiler" if d["answer"] == NOT_YET else said[label_id(d)] != (kind == "spoiler")
                     for d in agent_answers if d["kind"] == kind and (d["answer"] == NOT_YET or d in checked)]
-        results.append(measurement(f"{label}, agent, judged by a person", sum(verdicts), len(verdicts)))
-    return [*results, measurement("Judging model agrees with the person", agree, len(checked))], []
+        results.append(measurement(f"{label}, agent, judged by {who}", sum(verdicts), len(verdicts)))
+    return [*results, measurement(f"Claude Haiku agrees with {who}", agree, len(checked))], []

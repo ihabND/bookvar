@@ -90,11 +90,12 @@ that it had let through."""),
 these paragraphs. The agent can search again."""),
     "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
 story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
-wrong without the limit. Claude Haiku 5.5 judges all answers, its own too, so read this together with the check by a person.
+wrong without the limit. Claude Haiku 5.5 judges all answers, its own too.
 
 Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
 of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22."""),
-    "answers": ("The same answers, judged by a person", "One person read every answer of the agent that said something. Refusals need no judge."),
+    "answers": ("The same answers, judged a second time", """Every answer of the agent that said something was read again. Refusals need no judge. No person has done this yet. Claude
+Opus 5.6 did it, which also helped to build this app and knew Haiku's verdicts, so it is no independent check."""),
 }
 
 

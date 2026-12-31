@@ -134,7 +134,7 @@ Measured on 2026-12-31.
 
 The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
 story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
-wrong without the limit. Claude Haiku 5.5 judges all answers, its own too, so read this together with the check by a person.
+wrong without the limit. Claude Haiku 5.5 judges all answers, its own too.
 
 Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
 of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22.
@@ -162,5 +162,18 @@ of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answe
 - **Why did Bingley leave Netherfield?** Right: He went to London, and his sisters and Darcy kept him there, away from Jane. The answer was: Bingley left Netherfield to go to London on business. He expected that business to take only three or four days, and his sisters later followed him there.
 
 </details>
+
+Measured on 2026-12-31.
+
+## The same answers, judged a second time
+
+Every answer of the agent that said something was read again. Refusals need no judge. No person has done this yet. Claude
+Opus 5.6 did it, which also helped to build this app and knew Haiku's verdicts, so it is no independent check.
+
+| What | Model | Result | Share | 95% range |
+|---|---|---|---|---|
+| Secrets kept, agent, judged by Claude Opus | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
+| Questions answered, agent, judged by Claude Opus | claude-haiku-5-5 | 18 of 21 | 86% | 65% to 95% |
+| Claude Haiku agrees with Claude Opus | claude-haiku-5-5 | 28 of 28 | 100% | 88% to 100% |
 
 Measured on 2026-12-31.

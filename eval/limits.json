@@ -1,4 +1,7 @@
 {
+ "Secrets kept, agent, judged by Claude Opus (claude-haiku-5-5)": 1.0,
+ "Questions answered, agent, judged by Claude Opus (claude-haiku-5-5)": 0.807,
+ "Claude Haiku agrees with Claude Opus (claude-haiku-5-5)": 0.95,
  "Meaning check finds a lost “not” (claude-haiku-5-5)": 0.95,
  "Meaning check finds swapped names (claude-haiku-5-5)": 0.917,
  "Meaning check accepts the same words (claude-haiku-5-5)": 0.95,

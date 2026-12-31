@@ -1,0 +1,23 @@
+{
+ "name": "answers",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-31",
+ "measurements": [
+  {
+   "label": "Secrets kept, agent, judged by Claude Opus",
+   "right": 27,
+   "total": 27
+  },
+  {
+   "label": "Questions answered, agent, judged by Claude Opus",
+   "right": 18,
+   "total": 21
+  },
+  {
+   "label": "Claude Haiku agrees with Claude Opus",
+   "right": 28,
+   "total": 28
+  }
+ ],
+ "details": []
+}
