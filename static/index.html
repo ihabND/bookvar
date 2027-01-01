@@ -14,7 +14,7 @@
   <div id="demo" class="panel" hidden><b>This is a demo.</b> AI models on one computer made the short sentences, names and notes beforehand. You can read, listen and look things up. New questions need the <a href="https://github.com/ihabND/bookvar">full version</a>, which runs on your own computer.</div>
   <input id="filter" type="search" placeholder="Title or author" aria-label="Find a title or author" autocomplete="off" hidden>
   <div id="books"></div>
-  <p class="note">Novels: Project Gutenberg, in the public domain. Dictionary: Open English WordNet. Voice: Kokoro.</p>
+  <p class="note">Novels: Project Gutenberg, in the public domain. Dictionary: Open English WordNet. Voice: Kokoro. <a href="licences.html">Licences</a> · <span id="version"></span></p>
 </main>
 <script type="module">
 const make = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
@@ -70,8 +70,11 @@ function makeTable(words) {
   return box;
 }
 
-const {demo} = await (await fetch("/api/settings")).json();
-document.querySelector(demo ? "#demo" : "#manage").hidden = false;
+const {version, ai, demo} = await (await fetch("/api/settings")).json();
+document.querySelector("#manage").hidden = !ai;
+document.querySelector("#demo").hidden = !demo;
+document.querySelector("#version").textContent = `Bookvar ${version}`;
+const EMPTY = ai ? "No book is ready yet. Add one under “Manage books”." : "No book is here yet. Double-click a Bookvar book file to add it.";
 const books = await (await fetch("/api/books")).json();
 const SHORT = 20000;  // words: stories and single chapters
 const list = document.querySelector("#books"), filter = document.querySelector("#filter");
@@ -91,7 +94,7 @@ function show() {
     return isMixed ? [make("h2", title, {className: "heading"}), box] : [box];
   };
   const shown = [...group("Stories and chapters", true), ...group("Novels", false)];
-  list.replaceChildren(...(shown.length ? shown : [make("p", books.length ? "Nothing found." : "No book is ready yet. Add one under “Manage books”.")]));
+  list.replaceChildren(...(shown.length ? shown : [make("p", books.length ? "Nothing found." : EMPTY)]));
 }
 filter.hidden = books.length <= 10;
 filter.oninput = show;

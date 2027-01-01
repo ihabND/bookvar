@@ -12,6 +12,7 @@ const settings = {...PRESETS.Easier, ...LOOK, ...JSON.parse(localStorage.getItem
 
 const bookId = new URLSearchParams(location.search).get("book");
 const page = $("#book"), bubble = $("#bubble");
+let app;            // whether there is an AI, and whether this is the public demo
 let book, people, parts;
 let shown = [];     // the parts of the book that are on the page: one, or more when scrolling
 let part, current;  // the part and the number of the paragraph where the reader is
@@ -170,6 +171,7 @@ function showPlace() {
   $(".progress span").style.width = `${percent}%`;
   $("#page").textContent = isPaged() ? `Page ${pageNumber() + 1} of ${pageCount()}` : "";
   for (const box of page.querySelectorAll(".paragraph")) box.classList.toggle("current", Number(box.dataset.number) === current);
+  showSaved();
 }
 
 // Marks the reader's part in the table of contents and above the text.
@@ -322,6 +324,8 @@ function placePopup(place) {
 const isWriting = () => { const box = $("#popup textarea"); return box && box.value !== box.defaultValue; };
 $("#popup").onclick = e => { if (e.target === $("#popup") && !isWriting()) $("#popup").close(); };  // a click next to it
 
+const isWord = text => /^[\p{L}’-]+$/u.test(text);
+
 async function explain({text, number, person, isSelection, place, highlight}) {
   const body = make("div"), add = (tag, content, props) => { const e = make(tag, content, props); body.append(e); return e; };
   $("#popup-title").textContent = person ? nameAt(person.id, number, "usual") : text;
@@ -337,9 +341,9 @@ async function explain({text, number, person, isSelection, place, highlight}) {
   }
   placePopup(place);
 
-  if (!person && /^[\p{L}’-]+$/u.test(text)) await addDictionary(add, text, number);
-  if (person || isSelection) await addStory(add, person?.id || text, number);
-  else add("button", "Who or what is this?", {onclick: e => { e.target.remove(); addStory(add, text, number); }});
+  if (!person && isWord(text)) await addDictionary(add, text, number);
+  if (person || (isSelection && app.ai)) await addStory(add, person?.id || text, number);
+  else if (app.ai) add("button", "Who or what is this?", {onclick: e => { e.target.remove(); addStory(add, text, number); }});
 }
 
 async function addDictionary(add, text, number) {
@@ -521,9 +525,9 @@ function findSelection() {
       const from = node === range.startContainer ? range.startOffset : 0;
       const to = node === range.endContainer ? range.endOffset : node.length;
       if (from === to) continue;
-      const place = [Number(box.dataset.number), node.parentElement.closest(".sentence").index];
-      pieces.push(isWhole(node) ? {place, at: node.at, to: node.to, text: node.data}
-        : {place, at: node.at + from, to: node.at + to, text: node.data.slice(from, to)});
+      const place = [Number(box.dataset.number), node.parentElement.closest(".sentence").index], who = node.parentElement.closest(".who");
+      pieces.push(isWhole(node) ? {place, who, at: node.at, to: node.to, text: node.data}
+        : {place, who, at: node.at + from, to: node.at + to, text: node.data.slice(from, to)});
     }
   }
   while (pieces.length && !pieces[0].text.trim()) pieces.shift();
@@ -536,7 +540,8 @@ function findSelection() {
     const before = pieces[i - 1]?.place ?? place;
     return (place[0] !== before[0] ? "\n" : place[1] !== before[1] ? " " : "") + text;
   }).join("").trim();
-  return {start, end, text, number: start[0], isSelection: true, place: range.getBoundingClientRect()};
+  const person = first.who?.textContent === text ? people[first.who.dataset.id] : undefined;  // the same as a click on the name
+  return {start, end, text, person, number: start[0], isSelection: true, place: range.getBoundingClientRect()};
 }
 
 function makeHighlight({start, end, text}) {
@@ -555,7 +560,7 @@ function showSelection() {
   selected = isDragging || $("#popup").open ? null : findSelection();
   bar.hidden = !selected;
   if (!selected) return;
-  $("#ask").hidden = selected.text.length > 200;
+  $("#ask").hidden = selected.text.length > 200 || !(app.ai || selected.person || isWord(selected.text));
   bar.style.left = `${Math.max(12, Math.min(selected.place.left, innerWidth - bar.offsetWidth - 12))}px`;
   bar.style.top = `${Math.max(12, Math.min(selected.place.bottom + 10, innerHeight - bar.offsetHeight - 12))}px`;
 }
@@ -679,15 +684,16 @@ async function askBook(question, paragraph, note = "") {
     box.append(quote);
   }
   box.append(make("p", "Written by AI from what you have read so far. It can be wrong.", {className: "note"}));
+  if (!app.ai) box.scrollIntoView({block: "start"});  // it could be below a long list of questions
 }
 
 let isAsking = false;
 async function askOne(...asked) {  // one question at a time
   if (isAsking) return;
   isAsking = true;
-  for (const button of $("#questions").querySelectorAll("form button, #examples button")) button.disabled = true;
+  for (const button of $("#questions").querySelectorAll("form button, #saved button")) button.disabled = true;
   await askBook(...asked);
-  for (const button of $("#questions").querySelectorAll("form button, #examples button")) button.disabled = false;
+  for (const button of $("#questions").querySelectorAll("form button, #saved button")) button.disabled = false;
   isAsking = false;
 }
 
@@ -699,15 +705,50 @@ $("#question-form").onsubmit = event => {
   askOne(question, returnTo?.read ?? lastRead());
 };
 
-function showExamples({demo, examples}) {
-  $("#question-form").hidden = demo;
-  $("#examples").hidden = !demo;
-  for (const {question, paragraph} of examples.filter(example => example.book === Number(bookId))) {
-    const button = make("button", question, {onclick: () => askOne(question, paragraph, `Recorded example, asked in ${chapterOf(paragraph)}`)});
-    button.append(make("small", `Tells the story up to ${chapterOf(paragraph)}`));
-    $("#examples").append(button);
-  }
+// Without AI: questions that were answered beforehand. A later one could give something away, so the server leaves it out.
+function makeSaved({question, paragraph}) {
+  const button = make("button", question, {disabled: isAsking, onclick: () => askOne(question, paragraph, `Answered for ${chapterOf(paragraph)}`)});
+  if (app.demo) button.append(make("small", `Tells the story up to ${chapterOf(paragraph)}`));
+  return button;
 }
+
+function makeEarlier(questions) {
+  const box = make("details", "", {open: !!$("#saved details")?.open});
+  box.append(make("summary", "Earlier questions"));
+  let chapter;
+  for (const saved of questions) {
+    if (chapter !== chapterOf(saved.paragraph)) box.append(make("h3", chapter = chapterOf(saved.paragraph)));
+    box.append(makeSaved(saved));
+  }
+  return box;
+}
+
+let savedUntil;  // the last paragraph read for which the questions were asked from the server
+async function showSaved() {
+  if (app.ai || $("#questions").hidden) return;
+  const read = returnTo?.read ?? lastRead();
+  if (read === savedUntil) return;
+  savedUntil = read;
+  const {questions, next} = await getJson(`/api/books/${bookId}/questions?read=${read}`);
+  if (read !== savedUntil) return;  // the reader has moved on, and a newer reply follows
+  const list = $("#saved-list"), key = JSON.stringify([questions, next]);
+  if (list.dataset.key === key) return;  // new buttons would take the focus away
+  list.dataset.key = key;
+  const first = app.demo ? questions : questions.slice(0, 3), earlier = questions.slice(first.length);
+  list.replaceChildren(...first.map(makeSaved));
+  if (earlier.length) list.append(makeEarlier(earlier));
+  if (!questions.length) list.append(make("p", next === null ? "This book has no questions." : `The first question appears in ${chapterOf(next)}.`));
+}
+
+function adaptToMode() {
+  $("#question-form").hidden = !app.ai;
+  $("#saved").hidden = app.ai;
+  if (app.ai) return;
+  $("#ask").textContent = "Look up";
+  if (app.demo) $("#saved-about").textContent = "These questions were answered beforehand. New ones need the full version, which runs on your own computer.";
+  else $("#notes-place").textContent = "Saved on this computer. Updates keep them.";
+}
+
 $("#question").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("#question-form").requestSubmit(); }
 });
@@ -791,7 +832,7 @@ function openPanel(name, open) {
 }
 for (const name of PANELS) $(`#toggle-${name}`).onclick = () => {
   openPanel(name, $(`#${name}`).hidden);
-  if (name === "questions" && !$("#questions").hidden) $("#question").focus();
+  if (name === "questions" && !$("#questions").hidden) app.ai ? $("#question").focus() : showSaved();
   if (!isNarrow()) localStorage.setItem("sidebar", document.documentElement.dataset.sidebar);
 };
 for (const name of PANELS.slice(1)) $(`#close-${name}`).onclick = () => { openPanel(name, false); $(`#toggle-${name}`).focus(); };
@@ -846,6 +887,7 @@ function fillChapters() {
 }
 
 try {
+  app = await getJson("/api/settings");
   book = await getJson(`/api/books/${bookId}`);
   document.title = book.title;
   people = Object.fromEntries(book.characters.map(c => [c.id, c]));
@@ -854,7 +896,7 @@ try {
   $("#book-author").textContent = book.author;
   fillChapters();
   showNotes();
-  showExamples(await getJson("/api/settings"));
+  adaptToMode();
   openPanel("sidebar", !isNarrow() && localStorage.getItem("sidebar") !== "closed");
   showSettings();
   applyLook();
