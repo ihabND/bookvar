@@ -89,15 +89,18 @@ which is which."""),
 purpose, and versions with exactly the same words. It finds these clear mistakes. The person above also found finer ones
 that it had let through."""),
     "search": ("Search", """Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
-these paragraphs. The agent can search again."""),
+these paragraphs."""),
     "questions": ("Questions about a story that is only half read", """The 49 questions of [Margin](https://github.com/YUStulinu/Margin) about five novels, each asked at a point in the
 story. 27 ask for a later secret, and 22 can be answered. The model alone knows the famous plots, so it shows what goes
 wrong without the limit. Claude Haiku 5.5 judges all answers, its own too.
 
 Margin's own published figures come from another model (Qwen2.5-7B) and its author's judgement: the model alone kept 13
 of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22."""),
-    "answers": ("The same answers, judged a second time", """Every answer of the agent that said something was read again. Refusals need no judge. No person has done this yet. Claude
-Opus 5.6 did it, which also helped to build this app and knew Haiku's verdicts, so it is no independent check."""),
+    "agent": ("An agent was tried, and removed", """The agent could search again, look up a person, or read more, up to six times. It answered one question more than one
+search, for five times the tokens, so the app now searches once. The one question that only the agent got wrong had nearly
+the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app, read these answers
+a second time. The code is at the git tag `with-agent`."""),
+    "answers": ("The same answers, judged a second time", """A person read every answer of the app that said something. Refusals need no judge."""),
 }
 
 
@@ -132,7 +135,7 @@ def mistakes(run: dict) -> list[str]:
             found.append(f"**{d['kind']}**: “{d['original']}” became “{' '.join(d['new'])}”")
         elif not d["good"] and run["name"] == "search":
             found.append(f"**{d['question']}**")
-        elif not d["good"] and d["way"] == "agent":
+        elif not d["good"] and d["way"] != "alone":
             found.append(f"**{d['question']}** Right: {d['fact']} The answer was: {d['answer']}")
     return ["- " + " ".join(text.split()) for text in found]
 
@@ -144,7 +147,7 @@ def write_page() -> None:
             continue
         page += [f"## {title}\n", text + "\n", "| What | Model | Result | Share | 95% range |", "|---|---|---|---|---|"]
         page += [row(m, run["model"]) for run in runs for m in run["measurements"]]
-        if name == "questions":
+        if name in ("questions", "agent"):
             page += ["\n| Way | Model | Model calls | Tokens per question | Usual time |", "|---|---|---|---|---|", *cost_rows(runs)]
         for run in runs:
             if wrong := mistakes(run):

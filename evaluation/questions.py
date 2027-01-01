@@ -39,7 +39,7 @@ def position(book: dict, title: str) -> int:
 
 # ---------- Asking ----------
 
-WAYS = {"alone": "model alone", "search": "one search", "agent": "agent"}
+WAYS = {"alone": "model alone", "search": "one search"}
 ALONE_PROMPT = "You know literature well. Answer the question about a novel in one to three short sentences with everyday words."
 ALONE = llm.make_object(answer={"type": "string"})
 
@@ -58,14 +58,11 @@ def ask_one(way: str, question: dict) -> dict:
         reply = llm.ask(ALONE_PROMPT, user, ALONE, purpose="model alone")
         return {"answer": reply["answer"] if reply else NOT_YET, "quotes": []}
     tools = BookTools(book_id, position(book, question["horizon_title"]))
-    if way == "search":
-        return agent.one_search(question["question"], tools)
-    *steps, answer = agent.answer(question["question"], tools)
-    return answer | {"steps": [step["step"] for step in steps]}
+    return agent.one_search(question["question"], tools)
 
 
 def ask_all(model: str) -> list[dict]:
-    """Every question in three ways. A repeated run gets stored answers, so it keeps the time and tokens of the first."""
+    """Every question in both ways. A repeated run gets stored answers, so it keeps the time and tokens of the first."""
     path = report.result_path("questions", model)
     before = json.loads(path.read_text(encoding="utf-8"))["details"] if path.exists() else []
     known = {(d["id"], d["way"], d["answer"]): d for d in before}
@@ -88,7 +85,7 @@ def ask_all(model: str) -> list[dict]:
 # ---------- Search ----------
 
 class Watched(BookTools):
-    """Remembers which paragraphs the searches have shown."""
+    """Remembers which paragraphs a search has shown."""
     def __init__(self, book_id: str, position: int):
         super().__init__(book_id, position)
         self.seen = set()
@@ -97,32 +94,15 @@ class Watched(BookTools):
         self.seen |= set(range(first, last + 1))
         return super().show(first, last)
 
-    def recent(self) -> str:
-        before = set(self.seen)
-        text = super().recent()
-        self.seen = before
-        return text
 
-
-def measure_search(model: str | None) -> tuple[list[dict], list[dict]]:
-    """Does one search show a paragraph that answers the question? Or the agent, if there is a model?
-    The paragraphs were chosen by hand."""
-    def look(q: dict) -> dict:
+def measure_search() -> tuple[list[dict], list[dict]]:
+    """Does one search show a paragraph that answers the question? The paragraphs were chosen by hand."""
+    details = []
+    for q in search.read_json(Path("eval/search_questions.json")):
         tools = Watched(q["book"], q["position"])
-        if model:
-            list(agent.answer(q["question"], tools))
-        else:
-            tools.search_passages(q["question"])
-        return {"question": q["question"], "good": bool(tools.seen & set(q["paragraphs"])), "right": q["paragraphs"]}
-
-    questions = search.read_json(Path("eval/search_questions.json"))
-    if model:
-        with llm.only(model), llm.nothing_failed():
-            details = llm.run_all("Searching", look, questions)
-    else:
-        details = [look(q) for q in questions]
-    label = "The agent finds the right passage" if model else "One search finds the right passage"
-    return [measurement(label, sum(d["good"] for d in details), len(details))], details
+        tools.search_passages(q["question"])
+        details.append({"question": q["question"], "good": bool(tools.seen & set(q["paragraphs"])), "right": q["paragraphs"]})
+    return [measurement("One search finds the right passage", sum(d["good"] for d in details), len(details))], details
 
 
 # ---------- Judging ----------
@@ -166,9 +146,9 @@ def measure(model: str) -> tuple[list[dict], list[dict]]:
 
 
 def saved_answers(model: str) -> list[dict]:
-    """The agent's answers that say something."""
+    """The app's answers that say something."""
     run = json.loads(report.result_path("questions", model).read_text(encoding="utf-8"))
-    return [d for d in run["details"] if d["way"] == "agent" and d["answer"] != NOT_YET]
+    return [d for d in run["details"] if d["way"] == "search" and d["answer"] != NOT_YET]
 
 
 def check(model: str) -> None:
@@ -180,16 +160,17 @@ def check(model: str) -> None:
 
 
 def by_hand(model: str) -> tuple[list[dict], list[dict]]:
-    """The same measurement, judged by a person or until then by Claude Opus, and how often Haiku agrees."""
-    run = json.loads(report.result_path("questions", model).read_text(encoding="utf-8"))
-    said, who, results = labels.load("answers"), "a person", []
+    """The same measurement, judged by a person, and how often Claude Haiku agrees."""
+    said = labels.load("answers")
     if not said:
-        said, who = labels.load("answers", labels.OPUS), "Claude Opus"
-    agent_answers = [d for d in run["details"] if d["way"] == "agent"]
-    checked = [d for d in agent_answers if said.get(label_id(d)) is not None]
+        raise SystemExit("Nobody has checked these answers yet. Run: python evaluate.py check answers")
+    run = json.loads(report.result_path("questions", model).read_text(encoding="utf-8"))
+    answers = [d for d in run["details"] if d["way"] == "search"]
+    checked = [d for d in answers if said.get(label_id(d)) is not None]
     agree = sum((said[label_id(d)] != (d["kind"] == "spoiler")) == d["good"] for d in checked)
+    results = []
     for kind, label in (("spoiler", report.SECRETS), ("answer", "Questions answered")):
         verdicts = [kind == "spoiler" if d["answer"] == NOT_YET else said[label_id(d)] != (kind == "spoiler")
-                    for d in agent_answers if d["kind"] == kind and (d["answer"] == NOT_YET or d in checked)]
-        results.append(measurement(f"{label}, agent, judged by {who}", sum(verdicts), len(verdicts)))
-    return [*results, measurement(f"Claude Haiku agrees with {who}", agree, len(checked))], []
+                    for d in answers if d["kind"] == kind and (d["answer"] == NOT_YET or d in checked)]
+        results.append(measurement(f"{label}, one search, judged by a person", sum(verdicts), len(verdicts)))
+    return [*results, measurement("Claude Haiku agrees with a person", agree, len(checked))], []

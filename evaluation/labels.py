@@ -4,16 +4,14 @@ import textwrap
 from pathlib import Path
 
 PATH = Path("eval/labels.jsonl")
-OPUS = Path("eval/labels_opus.jsonl")  # what Claude Opus said, until a person has checked the same
 ANSWERS = {"y": True, "n": False, "?": None}
 
 
-def load(name: str, path: Path | None = None) -> dict[str, bool | None]:
+def load(name: str) -> dict[str, bool | None]:
     """{id: label}; None means unsure."""
-    path = path or PATH
-    if not path.exists():
+    if not PATH.exists():
         return {}
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in PATH.read_text(encoding="utf-8").splitlines()]
     return {row["id"]: row["label"] for row in rows if row["set"] == name}
 
 

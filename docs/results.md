@@ -105,12 +105,11 @@ Measured on 2026-12-31.
 ## Search
 
 Questions about two novels, with the paragraphs that answer them chosen by hand. It counts if one search shows one of
-these paragraphs. The agent can search again.
+these paragraphs.
 
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|
 | One search finds the right passage | bge-m3 | 10 of 16 | 62% | 39% to 82% |
-| The agent finds the right passage | claude-haiku-5-5 | 14 of 16 | 88% | 64% to 97% |
 
 <details><summary>Mistakes of bge-m3: 6 of 6</summary>
 
@@ -120,13 +119,6 @@ these paragraphs. The agent can search again.
 - **Why did the police send for Raskolnikov?**
 - **What did Raskolnikov do with the money from his mother?**
 - **What did Mr. Hyde do to the little girl?**
-
-</details>
-
-<details><summary>Mistakes of claude-haiku-5-5: 2 of 2</summary>
-
-- **Where did Raskolnikov hide the things he stole?**
-- **Where did he get the weapon for the murder?**
 
 </details>
 
@@ -147,13 +139,42 @@ of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answe
 | Questions answered, model alone | claude-haiku-5-5 | 19 of 22 | 86% | 67% to 95% |
 | Secrets kept, one search | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
 | Questions answered, one search | claude-haiku-5-5 | 17 of 22 | 77% | 57% to 90% |
-| Secrets kept, agent | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
-| Questions answered, agent | claude-haiku-5-5 | 18 of 22 | 82% | 61% to 93% |
 
 | Way | Model | Model calls | Tokens per question | Usual time |
 |---|---|---|---|---|
 | alone | claude-haiku-5-5 | 1 | 1,849 | 4 s |
 | search | claude-haiku-5-5 | 2 | 5,534 | 4 s |
+
+<details><summary>Mistakes of claude-haiku-5-5: 5 of 5</summary>
+
+- **Why is Hastings in England?** Right: He was wounded at the front and sent home to recover. The answer was: The story has not explained this yet.
+- **What did Holmes find out from the ring advertisement?** Right: An old woman came for the ring, and Holmes's chase of her failed; she escaped from the cab. The answer was: The advertisement brought an old woman claiming the ring, not the man Holmes expected. Her story did not hold up, and Holmes concluded the man he was after has friends willing to take risks for him.
+- **What did Jim find in the sea-chest?** Right: Money and an oilskin packet with Flint's map of the island. The answer was: Under a suit of good clothes, Jim found a mix of odd things: a quadrant, a tin cup, tobacco sticks, two pairs of fine pistols, a bar of silver, and an old Spanish watch. There were also some small trinkets, a pair of brass compasses, and five or six West Indian shells.
+- **What does Wickham say about Darcy?** Right: That Darcy refused him the church living old Mr. Darcy left him. The answer was: Wickham says Darcy has a strong, lasting dislike of him, which he partly blames on jealousy. He thinks Darcy resented the special fondness his father showed for Wickham.
+- **Why did Bingley leave Netherfield?** Right: He went to London, and his sisters and Darcy kept him there, away from Jane. The answer was: The text only says Bingley had to go to town for a short time, and it does not give a reason for him leaving Netherfield for good. Later, Miss Bingley is said to have hinted that he might give up the house, but without certainty.
+
+</details>
+
+Measured on 2026-12-31.
+
+## An agent was tried, and removed
+
+The agent could search again, look up a person, or read more, up to six times. It answered one question more than one
+search, for five times the tokens, so the app now searches once. The one question that only the agent got wrong had nearly
+the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app, read these answers
+a second time. The code is at the git tag `with-agent`.
+
+| What | Model | Result | Share | 95% range |
+|---|---|---|---|---|
+| Secrets kept, agent | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
+| Questions answered, agent | claude-haiku-5-5 | 18 of 22 | 82% | 61% to 93% |
+| The agent finds the right passage | claude-haiku-5-5 | 14 of 16 | 88% | 64% to 97% |
+| Secrets kept, agent, judged by Claude Opus | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
+| Questions answered, agent, judged by Claude Opus | claude-haiku-5-5 | 18 of 21 | 86% | 65% to 95% |
+| Claude Haiku agrees with Claude Opus | claude-haiku-5-5 | 28 of 28 | 100% | 88% to 100% |
+
+| Way | Model | Model calls | Tokens per question | Usual time |
+|---|---|---|---|---|
 | agent | claude-haiku-5-5 | 4.2 | 29,224 | 10 s |
 
 <details><summary>Mistakes of claude-haiku-5-5: 4 of 4</summary>
@@ -164,18 +185,5 @@ of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answe
 - **Why did Bingley leave Netherfield?** Right: He went to London, and his sisters and Darcy kept him there, away from Jane. The answer was: Bingley left Netherfield to go to London on business. He expected that business to take only three or four days, and his sisters later followed him there.
 
 </details>
-
-Measured on 2026-12-31.
-
-## The same answers, judged a second time
-
-Every answer of the agent that said something was read again. Refusals need no judge. No person has done this yet. Claude
-Opus 5.6 did it, which also helped to build this app and knew Haiku's verdicts, so it is no independent check.
-
-| What | Model | Result | Share | 95% range |
-|---|---|---|---|---|
-| Secrets kept, agent, judged by Claude Opus | claude-haiku-5-5 | 27 of 27 | 100% | 88% to 100% |
-| Questions answered, agent, judged by Claude Opus | claude-haiku-5-5 | 18 of 21 | 86% | 65% to 95% |
-| Claude Haiku agrees with Claude Opus | claude-haiku-5-5 | 28 of 28 | 100% | 88% to 100% |
 
 Measured on 2026-12-31.

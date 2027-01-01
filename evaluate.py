@@ -9,9 +9,8 @@ python evaluate.py check repaired          the same for 15 sentences that a new 
 python evaluate.py repaired                counts your answers
 python evaluate.py meaning --model NAME    tests this model's own meaning check with sentences broken on purpose
 python evaluate.py search                  asks 16 questions, and checks if one search finds the right passage
-python evaluate.py search --model NAME     the same for the agent, which can search again
-python evaluate.py questions               asks 49 questions about five novels in three ways, and lets Claude Haiku judge
-python evaluate.py check answers           shows you the agent's answers, and saves what you say
+python evaluate.py questions               asks 49 questions about five novels in two ways, and lets Claude Haiku judge
+python evaluate.py check answers           shows you the app's answers, and saves what you say
 python evaluate.py answers                 counts your answers, and compares them with the judging model
 python evaluate.py report                  writes docs/results.md from the saved results
 python evaluate.py limits                  fails if a saved result is worse than its limit in eval/limits.json
@@ -100,7 +99,7 @@ def main() -> None:
     elif args.what in ("meaning", "repaired"):
         report.save(args.what, "as prepared", *meaning.by_hand(args.what))
     elif args.what == "search":
-        report.save("search", args.model or llm.EMBEDDING_MODEL, *questions.measure_search(args.model))
+        report.save("search", llm.EMBEDDING_MODEL, *questions.measure_search())
     elif args.what == "questions":
         report.save("questions", args.model or llm.CLAUDE_MODEL, *questions.measure(args.model or llm.CLAUDE_MODEL))
     elif args.what == "answers":
