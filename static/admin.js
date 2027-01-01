@@ -116,11 +116,25 @@ function makeCard(book, index) {
   const add = (text, onclick, className = "") => actions.append(make("button", text, {onclick, className, ariaLabel: `${text}: ${book.title}`}));
   if (main) add(main, () => prepare(book.id, !book.has_characters), "primary");
   if (book.readable) actions.append(make("a", "Read", {href: `reader.html?book=${book.id}`, className: "button"}));
+  if (book.readable && !isBusy) add("Export book file", event => act(() => exportBook(book, event.target)));
   if (book.has_characters && !isBusy) add("Characters", () => act(() => editCharacters(book)));
   if (isBusy) add("Stop", () => act(() => call("POST", `books/${book.id}/stop`)));
   else add("Delete", () => askToDelete(book));
   card.append(status, actions);
   return card;
+}
+
+// A file with which other people can read the book without AI.
+async function exportBook(book, button) {
+  button.disabled = true;
+  button.textContent = "Exporting… a long novel takes a minute";
+  const response = await fetch(`/api/admin/books/${book.id}/export`, {method: "POST"});
+  if (!response.ok) throw new Error((await response.json()).detail);
+  const url = URL.createObjectURL(await response.blob());
+  make("a", "", {href: url, download: `${book.title.replace(/[\\/:*?"<>|]/g, "")}.bookvar`}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  button.disabled = false;
+  button.textContent = "Export book file";
 }
 
 function update(card, book) {

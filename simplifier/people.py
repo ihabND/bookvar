@@ -272,3 +272,10 @@ def resolve(passage: dict, paragraphs: list[dict], first_named: dict, think: boo
             paragraphs[number]["speaker"] = character
     for number in {q[0] for q in passage["questions"]}:
         paragraphs[number]["marks"][passage["version"]].sort()
+
+
+def people_in(book: dict, first: int, last: int) -> set[str]:
+    """Everybody whom the reader can click on in this part, also behind "he" and "she"."""
+    paragraphs = book["paragraphs"][first:last + 1]
+    marks = [mark for p in paragraphs for version in p["marks"].values() for mark in version]
+    return ({mark[3] for mark in marks} | {p["speaker"] for p in paragraphs}) - {None}

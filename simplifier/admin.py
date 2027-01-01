@@ -7,22 +7,26 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import unicodedata
 import urllib.request
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
-from simplifier import search
+from simplifier import export, llm, search
 from simplifier.clean import build_own_text
+from simplifier.export import OWN_TEXTS
 
 CATALOG_URL = "https://gutenberg.pglaf.org/cache/epub/feeds/pg_catalog.csv.gz"
 STEPS = ["Short sentences", "Modern words", "Who is meant", "Summaries", "Character notes"]
-OWN_TEXTS = 1_000_000  # texts that the admin has pasted get numbers above this, Gutenberg is far below
 LEAST_WORDS, MOST_WORDS, MOST_CHARACTERS = 50, 50_000, 500_000
 PROGRESS = re.compile(rf"({'|'.join(STEPS)}): (\d+) of (\d+)")
 
@@ -242,6 +246,19 @@ def delete(number: int) -> dict:
         shutil.rmtree(search.DATA / str(number))
         forget_books()
     return {}
+
+
+@router.post("/books/{number}/export")
+def export_book(number: int) -> FileResponse:
+    """A book file for people without AI. The answer says why if the book isn't ready for that."""
+    refuse_if_busy(number)
+    folder = Path(tempfile.mkdtemp())
+    try:
+        path = export.make(str(number), folder)
+    except (export.NotReady, llm.NotAvailable) as problem:
+        shutil.rmtree(folder)
+        raise HTTPException(409, str(problem)) from None
+    return FileResponse(path, filename=path.name, background=BackgroundTask(shutil.rmtree, folder))
 
 
 # ---------- Characters ----------
