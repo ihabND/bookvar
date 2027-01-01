@@ -98,6 +98,11 @@ def speakers(book: dict, characters: list[dict], last: int | None = None) -> tup
 
 # ---------- He and she ----------
 
+def named(paragraph: dict) -> list[list]:
+    """The marks that give a name. Hints such as "the maid" can't be compared with the labels."""
+    return [mark for mark in paragraph["marks"]["original"] if mark[4] != "unnamed"]
+
+
 def labelled_pronouns(book_id: str) -> list[tuple[str, str | None]]:
     """(word, person) for every he and she of the sample, in order."""
     where, person = {}, {}
@@ -117,7 +122,7 @@ def our_pronouns(book: dict, limit: int) -> list[tuple[str, str | None, int, str
     result = []
     for number, paragraph in enumerate(book["paragraphs"]):
         for index, sentence in enumerate(paragraph["original"]):
-            marks = {(m[1], m[2]): m[3] for m in paragraph["marks"]["original"] if m[0] == index}
+            marks = {(m[1], m[2]): m[3] for m in named(paragraph) if m[0] == index}
             for match in re.finditer(PRONOUN, sentence, re.I):
                 shown = sentence[max(0, match.start() - 80):match.start()] + f"[{match[0]}]" + sentence[match.end():][:60]
                 result.append((match[0].lower(), marks.get(match.span()), number, shown))
@@ -164,7 +169,7 @@ def early_names(book: dict, characters: list[dict]) -> tuple[list[dict], list[di
     seen, fine, total, details = set(), 0, 0, []
     for number, paragraph in enumerate(book["paragraphs"]):
         seen |= set(re.findall(r"\w+", " ".join(paragraph["original"])))
-        for person in {m[3] for m in paragraph["marks"]["original"]} | {paragraph["speaker"]} - {None}:
+        for person in {m[3] for m in named(paragraph)} | {paragraph["speaker"]} - {None}:
             shown = next((name for start, name in reversed(names[person]) if start <= number), "")
             early = [w for w in re.findall(r"\w+", shown) if w[0].isupper() and w not in seen]
             total += 1

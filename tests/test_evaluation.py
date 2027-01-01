@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from evaluation import labels, meaning, questions, report
+from evaluation import labels, meaning, people, questions, report
 from evaluation.meaning import break_sentences
 from evaluation.report import interval, percent, show_range
 from simplifier import llm
@@ -19,6 +19,16 @@ def test_a_share_is_never_rounded_to_all_or_nothing():
     assert [percent(*p) for p in ((1043, 1046), (1, 1000), (5, 5), (0, 27), (76, 78))] == [
         "over 99%", "under 1%", "100%", "0%", "97%"]
     assert [show_range(*p) for p in ((1046, 1046), (77, 78), (0, 5000))] == ["99% to 100%", "93% to 99%", "0% to 1%"]
+
+
+def test_hints_without_a_name_are_not_compared_with_the_labels():
+    marks = [[0, 0, 2, "c1", "pronoun"], [0, 13, 16, "the maid", "unnamed"]]
+    book = {"title": "B", "paragraphs": [{"original": ["He and then her."], "marks": {"original": marks}, "speaker": None},
+                                         {"original": ["Tom saw the maid."], "marks": {"original": []}, "speaker": None}]}
+    book["paragraphs"].reverse()
+    found, wrong = people.early_names(book, [{"id": "c1", "name": "Tom", "full_name": "Tom", "forms": ["Tom"]}])
+    assert (found[0]["right"], found[0]["total"], wrong) == (1, 1, [])
+    assert [(word, person) for word, person, *_ in people.our_pronouns(book, 9)] == [("he", "c1"), ("her", None)]
 
 
 def test_only_one_model_is_used(tmp_path, monkeypatch):
