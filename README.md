@@ -11,13 +11,6 @@ or "she" is. They can click a word for its meaning, have the book read aloud, an
 so far. They can highlight passages in four colours and add notes, which stay in their own browser. The original text is
 always one click away.
 
-## Why I built this
-
-I'm a writer as well as a programmer, and some of my prose is
-[published online](https://binku.rs/ihab-novalic-proza/) in my native language. Two wishes led to this project. I wanted
-everyone to be able to read the classics, even when long sentences and old words get in the way. And I wanted to
-experiment, as a writer and a programmer, with how literature can be changed and shaped.
-
 ## Results
 
 | What was measured | Result | 95% range |
@@ -121,6 +114,11 @@ This question was answered by the free local model, which is much slower than Cl
 
 [docs/setup.md](docs/setup.md) explains how to set it up, prepare books, use the tools in Claude Code, see the traces,
 and run it with Docker. A template for AWS Lambda is included, but it has not been used yet.
+
+## Why I built it
+
+I wanted more people to be able to read the classics, and I wanted to experiment with how literature can be changed and
+shaped. I also write prose myself; [here is one of my stories](https://binku.rs/ihab-novalic-proza/), in my native language.
 
 ## Credits
 
