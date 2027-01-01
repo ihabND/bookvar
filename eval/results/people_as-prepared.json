@@ -1,12 +1,12 @@
 {
  "name": "people",
  "model": "as prepared",
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "measurements": [
   {
    "label": "Hints that show only what the book has said, Alice's Adventures in Wonderland",
-   "right": 1046,
-   "total": 1046
+   "right": 1047,
+   "total": 1047
   },
   {
    "label": "Added speakers that are right, Alice's Adventures in Wonderland",
@@ -40,13 +40,13 @@
   },
   {
    "label": "Hints that show only what the book has said, Crime and Punishment",
-   "right": 6277,
-   "total": 6277
+   "right": 6216,
+   "total": 6216
   },
   {
    "label": "Hints that show only what the book has said, A Portrait of the Artist as a Young Man",
-   "right": 2374,
-   "total": 2374
+   "right": 2329,
+   "total": 2329
   },
   {
    "label": "He and she with the right name, A Portrait of the Artist as a Young Man",

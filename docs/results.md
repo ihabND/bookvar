@@ -13,15 +13,15 @@ Ten of the added speakers in *Alice* are not in PDNC, because they stand at vers
 
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|
-| Hints that show only what the book has said, Alice's Adventures in Wonderland | as prepared | 1,046 of 1,046 | 100% | 99% to 100% |
+| Hints that show only what the book has said, Alice's Adventures in Wonderland | as prepared | 1,047 of 1,047 | 100% | 99% to 100% |
 | Added speakers that are right, Alice's Adventures in Wonderland | as prepared | 32 of 32 | 100% | 89% to 100% |
 | Added speakers where PDNC has speech, Alice's Adventures in Wonderland | as prepared | 32 of 42 | 76% | 61% to 87% |
 | Speech without a named speaker that gets one, Alice's Adventures in Wonderland | as prepared | 5 of 7 | 71% | 36% to 92% |
 | He and she with the right name, Alice's Adventures in Wonderland | as prepared | 77 of 79 | 97% | 91% to 99% |
 | He and she that get a name, Alice's Adventures in Wonderland | as prepared | 78 of 78 | 100% | 95% to 100% |
 | Hints that show only what the book has said, The strange case of Dr. Jekyll and Mr. Hyde | as prepared | 538 of 538 | 100% | 99% to 100% |
-| Hints that show only what the book has said, Crime and Punishment | as prepared | 6,277 of 6,277 | 100% | 99% to 100% |
-| Hints that show only what the book has said, A Portrait of the Artist as a Young Man | as prepared | 2,374 of 2,374 | 100% | 99% to 100% |
+| Hints that show only what the book has said, Crime and Punishment | as prepared | 6,216 of 6,216 | 100% | 99% to 100% |
+| Hints that show only what the book has said, A Portrait of the Artist as a Young Man | as prepared | 2,329 of 2,329 | 100% | 99% to 100% |
 | He and she with the right name, A Portrait of the Artist as a Young Man | as prepared | 88 of 97 | 91% | 83% to 95% |
 | He and she that get a name, A Portrait of the Artist as a Young Man | as prepared | 97 of 129 | 75% | 67% to 82% |
 
@@ -51,7 +51,7 @@ Ten of the added speakers in *Alice* are not in PDNC, because they stand at vers
 
 </details>
 
-Measured on 2026-12-31.
+Measured on 2027-01-01.
 
 ## Do short sentences keep the meaning?
 
