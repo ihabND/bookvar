@@ -7,6 +7,7 @@ from threading import Lock
 
 import soundfile
 from kokoro_onnx import Kokoro
+from phonemizer.backend.espeak.api import EspeakAPI
 
 from simplifier import settings
 
@@ -15,8 +16,23 @@ MOST_FILES = 200 if settings.NO_AI else None  # the demo has little space, and r
 lock = Lock()
 
 
+def use_simple_path() -> None:
+    """eSpeak, which the voice needs, can't read a folder such as C:\\Users\\Čedomir and then ends the whole program.
+    From the folder of the program, its data has a short and simple path."""
+    usual = EspeakAPI._data_path_argument
+
+    def argument(data_path, version, tempdir=None) -> bytes:
+        path, here = Path(data_path).resolve(), Path.cwd().resolve()
+        if (path / "phontab").exists() and path.is_relative_to(here) and path != here:
+            return str(path.relative_to(here)).encode()
+        return usual(data_path, version, tempdir)
+
+    EspeakAPI._data_path_argument = staticmethod(argument)
+
+
 @lru_cache(maxsize=1)
 def load_voices() -> Kokoro:
+    use_simple_path()
     return Kokoro("models/kokoro-v1.0.int8.onnx", "models/voices-v1.0.bin")
 
 

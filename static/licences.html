@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licences – Bookvar</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.ico">
+<script>document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("reader-settings") || "{}").theme || "cream";</script>
+</head>
+<body class="library">
+<main id="licences">
+  <div class="top"><h1>Licences</h1><a href="index.html" class="button">Your books</a></div>
+  <p>Bookvar is free and open. Its own code is under the MIT licence, and you can find it at
+    <a href="https://github.com/ihabND/bookvar">github.com/ihabND/bookvar</a>.</p>
+  <p>The Windows version contains eSpeak NG and phonemizer for the voice. They are under the GPL 3, so the Windows version
+    as a whole follows the GPL 3 too. You may use, share and change it. The source code of each version is at the
+    address above, under the same version number. The full text of every licence is in the folder “licences” next to the program.</p>
+
+  <h2 class="heading">Books, words and voice</h2>
+  <table>
+    <tr><th scope="col">Part</th><th scope="col">Licence</th></tr>
+    <tr><td><a href="https://www.gutenberg.org">The novels, from Project Gutenberg</a></td><td>Public domain. The short sentences and notes were made with AI</td></tr>
+    <tr><td><a href="https://en-word.net">Open English WordNet</a></td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+    <tr><td><a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords by Hermit Dave</a></td><td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Bookvar uses it to find hard words</td></tr>
+    <tr><td><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro, the voice</a></td><td>Apache 2.0</td></tr>
+    <tr><td><a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG, which tells the voice how words sound</a></td><td>GPL 3</td></tr>
+    <tr><td><a href="https://github.com/libsndfile/libsndfile">libsndfile, which saves the sound</a></td><td>LGPL 2.1</td></tr>
+    <tr><td><a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible</a></td><td>SIL Open Font License</td></tr>
+    <tr><td><a href="https://www.lexend.com">Lexend</a></td><td>SIL Open Font License</td></tr>
+    <tr><td><a href="https://opendyslexic.org">OpenDyslexic</a></td><td>SIL Open Font License</td></tr>
+  </table>
+
+  <h2 class="heading">Programs inside the Windows version</h2>
+  <table>
+    <tr><th scope="col">Part</th><th scope="col">Licence</th></tr>
+    <tr><td><a href="https://www.python.org">Python</a></td><td>PSF 2.0</td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist">Microsoft Visual C++ runtime</a></td><td>Microsoft’s terms. It may be passed on with programs</td></tr>
+    <tr><td><a href="https://github.com/fastapi/annotated-doc">annotated-doc</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/annotated-types/annotated-types">annotated-types</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/agronholm/anyio">anyio</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/python-attrs/attrs">attrs</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/certifi/python-certifi">certifi</a></td><td>MPL 2.0</td></tr>
+    <tr><td><a href="https://github.com/python-cffi/cffi">cffi</a></td><td>MIT-0</td></tr>
+    <tr><td><a href="https://github.com/pallets/click/">click</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/cloudpipe/cloudpickle">cloudpickle</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/fphammerle/python-dlinfo">dlinfo</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/thewh1teagle/espeakng-loader">espeakng-loader</a></td><td>GPL 3 (contains eSpeak NG)</td></tr>
+    <tr><td><a href="https://github.com/fastapi/fastapi">fastapi</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/google/flatbuffers">flatbuffers</a></td><td>Apache 2.0</td></tr>
+    <tr><td><a href="https://github.com/python-hyper/h11">h11</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/encode/httpcore">httpcore</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/encode/httpx">httpx</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/kjd/idna">idna</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/joblib/joblib">joblib</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/thewh1teagle/kokoro-onnx">kokoro-onnx</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/numpy/numpy">numpy</a></td><td>BSD 3-Clause, and others for its parts</td></tr>
+    <tr><td><a href="https://github.com/ollama/ollama-python">ollama</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://onnxruntime.ai">onnxruntime</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/open-telemetry/opentelemetry-python">opentelemetry-api</a></td><td>Apache 2.0</td></tr>
+    <tr><td><a href="https://github.com/pypa/packaging">packaging</a></td><td>Apache 2.0 or BSD 2-Clause</td></tr>
+    <tr><td><a href="https://github.com/bootphon/phonemizer">phonemizer</a></td><td>GPL 3</td></tr>
+    <tr><td><a href="https://developers.google.com/protocol-buffers/">protobuf</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/eliben/pycparser">pycparser</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/pydantic/pydantic">pydantic</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/pydantic/pydantic/tree/main/pydantic-core">pydantic-core</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/bastibe/python-soundfile">soundfile</a></td><td>BSD 3-Clause (contains libsndfile, LGPL 2.1)</td></tr>
+    <tr><td><a href="https://github.com/Kludex/starlette">starlette</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/python/typing_extensions">typing-extensions</a></td><td>PSF 2.0</td></tr>
+    <tr><td><a href="https://github.com/pydantic/typing-inspection">typing-inspection</a></td><td>MIT</td></tr>
+    <tr><td><a href="https://github.com/Kludex/uvicorn">uvicorn</a></td><td>BSD 3-Clause</td></tr>
+    <tr><td><a href="https://github.com/goodmami/wn">wn</a></td><td>MIT</td></tr>
+  </table>
+</main>
+</body>
+</html>
