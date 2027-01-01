@@ -2,6 +2,7 @@
 import json
 import re
 import shutil
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -12,6 +13,7 @@ FORMAT = 1  # a higher number means that this version can't read the file
 NAMES = {"info.json", "book.json", "characters.json", "notes.json", "questions.json"}
 MOST_BYTES = 50_000_000  # of all files together. The longest novel so far has 7 million
 DAMAGED = "This book file is damaged. Please download it again."
+PATIENCE = 3  # seconds. A virus scanner can hold new files for a moment
 
 
 class BadBookFile(Exception):
@@ -99,6 +101,9 @@ def write_book_file(info: dict, folder: Path, target: Path) -> Path:
 def unpack(path: Path) -> dict[str, bytes]:
     with zipfile.ZipFile(path) as book:
         listed = book.infolist()
+        # The others are unpacked in one go, so a file of 20 KB could fill the whole memory
+        if any(f.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) for f in listed):
+            raise ValueError
         # the format first, because a newer one can have other files
         if sum(f.file_size for f in listed) <= MOST_BYTES and json.loads(book.read("info.json"))["format"] > FORMAT:
             raise BadBookFile("This book needs the newest Bookvar.")
@@ -118,25 +123,59 @@ def read_book_file(path: Path) -> dict[str, bytes]:
     try:
         files = unpack(path)
         check(files)
-    # NotImplementedError and RuntimeError: a ZIP with a password or a rare kind of compression
+    # NotImplementedError and RuntimeError: a ZIP with a password or an unknown version
     except (OSError, EOFError, ValueError, KeyError, TypeError, ValidationError, zipfile.BadZipFile, zlib.error,
             NotImplementedError, RuntimeError):
         raise BadBookFile(DAMAGED) from None
     return files
 
 
-def add_book_file(path: Path, data: Path) -> int:
-    """Puts the book into its own folder in data. An older version of it stays until the new one is complete."""
+def read_added(folder: Path) -> Info | None:
+    """What is known about a book that was added earlier. None if it isn't there or is damaged."""
+    try:
+        files = {name: (folder / name).read_bytes() for name in NAMES}
+        check(files)
+    except (OSError, ValueError):
+        return None
+    return Info.model_validate_json(files["info.json"])
+
+
+def move(source: Path, target: Path) -> None:
+    end = time.monotonic() + PATIENCE
+    while True:
+        try:
+            source.rename(target)
+            return
+        except PermissionError:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.1)
+
+
+def add_book_file(path: Path, data: Path, included: bool = False) -> int:
+    """Puts the book into its own folder in data. An older version of it stays until the new one is complete.
+    Only a book that is included in the program may have another title than before."""
     files = read_book_file(path)
-    number = json.loads(files["info.json"])["id"]
-    book, new, old = data / str(number), data / f"{number}.new", data / f"{number}.old"
+    info = Info.model_validate_json(files["info.json"])
+    book, new, old = data / str(info.id), data / f"{info.id}.new", data / f"{info.id}.old"
+    if existing := read_added(book):
+        if not included and existing.title.casefold() != info.title.casefold():
+            raise BadBookFile(f"This book can't be added, because it has the same number as “{existing.title}”. "
+                              "Your books have not changed.")
+        if existing.made > info.made:
+            return info.id
     for folder in (new, old):
         shutil.rmtree(folder, ignore_errors=True)
     new.mkdir(parents=True)
     for name, content in files.items():
         (new / name).write_bytes(content)
     if book.exists():
-        book.rename(old)
-    new.rename(book)
+        move(book, old)
+    try:
+        move(new, book)
+    except OSError:
+        if old.exists():
+            move(old, book)
+        raise
     shutil.rmtree(old, ignore_errors=True)
-    return number
+    return info.id

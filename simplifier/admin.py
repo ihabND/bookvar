@@ -2,6 +2,7 @@
 Books are prepared by prepare.py, one after another. Its log file tells how far it is."""
 import csv
 import gzip
+import hashlib
 import json
 import re
 import shutil
@@ -193,6 +194,15 @@ class OwnText(BaseModel):
     public: bool = False  # free of copyright, so the public demo may show it
 
 
+def own_number(own: OwnText) -> int:
+    """Made from the text, because counting would give the same number to different texts on two computers."""
+    content = "\n".join((own.title.strip(), own.author.strip(), own.text)).encode("utf-8", "replace")
+    number = OWN_TEXTS + 1 + int.from_bytes(hashlib.sha256(content).digest()[:4])
+    while (search.DATA / str(number)).exists():
+        number += 1
+    return number
+
+
 @router.post("/texts")
 def add_text(own: OwnText) -> dict:
     words = sum(any(c.isalpha() for c in word) for word in own.text.split())
@@ -203,7 +213,7 @@ def add_text(own: OwnText) -> dict:
     if not LEAST_WORDS <= words <= MOST_WORDS:
         raise HTTPException(400, f"The text has {words:,} words. It needs {LEAST_WORDS} to {MOST_WORDS:,}.")
     with changed:
-        number = max([OWN_TEXTS, *(int(p.name) for p in search.DATA.iterdir() if p.name.isdigit())]) + 1
+        number = own_number(own)
         try:
             book = build_own_text(own.text, str(number), own.title.strip(), own.author.strip()) | {"public": own.public}
         except ValueError as problem:

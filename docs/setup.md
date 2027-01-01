@@ -108,6 +108,12 @@ ISCC /DVersion=1.0.0 windows\bookvar.iss
 For a new version, change `VERSION` in `simplifier/settings.py` and push a tag with the same number, such as `v1.0.1`.
 GitHub then makes the installer, tests it and prepares a draft on the releases page. Nobody sees it until you publish it.
 
+A release that only has book files must not become the "latest" one, because the download links lead there:
+
+```
+gh release create books-2 books/Frankenstein.bookvar --latest=false --title "More books" --notes "Double-click a book to add it."
+```
+
 ## Use the book tools in another AI program
 
 `mcp_server.py` offers four tools for a book through the Model Context Protocol. You choose the book and the

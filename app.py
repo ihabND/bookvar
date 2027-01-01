@@ -1,4 +1,5 @@
 """The reader. Start it with: uvicorn app:app"""
+import logging
 import shutil
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -79,9 +80,16 @@ def get_settings() -> dict:
 
 @app.get("/api/books")
 def list_books() -> list[dict]:
-    books = [load(book_id)[0] for book_id in search.ready_books()]
-    return [{"id": b["id"], "title": b["title"], "author": b["author"], "chapters": len(b["chapters"]),
-             "paragraphs": len(b["paragraphs"]), "vocabulary": without_words(b["vocabulary"])} for b in books]
+    books = []
+    for number in search.ready_books():
+        try:
+            book, _ = search.load_book(str(number))
+            books.append({"id": book["id"], "title": book["title"], "author": book["author"],
+                          "chapters": len(book["chapters"]), "paragraphs": len(book["paragraphs"]),
+                          "vocabulary": without_words(book["vocabulary"])})
+        except (OSError, ValueError, LookupError, TypeError, AttributeError):
+            logging.exception("Book %s is damaged", number)  # the others must stay readable
+    return books
 
 
 @app.get("/api/books/{book_id}")

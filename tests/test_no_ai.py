@@ -1,5 +1,6 @@
 """The reader without any AI model, as people install it on Windows."""
 import os
+import shutil
 import subprocess
 import sys
 
@@ -47,6 +48,17 @@ def test_saved_questions_need_no_ai(reader):
     assert unknown.status_code == 404 and "beforehand" in unknown.json()["detail"]
     early = reader.post("/api/books/1/ask", json={"question": "Why there?", "paragraph": 5})  # belongs to paragraph 9
     assert early.status_code == 404
+
+
+def test_one_damaged_book_does_not_hide_the_others(tiny_book_file, tmp_path, start_server):
+    book_file.add_book_file(tiny_book_file, tmp_path)
+    for number, name in (("2", "book.json"), ("3", "characters.json")):
+        shutil.copytree(tmp_path / "1", tmp_path / number)
+        (tmp_path / number / name).write_bytes(bytes(100))  # after a power cut
+    shutil.copytree(tmp_path / "1", tmp_path / "0004")
+    reader = start_server(NO_AI="1", DATA_FOLDER=str(tmp_path))
+    assert [book["title"] for book in reader.get("/api/books").json()] == ["Tiny"]
+    assert reader.get("/api/books/1").status_code == 200
 
 
 def test_the_reader_does_not_load_spacy():

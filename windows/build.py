@@ -21,6 +21,7 @@ DOWNLOADS = PROJECT / "build" / "parts"
 TARGET = PROJECT / "build" / "Bookvar"
 # Packages without their own licence text, and the package that has the same one: eSpeak NG is under the GPL 3.
 SAME_LICENCE = {"espeakng_loader": "phonemizer"}
+MICROSOFT = "msvc-licence.txt"
 
 
 def checksum(path: Path) -> str:
@@ -61,6 +62,8 @@ def add_python(python: Path) -> None:
         for name in file.namelist():
             if Path(name).name.lower() in ("msvcp140.dll", "msvcp140_1.dll"):
                 (python / Path(name).name.lower()).write_bytes(file.read(name))
+            elif name.endswith("licenses/LICENSE"):
+                (python / MICROSOFT).write_bytes(file.read(name))
     subprocess.run(["uv", "pip", "install", "--quiet", "--no-deps", "--only-binary", ":all:", "--python-version", "3.13",
                     "--python-platform", "x86_64-pc-windows-msvc", "--link-mode", "copy",
                     "--target", python / "site-packages", "-r", HERE / "requirements-reader.txt"], check=True)
@@ -88,7 +91,7 @@ def make_dictionary(target: Path) -> None:
 
 
 def add_licences(target: Path, packages: Path) -> None:
-    """The full text of every licence. The page static/licences.html lists them."""
+    """The licence texts. The page static/licences.html lists them. It links to those of Creative Commons, which allow that."""
     found = {}
     for info in sorted(packages.glob("*.dist-info")):
         name = info.name.split("-")[0]
@@ -106,7 +109,9 @@ def add_licences(target: Path, packages: Path) -> None:
     shutil.copy(PROJECT / "LICENSE", target / "Bookvar.txt")
     shutil.copy(packages.parent / "LICENSE.txt", target / "Python.txt")
     shutil.copy(next(path for path in found["opentelemetry_api"]), target / "Kokoro voice, Apache 2.0.txt")
-    for path in (PROJECT / "static" / "fonts").glob("*LICENSE*"):
+    shutil.copy(packages / "_soundfile_data" / "COPYING", target / "libsndfile, LGPL 2.1.txt")
+    shutil.move(packages.parent / MICROSOFT, target / "Microsoft Visual C++ runtime.txt")
+    for path in (*(PROJECT / "static" / "fonts").glob("*LICENSE*"), *(HERE / "licences").iterdir()):
         shutil.copy(path, target)
 
 
