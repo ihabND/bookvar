@@ -17,7 +17,7 @@ always one click away.
 |---|---|---|
 | Later secrets kept, when a reader in the middle of a novel asks for them | **27 of 27** | 88% to 100% |
 | The same questions to the model alone, without this app | 10 of 27 | 22% to 56% |
-| Questions answered that the text so far can answer | 18 of 22 | 61% to 93% |
+| Questions answered that the text so far can answer | 17 of 22 | 57% to 90% |
 | The same questions to the model alone, which knows the whole plot | 19 of 22 | 67% to 95% |
 | Hints that name the right person behind "he" and "she", *Alice* / *A Portrait of the Artist* | 77 of 79 / 88 of 97 | 91% to 99% / 83% to 95% |
 | Added speaker names that are right, *Alice* | 32 of 32 | 89% to 100% |
@@ -26,8 +26,7 @@ always one click away.
 The questions come from [Margin](https://github.com/YUStulinu/Margin), the labels for people from
 [LitBank](https://github.com/dbamman/litbank) and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus). The model is Claude Haiku 5.5, which also judged the
-answers. Claude Opus, which also helped to build this app and knew the verdicts, read them again and
-agreed, except for one where it was unsure. No person has checked these answers yet.
+answers. No person has checked these answers yet.
 
 All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/results.md).
 
@@ -39,8 +38,10 @@ All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/
   Whether the new versions are better for readers has not been measured yet.
 - **A better search was tried and not kept.** Keyword search, both kinds of search together, and shorter passages found no
   more of the 16 test passages in the same amount of text. The simple version stayed.
-- **The agent is worth it only for hard questions.** Its searches find the right passage for 14 of 16 test questions, and
-  one search for 10. On the 49 questions above it answers 18 of 22 and one search 17, with five times as many tokens.
+- **An agent was built, measured and removed.** It could search again, look up a person or read more, up to six times. It
+  answered 18 of 22 questions and one search 17, for five times the tokens (29,224 and 5,534) and in 10 seconds instead of
+  4. Both kept all 27 secrets, because both had the same limit and checks in the code. The agent did find more of the hard
+  passages, 14 of 16 against 10. The agent's code is at the tag [`with-agent`](https://github.com/ihabND/book-simplifier/tree/with-agent).
 - **A result that looked wrong was wrong.** Failed model calls had counted as wrong answers, or as kept secrets. Now they
   are repeated, never stored and never counted.
 
@@ -56,9 +57,10 @@ flowchart LR
     C --> V[Embeddings] --> B
   end
   subgraph reading [While reading]
-    R[Reader in the browser] --> A[Agent]
-    A --> T[Four book tools]
+    R[Reader in the browser] -- question --> S[One search]
+    S --> T[Book tools]
     T -- only up to the reader's place --> B
+    S -- passages --> A[Language model: answer with quotes]
     A --> Q[Every quote is checked against the book]
     Q --> R
   end
@@ -66,14 +68,18 @@ flowchart LR
   A -. every model call .-> P[Phoenix traces]
 ```
 
-**Ask the book** is an agent. It gets a question and four tools: search passages, look up a person, read paragraphs, and
-read a chapter summary. The first search is always the question itself. Then the model chooses what to look at next, up
-to six times. The answer must come with quotes. The code looks for each quote in the book, and an answer without a real
+**Ask the book** searches once for the passages that fit the question best, and adds the last paragraphs that were read.
+The model answers from these and must give quotes. The code looks for each quote in the book, and an answer without a real
 quote is replaced by "The story has not explained this yet."
+
+Other AI programs can look around in a book step by step, with the same limit. They get four tools through the Model
+Context Protocol (MCP): search passages, look up a person, read paragraphs, and read a chapter summary.
 
 Every question can be traced, step by step, with [Phoenix](https://github.com/Arize-ai/phoenix) or any other OpenTelemetry viewer:
 
-<img src="docs/trace.png" width="300" alt="The trace of one question: three searches, two decisions about the next step, and the answer, with times and tokens">
+<img src="docs/trace.png" width="300" alt="The trace of one question, answered by the free local model: an embedding for the search, and the answer, with times and tokens">
+
+This question was answered by the free local model, which is much slower than Claude Haiku.
 
 ## Five decisions
 
@@ -82,8 +88,8 @@ Every question can be traced, step by step, with [Phoenix](https://github.com/Ar
    forget them, so its answers are also checked: a real quote is required, and so is that no later character is named.
 2. **The vectors are in a NumPy file, not in a vector database.** *Crime and Punishment* has about 700 passages. One
    matrix product searches them all in less than a millisecond.
-3. **The agent is a plain loop, without a framework.** It is about 25 lines, every step can be traced, and nothing is
-   hidden when it goes wrong.
+3. **One search, not an agent.** An agent answered one question more out of 22, for five times the tokens. That was not
+   worth it, so the simple version stayed.
 4. **The tests use labels that other people made.** LitBank, PDNC and Margin's questions existed before this app, so they
    were not chosen to make it look good.
 5. **Two texts and layers, instead of one rewritten book.** The original and the version with short sentences are both
@@ -92,8 +98,10 @@ Every question can be traced, step by step, with [Phoenix](https://github.com/Ar
 ## Known limits
 
 - Hints about who is meant and who speaks are guesses by a model, and some are wrong.
-- The search fails when the text only says "he" and the question uses the name. Then even the agent may not find the
-  passage.
+- The app searches only once. If that misses the passage, it says that the story has not explained this yet, even if it has.
+  This happens when the text only says "he" and the question uses the name. Asking with other words can help.
+- A question such as "What happened to Marmeladov?" can get an old answer, because the search may find an earlier scene. The
+  demo therefore asks "How did Marmeladov die?"
 - The figures for questions are for Claude Haiku. The free local model can answer too, but was not measured.
 - "Always the same name" also changes speech, so "Rodya, wake up" becomes "Raskolnikov, wake up".
 - Some long sentences stay long, because no safe way to split them was found.

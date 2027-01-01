@@ -78,7 +78,7 @@ offer `--claude` to other people through your account.
 
 ## Use the book tools in another AI program
 
-`mcp_server.py` offers the four tools of "Ask the book" through the Model Context Protocol. You choose the book and the
+`mcp_server.py` offers four tools for a book through the Model Context Protocol. You choose the book and the
 last paragraph that you have read. The AI program can't see or change this limit.
 
 ```
@@ -88,7 +88,7 @@ claude mcp add novel -- .venv\Scripts\python mcp_server.py 2554 600
 ## See every model call
 
 Start [Phoenix](https://github.com/Arize-ai/phoenix), a trace viewer that runs on your computer, and tell the app where
-it is. Then http://127.0.0.1:6006 shows each question with its searches, model calls, tokens and times.
+it is. Then http://127.0.0.1:6006 shows each question with its search, model calls, tokens and times.
 
 ```
 uvx --python 3.13 --from arize-phoenix==23.5.0 phoenix serve
