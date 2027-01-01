@@ -11,7 +11,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from app import app
 from simplifier import admin, llm, search, tracing
-from simplifier.clean import build_book, build_own_text, clean_body, split_chapters, split_into_parts
+from simplifier.clean import build_book, build_own_text, clean_body, join_cut, split_chapters, split_into_parts
 from simplifier.dictionary import define
 from simplifier.export import OWN_TEXTS
 from simplifier.people import (
@@ -22,6 +22,7 @@ from simplifier.people import (
     name_marks,
     names_over_time,
     needs_speaker,
+    people_in,
 )
 from simplifier.simplify import accept_word, keeps_content, pieces, shorten, split_text, summarise, torn_apart
 from simplifier.vocabulary import is_uncommon, measure
@@ -38,6 +39,13 @@ def test_build_book():
     assert [c["title"] for c in book["chapters"]] == ["Part I, Chapter I", "Part I, Chapter II", "Part I, Chapter III"]
     text = " ".join(s for p in book["paragraphs"] for s in p["original"])
     assert "The old man walked home." in text and "licence" not in text
+
+
+def test_a_sentence_goes_on_after_an_exclamation():
+    assert join_cut(["Second, because my tale will make, alas!", "too evident, they were incomplete.", "I left."]) == [
+        "Second, because my tale will make, alas! too evident, they were incomplete.", "I left."]
+    assert join_cut(["“Why?”", "he asked.", "“No!", "no!”", "“Go!”", "“Yes.”"]) == ["“Why?” he asked.", "“No! no!”", "“Go!”", "“Yes.”"]
+    assert join_cut(["then she left."]) == ["then she left."] and join_cut([]) == []
 
 
 def test_parts_split_long_and_keep_short():
@@ -127,6 +135,29 @@ def test_split_speech_keeps_its_marks_and_its_place(monkeypatch):
                                                 "I bought the bread and I came home very tired,” said John."]
 
 
+def test_quotation_marks_inside_narration_survive(monkeypatch):
+    def rewrite(sentence, *new):
+        monkeypatch.setattr(llm, "ask", lambda system, user, schema, **_: {"sentences": new, "problem": "", "same": True})
+        split_text.cache_clear()
+        return shorten(sentence)
+    letter = ("The letter was written in an odd, upright hand and signed “Edward Hyde”: it said, briefly enough, that the "
+              "writer had means of escape on which he placed a sure dependence.").replace(": it", " and it")
+    start, end = "The letter was written in an odd, upright hand.", "It said briefly that the writer had sure means of escape."
+    for signed in ("It was signed “Edward Hyde”", 'It was signed "Edward Hyde"', "It was signed “Edward Hyde"):
+        assert rewrite(letter, start, signed, end) == [start, "It was signed “Edward Hyde”", end]
+    last = "She went back to the table and looked once more, and there, to her surprise, she found a large cake marked “EAT ME”"
+    assert rewrite(last, "She went back to the table and looked once more.", 'To her surprise, she found a large cake marked "EAT ME"')[
+        -1] == "To her surprise, she found a large cake marked “EAT ME”"
+    goes_on = ("She heard it running about quickly in the long hall for a while, and then muttering to itself “The Duchess! "
+               "She will surely get me executed!")  # the next sentence ends the speech
+    for muttered in ("It muttered “The Duchess! She will get me executed!", "It muttered “The Duchess! She will get me executed!”"):
+        assert rewrite(goes_on, "She heard it running about in the long hall.", muttered)[
+            -1] == "It muttered “The Duchess! She will get me executed!"
+    told = "“I fell down at His feet and said to Him, weeping, that my brother had died in the night and I was alone now”"
+    assert rewrite(told, "I fell down at His feet, weeping.", 'I said to Him, "My brother has died in the night and I am alone now."')[
+        -1] == "I said to Him, ‘My brother has died in the night and I am alone now.’”"
+
+
 def test_bad_rewrites_are_refused():
     original = "The old man, who had lost his son in the war, walked slowly to the gate."
     assert keeps_content(original, ["The old man had lost his son in the war.", "He walked slowly to the gate."])
@@ -192,11 +223,40 @@ def test_nobody_is_named_before_the_book_names_them(monkeypatch):
                            {"original": ["“I am Magwitch,” he said, smiling."],
                             "short": ["“I am Magwitch,” he said.", "He smiled."]}], "chapters": [{"parts": [[0, 1]]}]}
     magwitch = {"id": "c1", "name": "Magwitch", "gender": "m", "forms": ["Magwitch"]}
-    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False, **_: dict.fromkeys(schema["properties"], "Magwitch"))
+    monkeypatch.setattr(llm, "ask", lambda s, u, schema, think=False, purpose="", **_:
+                        dict.fromkeys(schema["properties"], "Magwitch") if purpose == "who is meant" else {})
     mark_people(book, [magwitch], None)
     assert book["paragraphs"][0]["marks"]["original"] == []
     assert [m[4] for m in book["paragraphs"][1]["marks"]["original"]] == ["name", "pronoun"]
     assert [m[4] for m in book["paragraphs"][1]["marks"]["short"]] == ["name", "pronoun", "pronoun"]
+
+
+def test_people_without_a_name_and_himself_get_a_hint(monkeypatch):
+    def mark(text, *second_answers):
+        """The first pass knows nobody. Then each word without a mark gets one of these answers."""
+        def ask(system, user, schema, think=False, purpose="", **_):
+            if purpose == "who is meant":
+                return dict.fromkeys(schema["properties"], "unknown")
+            asked.append(user)
+            return {str(n): {"who": who, "words": words} for n, (who, words) in enumerate(second_answers, 1)}
+        asked = []
+        monkeypatch.setattr(llm, "ask", ask)
+        book = {"paragraphs": [{"original": [s], "short": [s]} for s in text], "chapters": [{"parts": [[0, len(text) - 1]]}]}
+        mark_people(book, [{"id": "c1", "name": "Nick", "gender": "m", "forms": ["Nick"]}], None)
+        assert all(p["marks"]["short"] == p["marks"]["original"] for p in book["paragraphs"])
+        return book, [m[3:] for p in book["paragraphs"] for m in p["marks"]["original"] if m[4] != "name"], asked
+
+    father = ["Nick slept.", "My father gave me some advice. He was wise."]
+    book, marks, asked = mark(father, ("unknown", "My father"))
+    assert marks == [["my father", "unnamed"]] and people_in(book, 0, 1) == {"c1"}
+    assert "My father gave me some advice. [1:He] was wise." in asked[0]
+    for wrong in ("the narrator’s uncle", "he", "wise", "Nick", "", "my father gave me some advice and was"):
+        assert mark(father, ("unknown", wrong))[1] == []      # invented, only said later, or already refused
+    assert mark(father, ("Nick", "my father"))[1] == []       # the first pass was not sure of that
+    assert mark(["Nick washed himself."], ("Nick", ""))[1] == [["c1", "pronoun"]]
+    assert mark(["A porter washed himself.", "Nick left."], ("unknown", "a porter"))[1] == [["a porter", "unnamed"]]
+    assert mark(["Somebody washed himself.", "Nick left."], ("Nick", ""))[1] == []  # his name comes later
+    assert mark(["Nick slept."])[2] == []                     # nothing is missing, so nothing is asked
 
 
 def test_a_name_is_shown_only_after_the_book_reveals_it():

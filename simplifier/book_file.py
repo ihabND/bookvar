@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, NonNegativeInt, PositiveInt, TypeAdapter, ValidationError
 
-FORMAT = 1  # a higher number means that this version can't read the file
+FORMAT = 2  # a higher number means that this version can't read the file
 NAMES = {"info.json", "book.json", "characters.json", "notes.json", "questions.json"}
 MOST_BYTES = 50_000_000  # of all files together. The longest novel so far has 7 million
 DAMAGED = "This book file is damaged. Please download it again."

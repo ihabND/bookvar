@@ -37,8 +37,15 @@ SPEECH_VERB = re.compile(r"\b(?:said|asked|cried|replied|answered|returned|excla
                          r"went on|wept|sobbed|sighed|groaned|screamed|yelled|roared|laughed|begged|urged|stopped|thought|"
                          r"reflected|resumed|explained|protested|agreed|announced|gasped|pleaded|growled|put in)\b")
 LABEL = re.compile(r"\b(?:labell?ed|marked|signed|called|named|entitled|inscribed|words?)[,:]? $")
+REST = re.compile(rf"\b(?:{'|'.join(PRONOUNS)}|himself|herself)\b", re.I)
+ARTICLE = re.compile(r"(?:the|an?|my|his|her|their|our|your|this|that|one|some|another)\b", re.I)
 QUESTIONS_AT_ONCE = 20
+PARAGRAPHS_AT_ONCE = 20
 WHO_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun, a name or a description of a person: choose the character it refers to. For [n:his] and [n:her] choose the owner: in "his mother" it is the son, not the mother. [n:SPEECH] stands before a paragraph of speech: choose the character who speaks it. Use unknown if the text does not make it clear.
+Characters in this chapter: """
+REST_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun. Give two things for each of them.
+- "who": the character from the list whom the pronoun refers to. For [n:himself] and [n:herself] it is the person who does it. Use unknown if this person is not in the list or if the text does not make it clear.
+- "words": only if "who" is unknown, and the text before the pronoun says who it is. Copy from that text, exactly and without changes, the two to five words that it uses for this person, such as "the old porter" or "my father". Never use your own words, a pronoun or anything that comes later. Leave it empty if the text does not make it clear.
 Characters in this chapter: """
 
 
@@ -185,7 +192,7 @@ def find_mentions(sentence: str, characters: list[dict]) -> tuple[list, list]:
 
 def mark_people(book: dict, characters: list[dict], part_limit: int | None, think: bool = True) -> None:
     """Fills "marks" and "speaker" of every paragraph. The model reads the original text, and then the shortened
-    paragraphs, because these have more pronouns."""
+    paragraphs, because these have more pronouns. Then it is asked about the words that still have no mark."""
     paragraphs, passages, chosen = book["paragraphs"], [], []
     parts_left = part_limit or len(paragraphs)
     for chapter in book["chapters"]:
@@ -204,19 +211,26 @@ def mark_people(book: dict, characters: list[dict], part_limit: int | None, thin
                                   if is_mentioned(" ".join(p["original"]), c["forms"])), len(paragraphs))
                    for c in characters}
     llm.run_all("Who is meant", lambda passage: resolve(passage, paragraphs, first_named, think), passages)
+    rest = [passage for numbers in chosen for version in ("original", "short")
+            for passage in make_rest(paragraphs, numbers, characters, version)]
+    llm.run_all("People without a name", lambda passage: resolve_rest(passage, paragraphs, first_named, think), rest)
     for paragraph in (paragraphs[number] for numbers in chosen for number in numbers):
         if paragraph["short"] == paragraph["original"]:
             paragraph["marks"]["short"] = paragraph["marks"]["original"]
 
 
-def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict], version: str) -> list[dict]:
-    """Marks the certain names of a chapter, and cuts it into passages with about 20 questions each.
-    In the short version there are only questions about the paragraphs that have changed."""
+def find_cast(paragraphs: list[dict], numbers: range, everyone: list[dict]) -> tuple[list[dict], str]:
+    """The characters whose names are in this chapter."""
     sure, unsure = name_marks([s for n in numbers for s in paragraphs[n]["original"]], everyone)
     present = {m[3] for m in sure} | {id_ for m in unsure for id_ in m[3]}
     characters = [c for c in everyone if c["id"] in present]
-    cast = "; ".join(" = ".join(dict.fromkeys([c["name"], *c["forms"]])) for c in characters)
+    return characters, "; ".join(" = ".join(dict.fromkeys([c["name"], *c["forms"]])) for c in characters)
 
+
+def make_passages(paragraphs: list[dict], numbers: range, everyone: list[dict], version: str) -> list[dict]:
+    """Marks the certain names of a chapter, and cuts it into passages with about 20 questions each.
+    In the short version there are only questions about the paragraphs that have changed."""
+    characters, cast = find_cast(paragraphs, numbers, everyone)
     passages, lines, questions, before = [], [], [], ""
 
     def new_passage() -> dict:
@@ -274,8 +288,82 @@ def resolve(passage: dict, paragraphs: list[dict], first_named: dict, think: boo
         paragraphs[number]["marks"][passage["version"]].sort()
 
 
+def make_rest(paragraphs: list[dict], numbers: range, everyone: list[dict], version: str) -> list[dict]:
+    """Passages about the pronouns without a mark, and about "himself" and "herself", with the paragraphs before them."""
+    characters, cast = find_cast(paragraphs, numbers, everyone)
+    passages, questions, shown = [], [], []
+
+    def add_passage() -> None:
+        lines, last = [], None
+        for number in shown:
+            if last is not None and number > last + 1:
+                lines.append("[...]")
+            last, asked = number, [(n, q[1:]) for n, q in enumerate(questions, 1) if q[0] == number]
+            sentences = []
+            for index, sentence in enumerate(paragraphs[number][version]):
+                for n, (_, start, end) in reversed([a for a in asked if a[1][0] == index]):
+                    sentence = f"{sentence[:start]}[{n}:{sentence[start:end]}]{sentence[end:]}"
+                sentences.append(sentence)
+            lines.append(" ".join(sentences))
+        passages.append({"cast": cast, "characters": characters, "text": "\n".join(lines), "questions": questions,
+                         "shown": shown, "version": version})
+
+    for number in numbers:
+        paragraph = paragraphs[number]
+        if version == "short" and paragraph["short"] == paragraph["original"]:
+            continue
+        marks = paragraph["marks"][version]
+        new = [(number, index, *match.span()) for index, sentence in enumerate(paragraph[version])
+               for match in REST.finditer(sentence)
+               if not any(m[0] == index and m[1] < match.end() and match.start() < m[2] for m in marks)]
+        if not new:
+            continue
+        if questions and (len(questions) + len(new) > QUESTIONS_AT_ONCE or len(shown) > PARAGRAPHS_AT_ONCE):
+            add_passage()
+            questions, shown = [], []
+        questions = questions + new
+        shown = sorted({*shown, *range(max(numbers[0], number - 2), number + 1)})
+    if questions:
+        add_passage()
+    return passages
+
+
+def copy_words(words: str, before: str, characters: list[dict]) -> str:
+    """The words as they stand in the text before, or "" if they don't. So the model can't invent or reveal anything."""
+    words = words.replace("'", "’").strip(" .,;:!?“”‘’\"—").removesuffix("’s")
+    if not 1 <= len(words.split()) <= 5 or REST.fullmatch(words) or is_mentioned(words, [f for c in characters for f in c["forms"]]):
+        return ""
+    found = re.search(rf"(?<!\w){re.escape(words)}(?!\w)", before, re.I)
+    if not found:
+        return ""
+    return found[0][0].lower() + found[0][1:] if ARTICLE.match(found[0]) else found[0]
+
+
+def resolve_rest(passage: dict, paragraphs: list[dict], first_named: dict, think: bool) -> None:
+    version, characters = passage["version"], passage["characters"]
+    ids = {c["name"]: c["id"] for c in characters}
+    one = llm.make_object(who={"type": "string", "enum": [*ids, "unknown"]}, words={"type": "string"})
+    schema = llm.make_object(**{str(n): one for n in range(1, len(passage["questions"]) + 1)})
+    answer = llm.ask(REST_PROMPT + passage["cast"], passage["text"], schema, think=think, purpose="people without a name") or {}
+    for n, (number, index, start, end) in enumerate(passage["questions"], 1):
+        given, sentences = answer.get(str(n)) or {}, paragraphs[number][version]
+        character, mark = ids.get(given.get("who")), None
+        if character:  # about "he" and "she" the first pass was not sure, and it has seen more of the text
+            if sentences[index][start:end].lower() in ("himself", "herself") and first_named[character] <= number:
+                mark = [index, start, end, character, "pronoun"]
+        else:
+            earlier = [" ".join(paragraphs[n][version]) for n in passage["shown"] if n < number]
+            before = " ".join([*earlier, *sentences[:index], sentences[index][:start]])
+            if words := copy_words(given.get("words", ""), before, characters):
+                mark = [index, start, end, words, "unnamed"]
+        if mark:
+            paragraphs[number]["marks"][version].append(mark)
+    for number in {q[0] for q in passage["questions"]}:
+        paragraphs[number]["marks"][version].sort(key=lambda m: m[:3])
+
+
 def people_in(book: dict, first: int, last: int) -> set[str]:
     """Everybody whom the reader can click on in this part, also behind "he" and "she"."""
     paragraphs = book["paragraphs"][first:last + 1]
-    marks = [mark for p in paragraphs for version in p["marks"].values() for mark in version]
+    marks = [mark for p in paragraphs for version in p["marks"].values() for mark in version if mark[4] != "unnamed"]
     return ({mark[3] for mark in marks} | {p["speaker"] for p in paragraphs}) - {None}

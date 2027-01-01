@@ -110,6 +110,17 @@ def split_paragraphs(text: str) -> list[str]:
     return [p for p in paragraphs if re.search(r"\w", p)]
 
 
+def join_cut(sentences: list[str]) -> list[str]:
+    """spaCy also cuts after "alas!" and “Why?”, but a sentence that begins with a small letter goes on from there."""
+    result = []
+    for sentence in sentences:
+        if result and re.match(r"[“‘(]?[a-zà-ÿ]", sentence):
+            result[-1] += " " + sentence
+        else:
+            result.append(sentence)
+    return result
+
+
 def split_into_parts(counts: list[int], target: int = PART_WORDS) -> list[list[int]]:
     """counts holds the words per paragraph. Returns [first, last] paragraph numbers."""
     running, total = [], 0
@@ -167,7 +178,7 @@ def make_book(body: str, book_id: str, title: str, author: str, own: bool = Fals
 
     result = []
     for doc in language_model().pipe(paragraphs):
-        sentences = [s.text.strip() for s in doc.sents if s.text.strip()]
+        sentences = join_cut([s.text.strip() for s in doc.sents if s.text.strip()])
         result.append({"original": sentences, "short": sentences, "words": {}, "speaker": None,
                        "marks": {"original": [], "short": []}})
     return {"id": book_id, "title": title, "author": author, "vocabulary": {}, "chapters": chapters,

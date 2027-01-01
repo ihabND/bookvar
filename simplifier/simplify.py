@@ -75,7 +75,7 @@ def shorten(sentence: str, inside_speech: bool = False) -> list[str]:
 
 
 def split_piece(piece: str, is_speech: bool) -> list[str]:
-    core = piece.strip(" “”").lstrip("—")
+    core = piece.strip(" “”" if is_speech else " ").lstrip("—")
     start = piece.index(core)
     new = list(split_text(core, is_speech))
     if core[0].islower() and re.search(rf"\b{re.escape(new[0].split()[0].lower())}\b", core):
@@ -93,7 +93,8 @@ def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
     question = text
     for _ in range(2):
         answer = llm.ask(system, question, SENTENCES, purpose="split")
-        new = [s.strip(" “”") for s in answer["sentences"] if s.strip(" “”")] if answer else []
+        written = [s.strip() for s in answer["sentences"] if s.strip(" “”")] if answer else []
+        new = [s.strip(" “”") for s in written]
         same, problem = False, "Words were lost or invented."
         if new and keeps_content(text, new):
             problem = torn_apart(text, new)
@@ -101,11 +102,26 @@ def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
                 same, problem = same_meaning(text, new)
         if same:
             counts["split"] += 1
-            return tuple(new)
+            if is_speech:
+                return tuple(re.sub(r'"([^"]*)"', r"‘\1’", s).replace('"', "") for s in new)
+            goes_on = text.count("“") > text.count("”")  # the quotation ends only in the next sentence of the book
+            if goes_on:
+                written[-1] = written[-1].removesuffix("”")
+            return tuple(mend_quotes(s, goes_on) for s in written)
         question = f"{text}\n\nA first try was wrong: {problem} Avoid this mistake."
     counts["kept"] += 1
     halves = re.split(r"; ", text)
     return (*(half + "." for half in halves[:-1]), halves[-1])
+
+
+def mend_quotes(sentence: str, goes_on: bool) -> str:
+    """The model writes a "quoted word" with straight marks, and sometimes forgets one of the two."""
+    sentence = re.sub(r'"([^"]*)"', r"“\1”", sentence)
+    sentence = re.sub(r'(^|[\s(—–-])"', r"\1“", sentence).replace('"', "”")
+    missing = sentence.count("“") - sentence.count("”")
+    if missing < 0:  # the beginning is in another sentence
+        return sentence.replace("”", "", -missing)
+    return sentence if goes_on else sentence + "”" * missing
 
 
 def content_words(text: str) -> set[str]:

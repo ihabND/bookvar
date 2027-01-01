@@ -83,7 +83,7 @@ def test_a_book_file_brings_everything(tiny_book_file, tmp_path):
     (changed(lambda files: files.update({"run.exe": b"MZ"})), "damaged"),
     (changed(lambda files: files.update({"notes.json": b"not json"})), "damaged"),
     (changed(lambda files: files.update({"notes.json": b" " * 50_000_001})), "too large"),
-    (with_json("info.json", lambda info: info.update(format=2)), "newest Bookvar"),
+    (with_json("info.json", lambda info: info.update(format=3)), "newest Bookvar"),
     (with_json("info.json", lambda info: info.update(id="../../x")), "damaged"),
     (with_json("info.json", lambda info: info.update(id=-1)), "damaged"),
     (with_json("book.json", lambda book: book.update(id="2")), "damaged"),
