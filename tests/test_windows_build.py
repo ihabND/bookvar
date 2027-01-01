@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import make_demo
 from simplifier import settings, speech
 from windows import build, start
 
@@ -59,8 +60,14 @@ def test_every_part_is_on_the_licence_page():
               "Atkinson Hyperlegible", "Lexend", "OpenDyslexic", "GPL 3", "https://github.com/ihabND/bookvar"]
     missing = [name for name in [*versions("windows/requirements-reader.txt"), *others] if name.lower() not in page]
     assert not missing
-    assert json.loads(Path("windows/parts.json").read_text(encoding="utf-8")).keys() == {
+    parts = json.loads(Path("windows/parts.json").read_text(encoding="utf-8"))
+    assert {name for name in parts if not name.startswith("book-")} == {
         "python", "msvc-runtime", "voice", "voices", "dictionary"}  # a new part needs a line on the page too
+
+
+def test_every_novel_of_the_demo_is_in_the_installer():
+    parts = json.loads(Path("windows/parts.json").read_text(encoding="utf-8"))
+    assert len([name for name in parts if name.startswith("book-")]) == len(make_demo.NOVELS)
 
 
 def test_the_licence_page_names_the_exact_versions():

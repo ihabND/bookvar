@@ -18,5 +18,25 @@
   "dictionary": {
     "address": "https://en-word.net/static/english-wordnet-2025-plus.xml.gz",
     "sha256": "31f4af16c54b532fd5484d4cc33aee588a31bb5b70683ae8197842fde5b586bc"
+  },
+  "book-alice": {
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Alices-Adventures-in-Wonderland.bookvar",
+    "sha256": "96259650bbf5d1997d3fc65402034fd87f3f541a11b4aece4f1d445c4d3b8de0"
+  },
+  "book-crime": {
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Crime-and-Punishment.bookvar",
+    "sha256": "9035cbe93c9efe699afb26056a16f69bd107a4e05a249b41426e30397e6dec9e"
+  },
+  "book-gatsby": {
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/The-Great-Gatsby.bookvar",
+    "sha256": "06522ba46833de8bfc2c673edb4ef95d994528245a76622a74f2cd3da5f2ed10"
+  },
+  "book-jekyll": {
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Dr-Jekyll-and-Mr-Hyde.bookvar",
+    "sha256": "4f150934745b27b884993426c1fcdf2871d8827103b9d810b151bd08f8d535ca"
+  },
+  "book-portrait": {
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/A-Portrait-of-the-Artist-as-a-Young-Man.bookvar",
+    "sha256": "c16b34ea56c7cea3ae7093d376387d61f323f4fda3544afeed01248cb45e6784"
   }
 }
