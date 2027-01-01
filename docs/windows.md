@@ -47,8 +47,8 @@ and added books.
 
 ## Questions
 
-**Where are my notes?** Only on your computer, in the folder `%LOCALAPPDATA%\Bookvar`. Nobody else can see them. In the
-notes panel you can download them as a text file.
+**Where are my notes?** Only on your computer, in the folder `%LOCALAPPDATA%\Bookvar`. Without Microsoft Edge, Bookvar
+opens in your usual browser, which then keeps the notes. In the notes panel you can download them as a text file.
 
 **It says that another program uses its place.** Restart the computer and open Bookvar again.
 

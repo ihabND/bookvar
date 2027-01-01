@@ -1,4 +1,5 @@
 """The installer contains the work of many people. Nothing may change unnoticed, and everybody must be named."""
+import ctypes
 import hashlib
 import json
 import re
@@ -62,6 +63,18 @@ def test_every_part_is_on_the_licence_page():
         "python", "msvc-runtime", "voice", "voices", "dictionary"}  # a new part needs a line on the page too
 
 
+def test_the_licence_page_names_the_exact_versions():
+    """The GPL and the LGPL want the source code of exactly these versions."""
+    import espeakng_loader
+    import soundfile
+    espeak = ctypes.CDLL(espeakng_loader.get_library_path())
+    espeak.espeak_Info.restype = ctypes.c_char_p
+    page = Path("static/licences.html").read_text(encoding="utf-8")
+    assert f"/espeak-ng/tree/{espeak.espeak_Info(None).decode()}\"" in page
+    assert f"/libsndfile/tree/{soundfile.__libsndfile_version__}\"" in page
+    assert f"/phonemizer/{versions('windows/requirements-reader.txt')['phonemizer']}/" in page
+
+
 def test_the_voice_gets_a_path_without_special_letters(tmp_path, monkeypatch):
     """eSpeak ends the whole program if its folder is called Č."""
     from phonemizer.backend.espeak.api import EspeakAPI
@@ -83,6 +96,53 @@ def test_the_installer_and_the_starter_mean_the_same():
     assert f"AppMutex={start.RUNNING}\n" in script
     assert f"{{localappdata}}\\{start.HOME.name}'" in script
     assert "{#Version}" in script and settings.VERSION not in script  # the workflow passes the version on
+
+
+def section(script: str, name: str) -> list[str]:
+    """The lines of one part of the installer, without comments."""
+    lines = script.split(f"[{name}]\n")[1].split("\n[")[0].splitlines()
+    return [line for line in lines if line and not line.startswith(";")]
+
+
+def test_the_installer_never_touches_notes_without_asking():
+    script = Path("windows/bookvar.iss").read_text(encoding="utf-8-sig")
+    assert all('Name: "{app}\\' in line for line in section(script, "InstallDelete"))  # an update
+    assert section(script, "UninstallDelete") == ['Type: filesandordirs; Name: "{%TEMP}\\bookvar"']
+    code = "\n".join(section(script, "Code"))
+    assert code.count("DelTree") == 1
+    question, _, delete = code.partition("IDYES then")
+    assert "DelTree" in delete
+    assert "not UninstallSilent" in question and "MB_DEFBUTTON2" in question  # "No" is chosen beforehand
+
+
+@pytest.fixture
+def packages(tmp_path) -> Path:
+    """Python with two packages. One has its licence text, and the other one contains somebody else's work."""
+    folder = tmp_path / "python" / "site-packages"
+    for name in ("opentelemetry_api", "soundfile", "phonemizer", "espeakng_loader"):
+        (folder / f"{name}-1.0.dist-info").mkdir(parents=True)
+        (folder / f"{name}-1.0.dist-info" / "LICENSE").write_text(name, encoding="utf-8")
+    (folder / "_soundfile_data").mkdir()
+    (folder / "_soundfile_data" / "COPYING").write_text("LGPL", encoding="utf-8")
+    (tmp_path / "python" / "LICENSE.txt").write_text("PSF", encoding="utf-8")
+    (tmp_path / "python" / "msvc-licence.txt").write_text("Microsoft", encoding="utf-8")
+    return folder
+
+
+def test_all_licence_texts_are_included(packages, tmp_path):
+    build.add_licences(tmp_path / "licences", packages)
+    texts = {path.relative_to(tmp_path / "licences").as_posix(): path.read_text(encoding="utf-8")
+             for path in (tmp_path / "licences").rglob("*") if path.is_file()}
+    assert texts["libsndfile, LGPL 2.1.txt"] == "LGPL"
+    assert texts["Microsoft Visual C++ runtime.txt"] == "Microsoft"
+    assert "Princeton University" in texts["WordNet.txt"]
+    assert not (packages.parent / "msvc-licence.txt").exists()
+
+
+def test_a_missing_licence_text_stops_the_build(packages, tmp_path):
+    (packages / "_soundfile_data" / "COPYING").unlink()
+    with pytest.raises((SystemExit, OSError)):
+        build.add_licences(tmp_path / "licences", packages)
 
 
 def test_the_included_books_come_from_known_files(part, tmp_path, monkeypatch):

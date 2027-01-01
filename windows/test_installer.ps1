@@ -13,16 +13,38 @@ function Check {
   Assert ($LASTEXITCODE -eq 0) "notes, questions, dictionary and voice work"
 }
 
+function Open {   # exactly as from the Start menu, with a window
+  $script:bookvar = Start-Process "$app\python\pythonw.exe" -ArgumentList "`"$app\start.py`"" -PassThru
+  $name = ""
+  for ($i = 0; $name -ne "Bookvar" -and $i -lt 60; $i++) {
+    Start-Sleep 1
+    try { $name = (Invoke-RestMethod "http://127.0.0.1:27182/api/settings" -TimeoutSec 2).app } catch { }
+  }
+  Assert ($name -eq "Bookvar") "Bookvar starts"
+  Start-Sleep 5
+  Assert (-not $bookvar.HasExited) "it stays open with its window"
+}
+function Close {
+  Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$own\window*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Assert ($bookvar.WaitForExit(30000)) "it stops after its window has closed"
+}
+
 Install
 Check
+Open
+Close
 $command = (Get-ItemProperty "HKCU:\Software\Classes\Bookvar.Book\shell\open\command")."(default)"
 Assert ($command -eq "`"$app\python\pythonw.exe`" `"$app\start.py`" `"%1`"") "a double-click opens book files"
 Assert (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bookvar.lnk") "Bookvar is in the Start menu"
 
-New-Item "$app\python\old.txt", "$own\my notes.txt" -ItemType File | Out-Null
+New-Item "$app\python\old.txt", "$own\my notes.txt", "$own\window\my notes.txt" -ItemType File | Out-Null
 Install
 Check
+Open
+Close
 Assert (-not (Test-Path "$app\python\old.txt")) "an update removes old files"
+Assert (Test-Path "$own\window\my notes.txt") "the window still has its notes after an update"
 
 $done = Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
 Assert ($done.ExitCode -eq 0) "the uninstaller ends well"

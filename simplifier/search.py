@@ -32,7 +32,8 @@ def load_index(book_id: str) -> tuple[list[dict], np.ndarray]:
 
 def ready_books() -> list[int]:
     last_file = "info.json" if settings.NO_AI else "vectors.npy"  # the last one that is written
-    return sorted(int(path.parent.name) for path in DATA.glob(f"*/{last_file}") if path.parent.name.isdigit())
+    names = (path.parent.name for path in DATA.glob(f"*/{last_file}"))
+    return sorted(int(name) for name in names if name.isdecimal() and name == str(int(name)))
 
 
 def story_start(book: dict) -> int:

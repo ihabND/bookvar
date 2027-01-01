@@ -51,6 +51,15 @@ def not_a_zip(path: Path) -> Path:
     return bad
 
 
+def rare_compression(path: Path) -> Path:
+    """Of all kinds only the usual one is unpacked in small steps. With the others, 20 KB can fill the whole memory."""
+    bad = path.with_name("bad.bookvar")
+    with zipfile.ZipFile(path) as good, zipfile.ZipFile(bad, "w", zipfile.ZIP_BZIP2) as book:
+        for name in good.namelist():
+            book.writestr(name, good.read(name))
+    return bad
+
+
 def missing(path: Path) -> Path:
     return path.with_name("not there.bookvar")
 
@@ -67,6 +76,7 @@ def test_a_book_file_brings_everything(tiny_book_file, tmp_path):
     (one_wrong_byte, "damaged"),
     (not_a_zip, "damaged"),
     (missing, "damaged"),
+    (rare_compression, "damaged"),
     (changed(lambda files: files.pop("notes.json")), "damaged"),
     (changed(lambda files: files.pop("info.json")), "damaged"),
     (changed(lambda files: files.update({"../evil.py": b"print()"})), "damaged"),
@@ -95,6 +105,60 @@ def test_a_newer_file_replaces_the_book(tiny_book_file, tmp_path):
     book_file.add_book_file(better, tmp_path)
     assert {p.name for p in (tmp_path / "1").iterdir()} == book_file.NAMES
     assert "a child" in (tmp_path / "1" / "notes.json").read_text(encoding="utf-8")
+
+
+def test_the_folder_has_the_number_that_was_checked(tiny_book_file, tmp_path):
+    """One folder with a strange name would stop the whole library."""
+    odd = with_json("info.json", lambda info: info.update(id="0001"))(tiny_book_file)
+    assert book_file.add_book_file(odd, tmp_path) == 1
+    assert [p.name for p in tmp_path.iterdir()] == ["1"]
+
+
+def test_an_older_file_does_not_replace_the_book(tiny_book_file, tmp_path):
+    book_file.add_book_file(tiny_book_file, tmp_path)
+    before = fingerprints(tmp_path)
+    older = with_json("info.json", lambda info: info.update(made="2026-01-01T10:00:00"))(tiny_book_file)
+    assert book_file.add_book_file(older, tmp_path) == 1
+    assert fingerprints(tmp_path) == before
+
+
+def test_another_book_with_the_same_number_is_refused(tiny_book_file, tmp_path):
+    """Otherwise a book would disappear, and its notes would belong to the other one."""
+    book_file.add_book_file(tiny_book_file, tmp_path)
+    before = fingerprints(tmp_path)
+    other = with_json("info.json", lambda info: info.update(title="Huge", made="2028-01-01T10:00:00"))(tiny_book_file)
+    with pytest.raises(book_file.BadBookFile, match="“Tiny”"):
+        book_file.add_book_file(other, tmp_path)
+    assert fingerprints(tmp_path) == before
+    book_file.add_book_file(other, tmp_path, included=True)  # an update may correct a title
+    assert book_file.read_added(tmp_path / "1").title == "Huge"
+
+
+def test_a_damaged_book_is_replaced_by_any_good_file(tiny_book_file, tmp_path):
+    book_file.add_book_file(tiny_book_file, tmp_path)
+    assert book_file.read_added(tmp_path / "1").title == "Tiny"
+    (tmp_path / "1" / "characters.json").write_bytes(bytes(100))  # after a power cut
+    assert book_file.read_added(tmp_path / "1") is None
+    older = with_json("info.json", lambda info: info.update(made="2026-01-01T10:00:00"))(tiny_book_file)
+    book_file.add_book_file(older, tmp_path)
+    assert book_file.read_added(tmp_path / "1").made == "2026-01-01T10:00:00"
+
+
+def test_the_old_book_comes_back_if_the_new_one_cannot_take_its_place(tiny_book_file, tmp_path, monkeypatch):
+    """A virus scanner can hold the new files for a moment."""
+    book_file.add_book_file(tiny_book_file, tmp_path)
+    before, rename = fingerprints(tmp_path / "1"), Path.rename
+
+    def locked(path, target):
+        if path.suffix == ".new":
+            raise PermissionError("in use")
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", locked)
+    monkeypatch.setattr(book_file, "PATIENCE", 0.1)
+    with pytest.raises(OSError):
+        book_file.add_book_file(tiny_book_file, tmp_path)
+    assert fingerprints(tmp_path / "1") == before
 
 
 def test_a_title_can_contain_any_character(tiny_book_file, tmp_path):

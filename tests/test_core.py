@@ -13,6 +13,7 @@ from app import app
 from simplifier import admin, llm, search, tracing
 from simplifier.clean import build_book, build_own_text, clean_body, split_chapters, split_into_parts
 from simplifier.dictionary import define
+from simplifier.export import OWN_TEXTS
 from simplifier.people import (
     find_forms,
     first_places,
@@ -283,13 +284,21 @@ def test_a_pasted_text_becomes_a_book(monkeypatch, tmp_path):
 
     line = "One dollar and eighty-seven cents. " * 10
     first, second = add(f"{line}\n{line}"), add(f"Chapter 1\n\n{line}\n\nChapter 2\n\n{line}", public=True)
-    assert [first.json()["id"], second.json()["id"]] == [1000001, 1000002]
-    story, chapters = (search.read_json(tmp_path / str(n) / "book.json") for n in (1000001, 1000002))
+    numbers = [first.json()["id"], second.json()["id"]]
+    assert min(numbers) > OWN_TEXTS and numbers[0] != numbers[1]
+    story, chapters = (search.read_json(tmp_path / str(n) / "book.json") for n in numbers)
     assert (story["title"], story["author"], story["public"], chapters["public"]) == ("The Gift", "O. Henry", False, True)
     assert [c["title"] for c in story["chapters"]] == ["The Gift"]
     assert len(story["paragraphs"]) == 2  # without empty lines, every line is a paragraph
     assert [c["title"] for c in chapters["chapters"]] == ["Chapter 1", "Chapter 2"]
     assert add("Too short.").status_code == 400
+    assert add(f"{line}\n{line}").json()["id"] not in numbers  # the same text again is a new book
+
+    # Two people who never met can give their texts to the same reader. So the number depends on the text.
+    monkeypatch.setattr(search, "DATA", tmp_path / "another computer")
+    search.DATA.mkdir()
+    assert add(f"{line}\n{line}", title="The Necklace").json()["id"] not in numbers
+    assert add(f"{line}\n{line}").json()["id"] == numbers[0]
 
 
 def test_a_pasted_text_keeps_every_word():

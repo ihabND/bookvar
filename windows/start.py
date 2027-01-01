@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlencode
 
-from simplifier.book_file import BadBookFile, add_book_file, read_book_file
+from simplifier.book_file import BadBookFile, add_book_file, read_added, read_book_file
 
 PORT = 27182  # always the same, because the browser connects a reader's notes with this address
 PROGRAM = Path(__file__).resolve().parent
@@ -31,6 +31,8 @@ HOME = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "Bookvar"  
 RUNNING = "BookvarRunning"  # the installer looks for this name too
 TAKEN = ("Bookvar can't start, because another program uses its place (port 27182). "
          "Restart the computer and try again.")
+PATIENCE = 20  # seconds, for another Bookvar that starts or stops
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # offices have a proxy, which can't reach this computer
 
 
 def show_message(text: str) -> None:
@@ -73,7 +75,8 @@ def who_answers(port: int) -> Literal["bookvar", "other", None]:
 
 def is_running() -> bool:
     """Waits while another Bookvar starts or stops."""
-    for _ in range(100):
+    end = time.monotonic() + PATIENCE
+    while time.monotonic() < end:
         if claim():
             return False
         if who_answers(PORT) == "bookvar":
@@ -90,10 +93,10 @@ def add_included(books: Path, data: Path) -> None:
         try:
             with zipfile.ZipFile(path) as book:
                 info = json.loads(book.read("info.json"))
-            existing = data / str(info["id"]) / "info.json"
-            if existing.exists() and json.loads(existing.read_text(encoding="utf-8"))["made"] >= info["made"]:
+            existing = read_added(data / str(info["id"]))  # None also if it is damaged
+            if existing and existing.made >= info["made"]:
                 continue
-            add_book_file(path, data)
+            add_book_file(path, data, included=True)
         except (BadBookFile, OSError, ValueError, KeyError, zipfile.BadZipFile):
             logging.exception("The included book %s could not be added", path.name)
 
@@ -171,7 +174,7 @@ def open_window(port: int, wait: bool) -> None:
 def ask(port: int, address: str, body: dict | None = None, timeout: int = 60, **values):
     request = urllib.request.Request(f"http://127.0.0.1:{port}/api/{address}?{urlencode(values)}",
                                      json.dumps(body).encode() if body else None, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with DIRECT.open(request, timeout=timeout) as response:
         content = response.read()
         return json.loads(content) if response.headers.get_content_type() == "application/json" else content
 
