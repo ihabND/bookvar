@@ -98,8 +98,9 @@ This question was answered by the free local model, which is much slower than Cl
 ## Known limits
 
 - Hints about who is meant and who speaks are guesses by a model, and some are wrong.
-- The app searches only once. If that misses the passage, it says that the story has not explained this yet, even if it has.
-  This happens when the text only says "he" and the question uses the name. Asking with other words can help.
+- The app searches only once. If that misses the passage, the answer can be incomplete or wrong, or the app says that the
+  story has not explained this yet, even if it has. This happens when the text only says "he" and the question uses the
+  name. Asking with other words can help.
 - A question such as "What happened to Marmeladov?" can get an old answer, because the search may find an earlier scene. The
   demo therefore asks "How did Marmeladov die?"
 - The figures for questions are for Claude Haiku. The free local model can answer too, but was not measured.

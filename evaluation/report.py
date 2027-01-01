@@ -98,8 +98,8 @@ Margin's own published figures come from another model (Qwen2.5-7B) and its auth
 of 27 secrets and answered 7 of 22 questions, and Margin kept 27 of 27 and answered 12 of 22."""),
     "agent": ("An agent was tried, and removed", """The agent could search again, look up a person, or read more, up to six times. It answered one question more than one
 search, for five times the tokens, so the app now searches once. The one question that only the agent got wrong had nearly
-the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app, read these answers
-a second time. The code is at the git tag `with-agent`."""),
+the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app and knew Haiku's
+verdicts, read these answers a second time, so that is no independent check. The code is at the git tag `with-agent`."""),
     "answers": ("The same answers, judged a second time", """A person read every answer of the app that said something. Refusals need no judge."""),
 }
 

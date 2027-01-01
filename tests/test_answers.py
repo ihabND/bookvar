@@ -71,7 +71,7 @@ def test_the_model_gets_one_search_and_nothing_later(tiny_book, play, position):
     asked = play({"answer": "Anna found it.", "quotes": [{"paragraph": 0, "text": "I found word0 there."}]})
     assert answer("What did Anna find?", BookTools("1", position))["answer"] == "Anna found it."
     (_, text, _), _ = asked.call_args
-    assert asked.call_count == 1
+    assert asked.call_count == 1 and text.count("word0 ") == 2  # found by the search, and in the last paragraphs
     assert max(int(n) for n in re.findall(r"word(\d+)", text)) == position
 
 

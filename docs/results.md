@@ -161,8 +161,8 @@ Measured on 2026-12-31.
 
 The agent could search again, look up a person, or read more, up to six times. It answered one question more than one
 search, for five times the tokens, so the app now searches once. The one question that only the agent got wrong had nearly
-the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app, read these answers
-a second time. The code is at the git tag `with-agent`.
+the same answer from both, so its real lead may be two. Claude Opus 5.6, which helped to build this app and knew Haiku's
+verdicts, read these answers a second time, so that is no independent check. The code is at the git tag `with-agent`.
 
 | What | Model | Result | Share | 95% range |
 |---|---|---|---|---|
