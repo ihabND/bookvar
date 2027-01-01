@@ -120,8 +120,9 @@
     <textarea id="question" rows="3" maxlength="300" required aria-label="Your question" placeholder="Why is she angry with him?"></textarea>
     <button class="primary">Ask</button>
   </form>
-  <div id="examples" hidden>
-    <p>This demo can’t answer new questions. The <a href="https://github.com/ihabND/bookvar">full version</a> can. These questions were asked and answered before:</p>
+  <div id="saved" hidden>
+    <p id="saved-about">These questions were answered beforehand. More appear as you read.</p>
+    <div id="saved-list"></div>
   </div>
   <div id="answers" aria-live="polite"></div>
 </aside>
@@ -132,7 +133,7 @@
   <div id="note-filter" role="group" aria-label="Show"></div>
   <div id="note-list"></div>
   <button id="download-notes">Download as a text file</button>
-  <p class="note">Saved only in this browser. Clearing its data deletes them.</p>
+  <p id="notes-place" class="note">Saved only in this browser. Clearing its data deletes them.</p>
 </aside>
 <button id="return" class="primary" hidden><svg><use href="#i-back"/></svg>Back to where I was</button>
 

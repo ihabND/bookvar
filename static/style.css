@@ -182,9 +182,11 @@ textarea {
 #return { position: fixed; z-index: 2; bottom: 28px; left: 50%; transform: translateX(-50%); box-shadow: 0 8px 24px rgb(60 20 20 / 0.25); }
 .found { background: var(--gold); border-radius: 8px; }
 .mark.found { border-radius: 0; }
-#examples { margin: 14px 0 22px; }
-#examples button { display: block; width: 100%; margin-top: 10px; text-align: left; font-weight: 500; }
-#examples small, #answers h3 small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+#saved { margin: 14px 0 22px; }
+#saved summary { margin-top: 16px; cursor: pointer; }
+#saved h3 { margin: 18px 0 0; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+#saved button { display: block; width: 100%; margin-top: 10px; text-align: left; font-weight: 500; }
+#saved small, #answers h3 small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 a:not(.button) { color: var(--accent); }
 
 .color { min-width: 44px; padding: 0; background: transparent; border-color: transparent; }

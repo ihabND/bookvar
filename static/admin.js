@@ -128,13 +128,13 @@ function makeCard(book, index) {
 async function exportBook(book, button) {
   button.disabled = true;
   button.textContent = "Exporting… a long novel takes a minute";
-  const response = await fetch(`/api/admin/books/${book.id}/export`, {method: "POST"});
+  let response;
+  try { response = await fetch(`/api/admin/books/${book.id}/export`, {method: "POST"}); }
+  finally { button.disabled = false; button.textContent = "Export book file"; }
   if (!response.ok) throw new Error((await response.json()).detail);
   const url = URL.createObjectURL(await response.blob());
   make("a", "", {href: url, download: `${book.title.replace(/[\\/:*?"<>|]/g, "")}.bookvar`}).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  button.disabled = false;
-  button.textContent = "Export book file";
 }
 
 function update(card, book) {
