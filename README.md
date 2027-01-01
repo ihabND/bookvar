@@ -14,6 +14,29 @@ or "she" is. They can click a word for its meaning, have the book read aloud, an
 so far. They can highlight passages in four colours and add notes, which stay in their own browser. The original text is
 always one click away.
 
+## What it looks like
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/pictures/original.png" alt="A page of Alice's Adventures in Wonderland as it was written"><br><b>As it was written.</b> The first paragraph is one sentence of 101 words.</td>
+    <td width="50%" valign="top"><img src="docs/pictures/easier.png" alt="The same page with short sentences, one modern word and underlined names"><br><b>The same page, made easier.</b> Short sentences, modern words in yellow, and a line under everybody you can ask about.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/pictures/who-is-meant.png" alt="A click on “he” has opened a short note about Mr. Utterson"><br><b>Who is “he”?</b> A click shows the person and what the story has said about them so far.</td>
+    <td width="50%" valign="top"><img src="docs/pictures/word.png" alt="A click on “undemonstrative” shows that it means unemotional here"><br><b>What does this word mean?</b> The dictionary works without the internet and can read the word aloud.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/pictures/questions.png" alt="Answered questions next to The Strange Case of Dr. Jekyll and Mr. Hyde. The answer to “Who is Mr. Hyde really?” is “The story has not explained this yet.”"><br><b>Questions without spoilers.</b> The answer uses only what you have read, so the secret stays a secret.</td>
+    <td width="50%" valign="top"><img src="docs/pictures/notes.png" alt="Highlights in four colours and a note next to the first page of Crime and Punishment"><br><b>Highlights and notes.</b> They stay on your computer.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/pictures/settings.png" alt="The settings for reading help, next to A Portrait of the Artist as a Young Man"><br><b>You choose how much help you want.</b> Each part can be switched on or off.</td>
+    <td width="50%" valign="top"><img src="docs/pictures/dark.png" alt="A dark page with the font OpenDyslexic and thin dotted lines under names"><br><b>Your own look.</b> Five colour themes and five fonts. Here: dark, OpenDyslexic and “Quiet marks”.</td>
+  </tr>
+</table>
+
+The pictures show the Windows version.
+
 ## Results
 
 | What was measured | Result | 95% range |
