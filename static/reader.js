@@ -102,9 +102,15 @@ function render(paragraph, number) {
   const box = make("div", "", {className: "paragraph"});
   box.dataset.number = number;
   const speaker = settings.speakers && paragraph.speaker ? addSpeaker(sentences, nameAt(paragraph.speaker, number, "usual")) : {};
-  let line;
+  let line, count = 0;
   sentences.forEach((sentence, index) => {
-    if (index === 0 || (settings.breaks && index % 4 === 0)) box.append(line = make("p"));
+    // "alas! too evident" is one sentence, but the computer that prepared the book has cut it at the "!"
+    const goesOn = /^[“‘(]?\p{Ll}/u.test(sentence);
+    if (index === 0 || (settings.breaks && count >= 4 && !goesOn)) {
+      box.append(line = make("p"));
+      count = 0;
+    }
+    count++;
     if (index === 0 && speaker.before) line.append(make("span", speaker.before, {className: "added"}));
     const marks = settings.names === "written" ? [] : paragraph.marks[version].filter(m => m[0] === index);
     const span = make("span", "", {className: "sentence", index}), words = settings.modern ? paragraph.words : {};
