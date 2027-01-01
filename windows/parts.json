@@ -20,23 +20,23 @@
     "sha256": "31f4af16c54b532fd5484d4cc33aee588a31bb5b70683ae8197842fde5b586bc"
   },
   "book-alice": {
-    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Alices-Adventures-in-Wonderland.bookvar",
-    "sha256": "96259650bbf5d1997d3fc65402034fd87f3f541a11b4aece4f1d445c4d3b8de0"
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-2/Alices-Adventures-in-Wonderland.bookvar",
+    "sha256": "6fd8a20b945983556cefe4c04401bdb3a220bcbce719b46c30ebd121cb7522b2"
   },
   "book-crime": {
-    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Crime-and-Punishment.bookvar",
-    "sha256": "9035cbe93c9efe699afb26056a16f69bd107a4e05a249b41426e30397e6dec9e"
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-2/Crime-and-Punishment.bookvar",
+    "sha256": "521e20d76c9ac22d74948ac49ce2c065ec64c701892edd4d06b904a90f1d935e"
   },
   "book-gatsby": {
-    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/The-Great-Gatsby.bookvar",
-    "sha256": "06522ba46833de8bfc2c673edb4ef95d994528245a76622a74f2cd3da5f2ed10"
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-2/The-Great-Gatsby.bookvar",
+    "sha256": "74c5d104c9d85088054cf26b527dbede44dd06ff1895050617202ed4fabc2092"
   },
   "book-jekyll": {
-    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/Dr-Jekyll-and-Mr-Hyde.bookvar",
-    "sha256": "4f150934745b27b884993426c1fcdf2871d8827103b9d810b151bd08f8d535ca"
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-2/Dr-Jekyll-and-Mr-Hyde.bookvar",
+    "sha256": "58006743885722882f87bf7e8c594d120d63222f8be570e5c34541b48b9f0c9a"
   },
   "book-portrait": {
-    "address": "https://github.com/ihabND/bookvar/releases/download/books-1/A-Portrait-of-the-Artist-as-a-Young-Man.bookvar",
-    "sha256": "c16b34ea56c7cea3ae7093d376387d61f323f4fda3544afeed01248cb45e6784"
+    "address": "https://github.com/ihabND/bookvar/releases/download/books-2/A-Portrait-of-the-Artist-as-a-Young-Man.bookvar",
+    "sha256": "fa811ec1be3d3fa87cf44b8b30976fb7f102c95c61290f1b10ae17e87ee9bf4e"
   }
 }

@@ -102,16 +102,16 @@ Only publish books whose author and translator died more than 70 years ago, and 
 
 ```
 .venv\Scripts\python windows/build.py --books books
-ISCC /DVersion=1.0.0 windows\bookvar.iss
+ISCC /DVersion=1.0.1 windows\bookvar.iss
 ```
 
-For a new version, change `VERSION` in `simplifier/settings.py` and push a tag with the same number, such as `v1.0.1`.
+For a new version, change `VERSION` in `simplifier/settings.py` and push a tag with the same number, such as `v1.0.2`.
 GitHub then makes the installer, tests it and prepares a draft on the releases page. Nobody sees it until you publish it.
 
 A release that only has book files must not become the "latest" one, because the download links lead there:
 
 ```
-gh release create books-2 books/Frankenstein.bookvar --latest=false --title "More books" --notes "Double-click a book to add it."
+gh release create books-3 books/Frankenstein.bookvar --latest=false --title "More books" --notes "Double-click a book to add it."
 ```
 
 ## Use the book tools in another AI program

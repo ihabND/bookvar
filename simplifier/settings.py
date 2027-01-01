@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DATA = Path(os.environ.get("DATA_FOLDER", "data"))
 DICTIONARY = Path(os.environ.get("DICTIONARY_FOLDER", DATA / "wordnet"))
 DEMO = os.environ.get("DEMO") == "1"  # the public demo: no AI, and visitors see all saved questions at once
