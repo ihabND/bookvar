@@ -29,6 +29,7 @@ Bookvar.
 - Select some text to highlight it or to write a note.
 - **Listen** reads the page aloud.
 - **Settings** changes the font, the colours and how much the text is simplified. "Original" shows the book as it was written.
+  If the marks in the text distract you, switch on "Quiet marks".
 
 AI wrote the short sentences, the notes about people and the answers. They can contain mistakes. The original text is
 always there to compare.

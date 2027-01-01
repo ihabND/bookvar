@@ -7,7 +7,7 @@ const PRESETS = {
   Easiest: {short: true, modern: true, breaks: true, speakers: true, names: "same"},
 };
 const LOOK = {theme: "cream", font: "Lexend", size: 20, line: 1.7, letters: 0, words: 0, width: 65, layout: "scroll",
-              focus: false, voice: "af_heart", speed: 1};
+              quiet: false, focus: false, voice: "af_heart", speed: 1};
 const settings = {...PRESETS.Easier, ...LOOK, ...JSON.parse(localStorage.getItem("reader-settings") || "{}")};
 
 const bookId = new URLSearchParams(location.search).get("book");
@@ -245,7 +245,7 @@ async function turn(step) {
 
 function applyLook() {
   const root = document.documentElement;
-  Object.assign(root.dataset, {theme: settings.theme, layout: settings.layout, focus: settings.focus});
+  Object.assign(root.dataset, {theme: settings.theme, layout: settings.layout, focus: settings.focus, quiet: settings.quiet});
   for (const name of ["size", "letters", "words", "width"]) root.style.setProperty(`--${name}`, settings[name]);
   root.style.setProperty("--line-height", settings.line);
   root.style.setProperty("--font", `"${settings.font}"`);
