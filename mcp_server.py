@@ -15,7 +15,7 @@ from simplifier.tools import BookTools
 def make_server(book_id: str, position: int) -> MCPServer:
     tools = BookTools(book_id, position)
     # the title is left out, so that the program relies on the tools and not on what it knows about the book
-    server = MCPServer("book-simplifier", instructions=(
+    server = MCPServer("bookvar", instructions=(
         "Tools for a novel that somebody is reading. They show only what has been read so far. Answer questions about "
         "the novel only from these tools. If they don't answer a question, say that the story has not explained it yet."))
     for tool in tools.all():

@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: The public demo of Book Simplifier. One Lambda function with a public address, no database, no AI models.
+Description: The public demo of Bookvar. One Lambda function with a public address, no database, no AI models.
 
 Parameters:
   Image:
@@ -17,7 +17,7 @@ Resources:
   Logs:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: /aws/lambda/book-simplifier-demo
+      LogGroupName: /aws/lambda/bookvar-demo
       RetentionInDays: 14
 
   Role:
@@ -41,7 +41,7 @@ Resources:
   Demo:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: book-simplifier-demo
+      FunctionName: bookvar-demo
       PackageType: Image
       Code: {ImageUri: !Ref Image}
       Role: !GetAtt Role.Arn

@@ -32,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t book-simplifier .
-      - run: docker run -d --name app -p 127.0.0.1:8080:8080 book-simplifier
+      - run: docker build -t bookvar .
+      - run: docker run -d --name app -p 127.0.0.1:8080:8080 bookvar
       - run: curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/api/settings
       - run: docker logs app
         if: always()

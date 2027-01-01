@@ -3,7 +3,7 @@ import os
 
 from opentelemetry import trace
 
-tracer = trace.get_tracer("book-simplifier")
+tracer = trace.get_tracer("bookvar")
 
 
 def start() -> None:
@@ -15,7 +15,7 @@ def start() -> None:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-    provider = TracerProvider(resource=Resource.create({"service.name": "book-simplifier"}))
+    provider = TracerProvider(resource=Resource.create({"service.name": "bookvar"}))
     provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(provider)
 

@@ -1,4 +1,4 @@
-# Book Simplifier
+# Bookvar
 
 A web reader that makes old classics easier to read, and an AI that answers questions about the story without giving
 away what comes later.
@@ -41,7 +41,7 @@ All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/
 - **An agent was built, measured and removed.** It could search again, look up a person or read more, up to six times. It
   answered 18 of 22 questions and one search 17, for five times the tokens (29,224 and 5,534) and in 10 seconds instead of
   4. Both kept all 27 secrets, because both had the same limit and checks in the code. The agent did find more of the hard
-  passages, 14 of 16 against 10. The agent's code is at the tag [`with-agent`](https://github.com/ihabND/book-simplifier/tree/with-agent).
+  passages, 14 of 16 against 10. The agent's code is at the tag [`with-agent`](https://github.com/ihabND/bookvar/tree/with-agent).
 - **A result that looked wrong was wrong.** Failed model calls had counted as wrong answers, or as kept secrets. Now they
   are repeated, never stored and never counted.
 
@@ -119,6 +119,8 @@ and run it with Docker. A template for AWS Lambda is included, but it has not be
 
 I wanted more people to be able to read the classics, and I wanted to experiment with how literature can be changed and
 shaped. I also write prose myself; [here is one of my stories](https://binku.rs/ihab-novalic-proza/), in my native language.
+
+The name is a play on *bukvar*, the Serbian word for the book that children learn to read from.
 
 ## Credits
 

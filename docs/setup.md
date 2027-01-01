@@ -99,8 +99,8 @@ $env:OTEL_EXPORTER_OTLP_ENDPOINT = "http://127.0.0.1:6006"
 ## Docker
 
 ```
-docker build -t book-simplifier .
-docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/models:ro -e OLLAMA_HOST=http://host.docker.internal:11434 book-simplifier
+docker build -t bookvar .
+docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/models:ro -e OLLAMA_HOST=http://host.docker.internal:11434 bookvar
 ```
 
 This uses your own books and the Ollama on your computer. The demo needs neither. `make_demo.py` first collects its
@@ -109,8 +109,8 @@ books and stored answers in `demo-data`: four novels, and all pasted texts that 
 
 ```
 .venv\Scripts\python make_demo.py
-docker build -t book-simplifier .
-docker run --rm -p 127.0.0.1:8000:8080 -m 1g -e DEMO=1 -e DATA_FOLDER=demo-data book-simplifier
+docker build -t bookvar .
+docker run --rm -p 127.0.0.1:8000:8080 -m 1g -e DEMO=1 -e DATA_FOLDER=demo-data bookvar
 ```
 
 The demo also runs with a read-only disk: add `--read-only --tmpfs /tmp:exec`.
@@ -121,20 +121,20 @@ One Lambda function runs the image and gets a public address. It costs nothing w
 $0.10 a month for each GB of the stored image. Replace `NUMBER` and `REGION` with those of your AWS project.
 
 ```
-aws ecr create-repository --repository-name book-simplifier
+aws ecr create-repository --repository-name bookvar
 aws ecr get-login-password | docker login --username AWS --password-stdin NUMBER.dkr.ecr.REGION.amazonaws.com
-docker build --provenance=false -t NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1 .
-docker push NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1
-aws cloudformation deploy --stack-name book-simplifier-demo --template-file aws/demo.yaml --capabilities CAPABILITY_IAM --parameter-overrides Image=NUMBER.dkr.ecr.REGION.amazonaws.com/book-simplifier:1
-aws cloudformation describe-stacks --stack-name book-simplifier-demo --query Stacks[0].Outputs
+docker build --provenance=false -t NUMBER.dkr.ecr.REGION.amazonaws.com/bookvar:1 .
+docker push NUMBER.dkr.ecr.REGION.amazonaws.com/bookvar:1
+aws cloudformation deploy --stack-name bookvar-demo --template-file aws/demo.yaml --capabilities CAPABILITY_IAM --parameter-overrides Image=NUMBER.dkr.ecr.REGION.amazonaws.com/bookvar:1
+aws cloudformation describe-stacks --stack-name bookvar-demo --query Stacks[0].Outputs
 ```
 
 For an update, build and push the image with the next number and run `aws cloudformation deploy` with that number. This
 deletes everything again:
 
 ```
-aws cloudformation delete-stack --stack-name book-simplifier-demo
-aws ecr delete-repository --repository-name book-simplifier --force
+aws cloudformation delete-stack --stack-name bookvar-demo
+aws ecr delete-repository --repository-name bookvar --force
 ```
 
 ## Tests and evaluation

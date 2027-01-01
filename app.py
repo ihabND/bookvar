@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
 
 
 tracing.start()
-app = FastAPI(title="Book Simplifier", lifespan=None if settings.DEMO else lifespan)
+app = FastAPI(title="Bookvar", lifespan=None if settings.DEMO else lifespan)
 if not settings.DEMO:
     app.include_router(admin.router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)

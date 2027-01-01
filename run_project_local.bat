@@ -1,6 +1,6 @@
 @echo off
 rem Starts the reader on this computer and opens it in the browser. Close this window to stop it.
-title Book Simplifier
+title Bookvar
 cd /d "%~dp0"
 set "ADDRESS=http://127.0.0.1:8000/"
 
