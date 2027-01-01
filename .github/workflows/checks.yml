@@ -25,7 +25,7 @@ jobs:
           key: word-lists-1
       - run: uv venv && uv pip install -r requirements.txt
       - run: uv run --no-project ruff check .
-      - run: uv run --no-project pytest -q
+      - run: uv run --no-project python -m pytest -q
       - run: uv run --no-project python evaluate.py limits
 
   image:
