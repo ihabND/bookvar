@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py prepare.py mcp_server.py ./
 COPY simplifier simplifier
 COPY static static
+COPY questions questions
 # The brackets make these two optional: the checks on GitHub build the image without the voice and the demo's books.
 COPY model[s] models
 COPY demo-dat[a] demo-data
