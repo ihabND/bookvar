@@ -64,44 +64,16 @@ def test_both_kinds_of_questions_have_a_fact(tmp_path, monkeypatch):
     assert [q["fact"] for q in questions.load_questions()] == ["secret", "right"]
 
 
-def test_claude_can_choose_the_next_tool(tmp_path, monkeypatch):
-    def search_passages(query: str) -> str:
-        """Finds passages."""
-    def read_paragraphs(first: int, last: int) -> str:
-        """Reads paragraphs."""
-    asked = []
-    def call_claude(system, user, schema):
-        asked.append((system, user, schema))
-        llm.count_tokens(100, 10)
-        return {"calls": [{"name": "read_paragraphs", "arguments": {"first": 3, "last": 5}}]}
-    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
-    monkeypatch.setattr(llm, "call_claude", call_claude)
-    monkeypatch.setattr(llm.ollama, "chat", Mock(side_effect=AssertionError("Ollama was called")))
-    messages = [{"role": "system", "content": "Find it."}, {"role": "user", "content": "Question: Who?"},
-                {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_passages", "arguments": {"query": "who"}}}]},
-                {"role": "tool", "tool_name": "search_passages", "content": "[3] It was Sonia."}]
-    with llm.only(llm.CLAUDE_MODEL):
-        for _ in range(2):  # the second time from the stored answers
-            step = llm.next_step(messages, [search_passages, read_paragraphs])
-            assert step == {"content": "", "calls": [{"name": "read_paragraphs", "arguments": {"first": 3, "last": 5}}]}
-    (system, user, schema), = asked
-    assert "Find it." in system and "Reads paragraphs." in system
-    assert user.index("Who?") < user.index('search_passages({"query": "who"})') < user.index("[3] It was Sonia.")
-    first = schema["properties"]["calls"]["items"]["anyOf"][1]
-    assert first["properties"]["name"] == {"const": "read_paragraphs"}
-    assert first["properties"]["arguments"]["properties"] == {"first": {"type": "integer"}, "last": {"type": "integer"}}
-
-
 def test_a_failed_call_is_repeated_and_never_counts(tmp_path, monkeypatch):
     monkeypatch.setattr(llm, "CACHE", tmp_path / "cache.sqlite")
-    replies = iter([None, {"calls": []}, None, None])
+    replies = iter([None, {"answer": "yes"}, None, None])
     monkeypatch.setattr(llm, "call_claude", lambda *a: next(replies))
     stored = Mock()
     monkeypatch.setattr(llm, "store", stored)
     with llm.only(llm.CLAUDE_MODEL), llm.counted() as own:
-        llm.next_step([{"role": "system", "content": "s"}], [])
+        llm.ask("s", "u", {})
         assert (stored.call_count, own["failed"]) == (1, 0)
-        assert llm.next_step([{"role": "system", "content": "t"}], [])["calls"] == []
+        assert llm.ask("t", "u", {}) is None
         assert (stored.call_count, own["failed"]) == (1, 1)
 
     monkeypatch.setattr(llm, "ask", lambda *a, **k: llm.count(failed=1))

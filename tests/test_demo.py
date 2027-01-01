@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 import make_demo
-from simplifier import agent, llm, search
+from simplifier import answers, llm, search
 from simplifier.llm import embed
 from simplifier.tools import BookTools
 
@@ -33,10 +33,10 @@ def demo(tiny_book, monkeypatch):
     monkeypatch.setattr(llm, "embed", embed)  # the real one, so that its results are stored
     monkeypatch.setattr(llm.ollama, "embed", lambda input, **_: SimpleNamespace(
         embeddings=np.ones((len(input), 2)), prompt_eval_count=1))
-    replies = iter(["", json.dumps(ANSWER), json.dumps({"answer": "Anna finds things."})])
+    replies = iter([json.dumps(ANSWER), json.dumps({"answer": "Anna finds things."})])
     monkeypatch.setattr(llm.ollama, "chat", lambda **_: SimpleNamespace(
         message=SimpleNamespace(content=next(replies), tool_calls=None), prompt_eval_count=1, eval_count=1))
-    list(agent.answer(EXAMPLE["question"], BookTools("1", EXAMPLE["paragraph"])))
+    answers.answer(EXAMPLE["question"], BookTools("1", EXAMPLE["paragraph"]))
     search.who_is("1", "c1", 7)
     (tiny_book / "examples.json").write_text(json.dumps([EXAMPLE]), encoding="utf-8")
 
@@ -75,12 +75,12 @@ def test_the_demo_shows_everything_and_changes_nothing(demo, tiny_book):
     selected = demo.get("/api/books/1/who", params={"name": "found", "paragraph": 6})
     assert selected.status_code == 503 and FULL_VERSION in selected.json()["detail"]
 
-    def ask(question: str) -> dict:
-        reply = demo.post("/api/books/1/ask", json={"question": question, "paragraph": EXAMPLE["paragraph"]})
-        return json.loads(reply.text.splitlines()[-1])
+    def ask(question: str) -> httpx.Response:
+        return demo.post("/api/books/1/ask", json={"question": question, "paragraph": EXAMPLE["paragraph"]})
 
-    assert ask(EXAMPLE["question"]) == ANSWER
-    assert FULL_VERSION in ask("What else?")["error"]
+    assert ask(EXAMPLE["question"]).json() == ANSWER
+    unknown = ask("What else?")
+    assert unknown.status_code == 503 and FULL_VERSION in unknown.json()["detail"]
     assert fingerprints(tiny_book) == before
 
 

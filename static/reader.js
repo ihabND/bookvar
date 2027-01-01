@@ -657,49 +657,28 @@ async function showQuote(number, highlightId) {
 }
 $("#return").onclick = async () => { $("#return").hidden = true; await goTo(returnTo.place); returnTo = null; };
 
-async function* readLines(response) {
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  for (let rest = "", done = false; !done;) {
-    const chunk = await reader.read(), lines = (rest + (chunk.value || "")).split("\n");
-    rest = lines.pop();
-    done = chunk.done;
-    yield* lines.map(line => JSON.parse(line));
-  }
-}
-
 const chapterOf = number => book.chapters.find(c => c.parts.at(-1)[1] >= number).title;
 
 async function askBook(question, paragraph, note = "") {
-  const box = make("article"), steps = make("ol"), add = (...content) => box.append(make(...content));
-  const say = text => steps.append(make("li", text));
-  const title = make("h3", question);
+  const box = make("article"), title = make("h3", question), waiting = make("p", "Searching what you have read…", {className: "muted"});
   if (note) title.append(make("small", note));
-  box.append(title, steps);
+  box.append(title, waiting);
   $("#answers").prepend(box);
-  say("Thinking about your question…");
+  let reply = {detail: "This question can't be answered right now. Please ask again."};
   try {
     const response = await fetch(`/api/books/${bookId}/ask`, {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({question, paragraph})});
-    if (!response.ok) throw new Error("This question can't be asked here.");
-    let answered = false;
-    for await (const {step, error, answer, quotes} of readLines(response)) {
-      if (error) throw new Error(error);
-      if (step) { say(`${step}…`); continue; }
-      answered = true;
-      steps.remove();
-      add("p", answer);
-      for (const {paragraph, text} of quotes) {
-        const quote = make("button", `“${text}”`, {className: "quote", onclick: () => showQuote(paragraph)});
-        quote.append(make("small", `Show it in ${chapterOf(paragraph)}`));
-        box.append(quote);
-      }
-      add("p", "Written by AI from what you have read so far. It can be wrong.", {className: "note"});
-    }
-    if (!answered) throw new Error("The answer stopped. Please ask again.");
-  } catch (error) {
-    steps.remove();
-    add("p", error.message);
+    if (response.ok || response.status === 503) reply = await response.json();  // 503 says what is wrong, such as a missing Ollama
+  } catch { /* the message above is shown */ }
+  waiting.remove();
+  if (!reply.answer) return box.append(make("p", reply.detail));
+  box.append(make("p", reply.answer));
+  for (const {paragraph, text} of reply.quotes) {
+    const quote = make("button", `“${text}”`, {className: "quote", onclick: () => showQuote(paragraph)});
+    quote.append(make("small", `Show it in ${chapterOf(paragraph)}`));
+    box.append(quote);
   }
+  box.append(make("p", "Written by AI from what you have read so far. It can be wrong.", {className: "note"}));
 }
 
 let isAsking = false;

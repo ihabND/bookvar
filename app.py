@@ -1,16 +1,15 @@
 """The reader. Start it with: uvicorn app:app"""
-import json
 import shutil
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
-from simplifier import admin, agent, dictionary, llm, people, search, settings, speech, tracing
+from simplifier import admin, answers, dictionary, llm, people, search, settings, speech, tracing
 from simplifier.tools import BookTools
 
 
@@ -129,8 +128,7 @@ class Question(BaseModel):
 
 
 @app.post("/api/books/{book_id}/ask")
-def ask(book_id: int, asked: Question) -> StreamingResponse:
-    """One JSON object per line: first the steps, then the answer or an error."""
+def ask(book_id: int, asked: Question) -> dict:
     book, _ = load(book_id)
     if asked.paragraph >= len(book["paragraphs"]):
         raise HTTPException(404, "There is no such paragraph.")
@@ -139,14 +137,10 @@ def ask(book_id: int, asked: Question) -> StreamingResponse:
     except FileNotFoundError:
         raise HTTPException(404, "This book has not been prepared yet.") from None
 
-    def lines():
-        try:
-            for event in agent.answer(asked.question, tools):
-                yield json.dumps(event) + "\n"
-        except llm.NotAvailable as problem:
-            yield json.dumps({"error": str(problem)}) + "\n"
-
-    return StreamingResponse(lines(), media_type="application/x-ndjson")
+    try:
+        return answers.answer(asked.question, tools)
+    except llm.NotAvailable as problem:
+        raise HTTPException(503, str(problem)) from None
 
 
 @app.get("/api/define")

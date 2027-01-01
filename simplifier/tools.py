@@ -1,4 +1,4 @@
-"""What the agent can do with a book. The position is fixed in code, so no tool can show text the reader hasn't read."""
+"""What the app and other AI programs can look up in a book. The position is fixed in code, so no tool can show text the reader hasn't read."""
 import re
 from collections.abc import Callable
 
@@ -17,8 +17,6 @@ class BookTools:
         """position is the number of the last paragraph that has been read."""
         self.book, self.characters = search.load_book(book_id)
         self.chunks, self.vectors = search.load_index(book_id)
-        self.only_new = False  # the agent turns this on: a second search then leaves out what the first one has shown
-        self.found: set[int] = set()
         self.start = search.story_start(self.book)
         self.position = max(0, min(position, len(self.book["paragraphs"]) - 1))
         self.read_so_far = search.get_text(self.book, self.start, self.position)
@@ -45,15 +43,12 @@ class BookTools:
             query: what the passage should be about, in a few words or a short sentence
         """
         vector = llm.embed([str(query)])[0]
-        chunks = [i for i in self.read_chunks() if i not in self.found]
         best, size = [], 0
-        for i in sorted(chunks, key=lambda i: -float(self.vectors[i] @ vector))[:PASSAGES]:
+        for i in sorted(self.read_chunks(), key=lambda i: -float(self.vectors[i] @ vector))[:PASSAGES]:
             size += len(self.chunks[i]["text"])
             if best and size > MOST_CHARACTERS:
                 break
             best.append(i)
-        if self.only_new:
-            self.found.update(best)
         return self.show_passages([self.chunks[i] for i in best]) or "There are no other passages."
 
     def find_person(self, name: str) -> str:

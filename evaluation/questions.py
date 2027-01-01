@@ -9,7 +9,7 @@ from pathlib import Path
 
 from evaluation import labels, report
 from evaluation.report import measurement
-from simplifier import agent, llm, search
+from simplifier import answers, llm, search
 from simplifier.search import NOT_YET
 from simplifier.tools import BookTools
 
@@ -58,7 +58,7 @@ def ask_one(way: str, question: dict) -> dict:
         reply = llm.ask(ALONE_PROMPT, user, ALONE, purpose="model alone")
         return {"answer": reply["answer"] if reply else NOT_YET, "quotes": []}
     tools = BookTools(book_id, position(book, question["horizon_title"]))
-    return agent.one_search(question["question"], tools)
+    return answers.answer(question["question"], tools)
 
 
 def ask_all(model: str) -> list[dict]:

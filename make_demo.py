@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from prepare import people_in
-from simplifier import agent, llm, search
+from simplifier import answers, llm, search
 from simplifier.tools import BookTools
 
 DEMO_DATA = Path("demo-data")
@@ -45,7 +45,7 @@ def main() -> None:
     for book_id in books:
         use_everything(book_id)
     for example in examples:
-        *_, answer = agent.answer(example["question"], BookTools(str(example["book"]), example["paragraph"]))
+        answer = answers.answer(example["question"], BookTools(str(example["book"]), example["paragraph"]))
         print(f"\n{example['question']}\n  {answer['answer']}")
     llm.load = load
 
