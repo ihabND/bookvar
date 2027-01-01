@@ -141,7 +141,7 @@ This question was answered by the free local model, which is much slower than Cl
 - Some long sentences stay long, because no safe way to split them was found.
 - The dictionary lists general meanings. "Here it means" shows the one that fits the sentence, if there is one.
 - Letters and verse are treated like normal paragraphs.
-- No study with readers has been done yet. The figures measure the AI, not whether people understand a book better.
+- Only a limited study with readers has been done yet, and this is the next planned step.
 
 ## Run it
 
