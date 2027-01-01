@@ -241,7 +241,7 @@ def test_a_second_start_only_opens_a_window(...): ...
   - Without Edge: `webbrowser.open`, and the message "Bookvar is open in your browser. Click OK to stop it."
   - Port taken: "Bookvar can't start, because another program uses its place (port 27182). Restart the computer and try again."
   - A named mutex `BookvarRunning` exists while the app runs, for the installer.
-  - `--check` opens no window. It checks for every included book a note, the questions and one answer, then one word and one spoken sentence, prints what it did, and returns 0 or 1.
+  - `--check` opens no window. It checks for every included book a note, the questions and one answer, then one word and one spoken sentence that is new each time (finished recordings are kept in TEMP and would hide a broken voice), prints what it did, and returns 0 or 1.
 - [ ] **Step 3:** All tests, `ruff`, commit: `feat: start Bookvar in its own window`
 
 ### Task 8: The program folder
@@ -267,7 +267,7 @@ def test_every_part_is_on_the_licence_page(): ...        # every package, both v
 def test_the_voice_gets_a_relative_path(monkeypatch): ...
     # data folder "C:/Users/Č/x/espeak-ng-data", current folder "C:/Users/Č" -> the argument for eSpeak is ASCII
 ```
-- [ ] **Step 2:** Implement `build.py [--books <folder>]`. It writes `build/Bookvar/` with `python/`, `start.py`, `app.py`, `simplifier/`, `static/`, `models/`, `dictionary/`, `books/` and `licences/`. `requirements-reader.txt` has `fastapi`, `uvicorn`, `ollama`, `httpx`, `wn`, `numpy`, `kokoro-onnx`, `soundfile` and `opentelemetry-sdk`, plus what Task 1 found. The dictionary is made with `wn.add(...)` and keeps only `wn.db`. Licence texts come from each package's own folder.
+- [ ] **Step 2:** Implement `build.py [--books <folder>]`. It writes `build/Bookvar/` with `python/`, `start.py`, `app.py`, `simplifier/`, `static/`, `models/`, `dictionary/`, `books/` and `licences/`. `requirements-reader.txt` has `fastapi`, `uvicorn`, `ollama`, `httpx`, `wn`, `numpy`, `kokoro-onnx`, `soundfile` and `opentelemetry-sdk`, and `msvc-runtime`, whose `msvcp140.dll` and `msvcp140_1.dll` go next to `python.exe`. Of `opentelemetry-sdk` only what `tracing.py` imports at the start is needed. The dictionary is made with `wn.add(...)` and keeps only `wn.db`. Licence texts come from each package's own folder.
 - [ ] **Step 3:** In `speech.py`, before `Kokoro` is made and only if the path isn't ASCII, replace `EspeakAPI._data_path_argument` of `phonemizer.backend.espeak.api` with a function that returns `os.path.relpath(data_path).encode()`. Setting the path in `EspeakConfig` is not enough, because phonemizer makes it absolute again.
 - [ ] **Step 4:** Licence page: each part with its licence and link. The voice section says that the installer as a whole follows the GPL 3, and links to the source code of this version.
 - [ ] **Step 5:** Build, copy the folder to `Čitač knjiga`, set `TEMP` and `LOCALAPPDATA` to folders with a Č too, and run `python\python.exe start.py --check`. Expected: exit code 0.

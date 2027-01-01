@@ -40,6 +40,9 @@ The idea in one sentence: **download one file, click Next, and read a prepared n
 | Saved questions today | 8 for all four novels |
 | Fair questions that the app answered in the evaluation | 17 of 22 |
 | The voice in a folder with a letter such as Č | the whole app closes; it works when the voice gets a relative path |
+| Closing the Edge window | the app stops after half a second, also while other Edge windows are open |
+| Two files of Microsoft's C++ runtime, `msvcp140.dll` and `msvcp140_1.dll` | come from Windows here and can be missing elsewhere, so the installer has to bring them |
+| The program folder without spaCy and developer tools | about 395 MB |
 | The server without a console window | its normal log setup fails, so the starter needs its own log file |
 | Places where a page inserts text as HTML | none, so a book file can't bring a script into the page |
 
@@ -159,7 +162,6 @@ Every step starts with tests that fail first, and ends with the whole test suite
 - **The Windows warning** scares some people away. Even a signature doesn't remove it at once.
 - **Smart App Control,** a feature of some Windows 11 computers, can block unsigned programs completely, without "Run anyway". It's off on your computer, so our tests won't show it. The guide has to mention it.
 - **SignPath may say no.** It wants open-source licences for all parts, and the dictionary and the word list are under Creative Commons. It also shows "SignPath Foundation" as the publisher, not you.
-- **Edge can keep running in the background** after its window closes. Step 1 tests this. If it does, the starter needs another way to notice the end.
 - **Saved answers can be wrong.** They stay marked as written by AI.
 
 ## 11. Sources
