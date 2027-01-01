@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from simplifier import speech
-from windows import build
+from simplifier import settings, speech
+from windows import build, start
 
 
 def versions(path: str) -> dict[str, str]:
@@ -75,3 +75,22 @@ def test_the_voice_gets_a_path_without_special_letters(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path / "Čitač" / "python" / "espeak-ng-data")
     with pytest.raises(RuntimeError, match="no espeak data"):  # elsewhere its own rules stay
         EspeakAPI._data_path_argument(str(tmp_path), (1, 52))
+
+
+def test_the_installer_and_the_starter_mean_the_same():
+    """The installer waits for a running Bookvar, and the uninstaller offers to delete the reader's folder."""
+    script = Path("windows/bookvar.iss").read_text(encoding="utf-8-sig")
+    assert f"AppMutex={start.RUNNING}\n" in script
+    assert f"{{localappdata}}\\{start.HOME.name}'" in script
+    assert "{#Version}" in script and settings.VERSION not in script  # the workflow passes the version on
+
+
+def test_the_included_books_come_from_known_files(part, tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "PARTS", {"book-1": build.PARTS["part"], "python": {}})
+    monkeypatch.setattr(build, "DOWNLOADS", tmp_path / "parts")
+    assert [path.read_bytes() for path in build.find_books(None)] == [b"the part"]
+    (tmp_path / "own").mkdir()
+    (tmp_path / "own" / "My.bookvar").touch()
+    assert [path.name for path in build.find_books(tmp_path / "own")] == ["My.bookvar"]
+    with pytest.raises(SystemExit, match="no book files"):
+        build.find_books(tmp_path / "parts")

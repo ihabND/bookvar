@@ -1,6 +1,6 @@
 """Puts everything for the Windows reader into build/Bookvar, which the installer then packs.
 
-python windows/build.py [--books books]     needs uv. The four novels are taken from the folder with their book files
+python windows/build.py [--books books]     needs uv. Takes the published novels, or the book files in this folder
 """
 import argparse
 import gzip
@@ -28,9 +28,10 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def fetch(name: str, folder: Path = DOWNLOADS) -> Path:
+def fetch(name: str, folder: Path | None = None) -> Path:
     """Downloads a part once. A part that is not exactly the one we know stops the build."""
     address, expected = PARTS[name]["address"], PARTS[name]["sha256"]
+    folder = folder or DOWNLOADS
     path = folder / address.rsplit("/", 1)[1]
     if path.exists() and checksum(path) == expected:
         return path
@@ -42,6 +43,13 @@ def fetch(name: str, folder: Path = DOWNLOADS) -> Path:
         path.unlink()
         raise SystemExit(f"{path.name} is not the file that we know. Somebody has changed it, or the download broke off.")
     return path
+
+
+def find_books(folder: Path | None) -> list[Path]:
+    books = sorted(folder.glob("*.bookvar")) if folder else [fetch(name) for name in PARTS if name.startswith("book-")]
+    if not books:
+        raise SystemExit("There are no book files.")
+    return books
 
 
 def add_python(python: Path) -> None:
@@ -104,11 +112,9 @@ def add_licences(target: Path, packages: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Puts everything for the Windows reader into build/Bookvar.")
-    parser.add_argument("--books", type=Path, default=PROJECT / "books", help="a folder with book files")
+    parser.add_argument("--books", type=Path, help="a folder with book files, instead of the published novels")
     args = parser.parse_args()
-    books = sorted(args.books.glob("*.bookvar"))
-    if not books:
-        raise SystemExit(f"There are no book files in {args.books}")
+    books = find_books(args.books)
 
     shutil.rmtree(TARGET, ignore_errors=True)
     python = TARGET / "python"
