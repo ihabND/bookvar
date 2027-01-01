@@ -50,9 +50,9 @@ and added books.
 
 ## Questions
 
-**Why can't I click every "he" or "she"?** Sometimes the book hasn't said yet who it is, and the name would give something
-away. Sometimes the person has no name in the book, or Bookvar isn't sure. Then it shows nothing, because a wrong name
-would be worse.
+**Why does a "he" or "she" sometimes show nothing?** Sometimes the book hasn't said yet who it is, and the name would give
+something away. Sometimes Bookvar isn't sure, and a wrong name would be worse than none. If a person has no name in the
+book, Bookvar shows the book's own words instead, such as "my father".
 
 **Where are my notes?** Only on your computer, in the folder `%LOCALAPPDATA%\Bookvar`. Without Microsoft Edge, Bookvar
 opens in your usual browser, which then keeps the notes. In the notes panel you can download them as a text file.
