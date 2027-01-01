@@ -87,11 +87,15 @@ function addSentence(parent, sentence, marks, replacements, number) {
 }
 
 // “No!” becomes “No!”, John said. If the text goes on after the speech, the name stands in front.
+// There is no name if the book itself leads to the speech: He thought, “No!”
 function addSpeaker(sentences, name) {
+  const begins = number => /^[“"—]/.test(sentences[number] ?? "");
   const index = sentences.findIndex(s => s.includes("”"));
-  if (index < 0) return {before: `${name}: `};
+  const before = begins(0) ? {before: `${name}: `} : {};
+  if (index < 0) return before;
   const sentence = sentences[index], end = sentence.indexOf("”") + 1, rest = sentence.slice(end).trim();
-  if (rest && !rest.startsWith("“")) return {before: `${name}: `};
+  if (rest && !rest.startsWith("“")) return before;
+  if (!begins(sentences.findLastIndex((s, i) => i <= index && s.includes("“")))) return {};
   return {index, end, text: `${sentence[end - 2] === "," ? "" : ","} ${name} said.`};
 }
 
