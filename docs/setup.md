@@ -142,7 +142,7 @@ docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/mode
 ```
 
 This uses your own books and the Ollama on your computer. The demo needs neither. `make_demo.py` first collects its
-books, notes and answered questions in `demo-data`: four novels, and all pasted texts that are marked as free of copyright. The next
+books, notes and answered questions in `demo-data`: five novels, and all pasted texts that are marked as free of copyright. The next
 `docker build` puts them into the image:
 
 ```

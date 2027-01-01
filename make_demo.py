@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from simplifier import book_file, export, llm, search
 
 DEMO_DATA = Path("demo-data")
-NOVELS = ["11", "43", "2554", "4217"]
+NOVELS = ["11", "43", "2554", "4217", "64317"]
 
 
 def find_books() -> list[str]:
