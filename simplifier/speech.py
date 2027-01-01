@@ -10,8 +10,8 @@ from kokoro_onnx import Kokoro
 
 from simplifier import settings
 
-AUDIO = Path(tempfile.gettempdir()) / "bookvar" if settings.DEMO else settings.DATA / "audio"
-MOST_FILES = 200 if settings.DEMO else None  # the demo has little space
+AUDIO = Path(tempfile.gettempdir()) / "bookvar" if settings.NO_AI else settings.DATA / "audio"
+MOST_FILES = 200 if settings.NO_AI else None  # the demo has little space, and readers should not lose theirs
 lock = Lock()
 
 

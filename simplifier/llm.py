@@ -32,7 +32,7 @@ CLAUDE_AT_ONCE = 16
 CLAUDE_INPUT = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 use_claude = False  # "prepare.py --claude" turns this on, and the reader if Claude Code is installed
 stored_from = (CLAUDE_MODEL, MODEL)  # whose stored answers may be used
-offline = settings.DEMO  # only stored answers, no model is called
+offline = settings.NO_AI  # no model is called
 usage = Counter()  # calls, stored answers, tokens and seconds since the start
 usage_lock = Lock()
 own_usage = ContextVar("own_usage", default=None)  # the same for one task, while others run at the same time
@@ -66,7 +66,7 @@ def only(model: str):
 
 def refuse_if_offline() -> None:
     if offline:
-        raise NotAvailable("This works in the full version, which runs on your own computer.")
+        raise NotAvailable("This needs an AI model.")
 
 
 def count(**numbers: float) -> None:
@@ -106,8 +106,6 @@ def make_key(model: str, *request) -> str:
 
 
 def open_cache() -> sqlite3.Connection:
-    if offline:
-        return sqlite3.connect(f"{CACHE.absolute().as_uri()}?mode=ro", uri=True)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     database = sqlite3.connect(CACHE, timeout=60)
     database.execute("CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, answer)")
