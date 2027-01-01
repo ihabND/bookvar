@@ -25,6 +25,11 @@ always one click away.
     <td width="50%" valign="top"><img src="docs/pictures/who-is-meant.png" alt="A click on “he” has opened a short note about Mr. Utterson"><br><b>Who is “he”?</b> A click shows the person and what the story has said about them so far.</td>
     <td width="50%" valign="top"><img src="docs/pictures/word.png" alt="A click on “undemonstrative” shows that it means unemotional here"><br><b>What does this word mean?</b> The dictionary works without the internet and can read the word aloud.</td>
   </tr>
+</table>
+
+<details><summary>More pictures: questions, notes, settings and a dark look</summary>
+
+<table>
   <tr>
     <td width="50%" valign="top"><img src="docs/pictures/questions.png" alt="Answered questions next to The Strange Case of Dr. Jekyll and Mr. Hyde. The answer to “Who is Mr. Hyde really?” is “The story has not explained this yet.”"><br><b>Questions without spoilers.</b> The answer uses only what you have read, so the secret stays a secret.</td>
     <td width="50%" valign="top"><img src="docs/pictures/notes.png" alt="Highlights in four colours and a note next to the first page of Crime and Punishment"><br><b>Highlights and notes.</b> They stay on your computer.</td>
@@ -34,6 +39,8 @@ always one click away.
     <td width="50%" valign="top"><img src="docs/pictures/dark.png" alt="A dark page with the font OpenDyslexic and thin dotted lines under names"><br><b>Your own look.</b> Five colour themes and five fonts. Here: dark, OpenDyslexic and “Quiet marks”.</td>
   </tr>
 </table>
+
+</details>
 
 The pictures show the Windows version.
 
