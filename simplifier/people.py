@@ -39,6 +39,9 @@ SPEECH_VERB = re.compile(r"\b(?:said|asked|cried|replied|answered|returned|excla
 LABEL = re.compile(r"\b(?:labell?ed|marked|signed|called|named|entitled|inscribed|words?)[,:]? $")
 REST = re.compile(rf"\b(?:{'|'.join(PRONOUNS)}|himself|herself)\b", re.I)
 ARTICLE = re.compile(r"(?:the|an?|my|his|her|their|our|your|this|that|one|some|another)\b", re.I)
+# Words that old books use for people, and that should not become the name of somebody in a hint
+UNKIND = re.compile(r"\b(?:nigger|negro|negress|jew|jewess|kike|sheeny|chink|dago|wop|gypsy|gipsy|savage|cripple|idiot|half-wit|"
+                    r"hunchback|whore|harlot|slut|bitch|bastard|wench|hag|louse|vermin)(?:e?s)?\b", re.I)
 QUESTIONS_AT_ONCE = 20
 PARAGRAPHS_AT_ONCE = 20
 WHO_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun, a name or a description of a person: choose the character it refers to. For [n:his] and [n:her] choose the owner: in "his mother" it is the son, not the mother. [n:SPEECH] stands before a paragraph of speech: choose the character who speaks it. Use unknown if the text does not make it clear.
@@ -333,7 +336,7 @@ def copy_words(words: str, before: str, characters: list[dict]) -> str:
     words = words.replace("'", "’").strip(" .,;:!?“”‘’\"—")
     if " at " not in words:  # the man at Maw’s
         words = words.removesuffix("’s")
-    if not 1 <= len(words.split()) <= 7 or REST.fullmatch(words) or is_mentioned(words, [f for c in characters for f in c["forms"]]):
+    if not 1 <= len(words.split()) <= 7 or REST.fullmatch(words) or UNKIND.search(words) or is_mentioned(words, [f for c in characters for f in c["forms"]]):
         return ""
     found = re.search(rf"(?<!\w){re.escape(words)}(?!\w)", before, re.I)
     if not found:

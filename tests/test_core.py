@@ -259,6 +259,8 @@ def test_people_without_a_name_and_himself_get_a_hint(monkeypatch):
     maw = ["Nick slept.", "The child’s aunt knew the man at Maw’s. He was angry."]
     assert mark(maw, ("unknown", "the man at Maw's"))[1] == [["the man at Maw’s", "unnamed"]]
     assert mark(maw, ("unknown", "the child's"))[1] == [["the child", "unnamed"]]
+    old = ["Nick slept.", "A lovely Jewess opened the door. She smiled."]  # the book says it, but Bookvar doesn't repeat it
+    assert mark(old, ("unknown", "A lovely Jewess"))[1] == []
     assert mark(["Nick slept.", "An ivory-faced and very silvery-haired old woman came. She smiled."],
                 ("unknown", "An ivory-faced and very silvery-haired old woman"))[1] == [
                     ["an ivory-faced and very silvery-haired old woman", "unnamed"]]
