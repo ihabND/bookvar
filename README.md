@@ -11,6 +11,13 @@ or "she" is. They can click a word for its meaning, have the book read aloud, an
 so far. They can highlight passages in four colours and add notes, which stay in their own browser. The original text is
 always one click away.
 
+## Why I built this
+
+I'm a writer as well as a programmer, and some of my prose is
+[published online](https://binku.rs/ihab-novalic-proza/) in my native language. Two wishes led to this project. I wanted
+everyone to be able to read the classics, even when long sentences and old words get in the way. And I wanted to
+experiment, as a writer and a programmer, with how literature can be changed and shaped.
+
 ## Results
 
 | What was measured | Result | 95% range |
@@ -26,7 +33,7 @@ always one click away.
 The questions come from [Margin](https://github.com/YUStulinu/Margin), the labels for people from
 [LitBank](https://github.com/dbamman/litbank) and
 [PDNC](https://github.com/Priya22/project-dialogism-novel-corpus). The model is Claude Haiku 5.5, which also judged the
-answers. No person has checked these answers yet.
+answers.
 
 All results, with sample sizes, ranges and the bad ones: [docs/results.md](docs/results.md).
 
