@@ -1,5 +1,8 @@
 # Set up and use
 
+This page is for the full version, which prepares books and answers new questions. To only read, use
+[Bookvar for Windows](windows.md).
+
 You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com). With
 [Claude Code](https://code.claude.com/docs/en/setup), you only need the small model `bge-m3`. The big one needs about 24 GB
 of memory (graphics card and main memory together). On Windows, install Claude Code with the installer on that page, not
@@ -37,7 +40,8 @@ Click **Manage books** on the start page. There you can:
    Mark it as free of copyright if the public demo may include it.
 2. Check its characters. A mistake there repeats through the whole book.
 3. Prepare it with Claude or Ollama, and watch, stop or continue it. Books are prepared one after another.
-4. Delete it again.
+4. Export it as a book file, which other people can read without AI.
+5. Delete it again.
 
 The preparation stops when the reader is closed. "Continue" goes on where it stopped. The panel only works on this
 computer, and other websites can't use it.
@@ -76,6 +80,34 @@ installed and signed in with your Claude plan. It counts towards the plan's limi
 The book's text is sent to Anthropic. Ollama is still needed for the search. Your plan is only for your own use, so don't
 offer `--claude` to other people through your account.
 
+## Give a prepared book to other people
+
+**Export book file** on the page "Manage books" makes one file, such as `Frankenstein.bookvar`. People with
+[Bookvar for Windows](windows.md) double-click it to add the book. In the terminal:
+
+```
+.venv\Scripts\python -m simplifier.export 84
+```
+
+The file also holds answered questions. Write them into `questions/84.json` first, in the same form as the others there.
+`paragraph` is the place after which the question appears. The export asks a model only for answers that aren't stored yet,
+and stops if a question gets no answer. Check every answer against the book before you publish the file.
+
+Only publish books whose author and translator died more than 70 years ago, and that are free in the USA too.
+
+## Make the Windows version
+
+`windows/build.py` collects everything in `build/Bookvar`, and [Inno Setup](https://jrsoftware.org/isinfo.php) turns it into
+`build/Bookvar-Setup.exe`. Addresses and checksums of all parts are in `windows/parts.json`.
+
+```
+.venv\Scripts\python windows/build.py --books books
+ISCC /DVersion=1.0.0 windows\bookvar.iss
+```
+
+For a new version, change `VERSION` in `simplifier/settings.py` and push a tag with the same number, such as `v1.0.1`.
+GitHub then makes the installer, tests it and prepares a draft on the releases page. Nobody sees it until you publish it.
+
 ## Use the book tools in another AI program
 
 `mcp_server.py` offers four tools for a book through the Model Context Protocol. You choose the book and the
@@ -104,7 +136,7 @@ docker run --rm -p 127.0.0.1:8000:8080 -v ./data:/app/data -v ./models:/app/mode
 ```
 
 This uses your own books and the Ollama on your computer. The demo needs neither. `make_demo.py` first collects its
-books and stored answers in `demo-data`: four novels, and all pasted texts that are marked as free of copyright. The next
+books, notes and answered questions in `demo-data`: four novels, and all pasted texts that are marked as free of copyright. The next
 `docker build` puts them into the image:
 
 ```

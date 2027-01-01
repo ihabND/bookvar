@@ -3,6 +3,9 @@
 A web reader that makes old classics easier to read, and an AI that answers questions about the story without giving
 away what comes later.
 
+**[Download for Windows](https://github.com/ihabND/bookvar/releases/latest)**: four prepared novels that you can read at once,
+without AI, an account or the internet. [How to install it](docs/windows.md).
+
 ![A reader switches on short sentences and modern words, points at “his” to see who is meant, and asks why Dounia wants to marry Luzhin](docs/reader.gif)
 
 Each text is prepared once with a language model. It can be a novel from Project Gutenberg, or a short story or chapter
