@@ -220,6 +220,14 @@ def mark_people(book: dict, characters: list[dict], part_limit: int | None, thin
     for paragraph in (paragraphs[number] for numbers in chosen for number in numbers):
         if paragraph["short"] == paragraph["original"]:
             paragraph["marks"]["short"] = paragraph["marks"]["original"]
+        drop_doubtful(paragraph)
+
+
+def drop_doubtful(paragraph: dict) -> None:
+    """If the short text means somebody who is not in the original paragraph, one of the two is wrong. No hint is better."""
+    marks = paragraph["marks"]
+    there = {mark[3] for mark in marks["original"]} | {paragraph["speaker"]}
+    marks["short"] = [mark for mark in marks["short"] if mark[4] in ("name", "unnamed") or mark[3] in there]
 
 
 def find_cast(paragraphs: list[dict], numbers: range, everyone: list[dict]) -> tuple[list[dict], str]:

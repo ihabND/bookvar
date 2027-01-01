@@ -270,6 +270,23 @@ def test_people_without_a_name_and_himself_get_a_hint(monkeypatch):
     assert mark(["Nick slept."])[2] == []                     # nothing is missing, so nothing is asked
 
 
+def test_the_short_text_names_nobody_who_is_not_in_the_original(monkeypatch):
+    people = [{"id": "c1", "name": "Sonia", "gender": "f", "forms": ["Sonia"]},
+              {"id": "c2", "name": "Polenka", "gender": "f", "forms": ["Polenka"]}]
+    def marks(in_original, in_short):
+        def ask(system, user, schema, purpose="", **_):
+            who = in_short if "was glad." in user else in_original
+            return dict.fromkeys(schema["properties"], who) if purpose == "who is meant" else {}
+        monkeypatch.setattr(llm, "ask", ask)
+        book = {"paragraphs": [{"original": [s], "short": [s]} for s in ("Sonia and Polenka slept.", "She was glad and went home.")],
+                "chapters": [{"parts": [[0, 1]]}]}
+        book["paragraphs"][1]["short"] = ["She was glad.", "She went home."]
+        mark_people(book, people, None)
+        return [m[3] for m in book["paragraphs"][1]["marks"]["short"]]
+    assert marks("Sonia", "Sonia") == ["c1", "c1"]
+    assert marks("Sonia", "Polenka") == [] and marks("unknown", "Polenka") == []
+
+
 def test_a_name_is_shown_only_after_the_book_reveals_it():
     paragraphs = [{"original": [t]} for t in ["A Rabbit ran by.", "It was cold.", "The White Rabbit!",
                                               "Mr. Roger White came."]]
