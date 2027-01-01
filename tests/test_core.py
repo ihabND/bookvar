@@ -1,5 +1,6 @@
 import gzip
 import re
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import numpy as np
@@ -241,6 +242,14 @@ def test_dictionary_finds_base_forms():
     assert define("sisters")["word"] == "sister"
     assert define("acquiesced")["meanings"][0][0] == "verb"
     assert define("whilst")["meanings"] == []
+
+
+def test_dictionary_answers_several_readers_at_once():
+    words = ["river", "storm", "salute", "crown", "sister", "library", "stone", "patience"] * 5
+    define.cache_clear()
+    with ThreadPoolExecutor(8) as readers:
+        found = list(readers.map(define, words))
+    assert all(answer["meanings"] for answer in found)
 
 
 def test_admin_panel_reads_progress_and_refuses_other_websites(monkeypatch, tmp_path):
