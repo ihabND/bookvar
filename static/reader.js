@@ -65,6 +65,8 @@ function addWords(parent, text, replacements, at) {
 // What the book has called this person so far: "names" for the full name, "usual" for the short one.
 const nameAt = (id, number, kind) => people[id][kind].findLast(([first]) => first <= number)?.[1] ?? "";
 
+const whoAt = (mark, number) => mark.dataset.words ?? nameAt(mark.dataset.id, number, "names");
+
 function textNodes(parent) {
   const walker = document.createTreeWalker(parent, NodeFilter.SHOW_TEXT), nodes = [];
   while (walker.nextNode()) if (walker.currentNode.at !== undefined) nodes.push(walker.currentNode);
@@ -76,7 +78,7 @@ function addSentence(parent, sentence, marks, replacements, number) {
   for (const [, start, end, id, kind] of marks) {
     addWords(parent, sentence.slice(position, start), replacements, position);
     const span = make("span", "", {className: "who", tabIndex: 0});
-    span.dataset.id = id;
+    span.dataset[kind === "unnamed" ? "words" : "id"] = id;  // somebody without a name: "my father"
     const other = settings.names === "same" && kind === "name" && nameAt(id, number, "usual");
     addWords(span, other || sentence.slice(start, end), {}, start);
     if (other) for (const node of textNodes(span)) setPlace(node, start, end);  // it stands for the whole name
@@ -301,7 +303,7 @@ const numberOf = target => Number(target.closest(".paragraph").dataset.number);
 function showBubble(target) {
   const notes = marksAround(target).map(h => h.note).filter(Boolean);
   const hint = target.closest(".new") ? `Original word: ${target.closest(".new").dataset.old}`
-    : target.closest(".who") ? nameAt(target.closest(".who").dataset.id, numberOf(target), "names") : "";
+    : target.closest(".who") ? whoAt(target.closest(".who"), numberOf(target)) : "";
   const lines = [...notes.map(note => make("p", note, {className: "own"})), ...(hint ? [make("p", hint)] : [])];
   if (!lines.length) return hideBubble();
   const isSame = !bubble.hidden && notes.length && lines.map(p => p.textContent).join() === [...bubble.children].map(p => p.textContent).join();
@@ -335,8 +337,9 @@ const isWriting = () => { const box = $("#popup textarea"); return box && box.va
 $("#popup").onclick = e => { if (e.target === $("#popup") && !isWriting()) $("#popup").close(); };  // a click next to it
 
 const isWord = text => /^[\p{L}’-]+$/u.test(text);
+const isPerson = text => /^(he|him|his|she|hers?|himself|herself)$/i.test(text);
 
-async function explain({text, number, person, isSelection, place, highlight}) {
+async function explain({text, number, person, words, isSelection, place, highlight}) {
   const body = make("div"), add = (tag, content, props) => { const e = make(tag, content, props); body.append(e); return e; };
   $("#popup-title").textContent = person ? nameAt(person.id, number, "usual") : text;
   $("#popup-body").replaceChildren(body);
@@ -351,7 +354,8 @@ async function explain({text, number, person, isSelection, place, highlight}) {
   }
   placePopup(place);
 
-  if (!person && isWord(text)) await addDictionary(add, text, number);
+  if (!person && isPerson(text)) add("p", words ? `Here: ${words}.` : "It is not certain who is meant here.");
+  else if (!person && isWord(text)) await addDictionary(add, text, number);
   if (person || (isSelection && app.ai)) await addStory(add, person?.id || text, number);
   else if (app.ai) add("button", "Who or what is this?", {onclick: e => { e.target.remove(); addStory(add, text, number); }});
 }
@@ -386,7 +390,7 @@ function explainWord(target) {
   hideBubble();
   if (!word && !marked) return editHighlight(highlight, target.getClientRects()[0]);
   const number = numberOf(target);
-  explain({text: target.closest(".new")?.dataset.old || word?.textContent, number, person: marked && people[marked.dataset.id],
+  explain({text: target.closest(".new")?.dataset.old || word?.textContent, number, person: marked && people[marked.dataset.id], words: marked?.dataset.words,
            place: (marked || word).getClientRects()[0], highlight});
 }
 
@@ -550,8 +554,8 @@ function findSelection() {
     const before = pieces[i - 1]?.place ?? place;
     return (place[0] !== before[0] ? "\n" : place[1] !== before[1] ? " " : "") + text;
   }).join("").trim();
-  const person = first.who?.textContent === text ? people[first.who.dataset.id] : undefined;  // the same as a click on the name
-  return {start, end, text, person, number: start[0], isSelection: true, place: range.getBoundingClientRect()};
+  const who = first.who?.textContent === text ? first.who.dataset : {};  // the same as a click on the name
+  return {start, end, text, person: people[who.id], words: who.words, number: start[0], isSelection: true, place: range.getBoundingClientRect()};
 }
 
 function makeHighlight({start, end, text}) {

@@ -23,11 +23,18 @@ def open_dictionary() -> wn.Wordnet:
     return wn.Wordnet(LEXICON, lemmatizer=Morphy())  # Morphy finds "sister" for "sisters"
 
 
+LITTLE_WORDS = {"it", "us", "who", "me", "or", "am", "as", "at", "is", "my", "no", "so", "we", "if", "i"}  # not IT, and not two letters "u"
+
+
 @lru_cache(maxsize=1000)
 def define(word: str) -> dict:
     with lock:
         entries = open_dictionary().words(word.lower().removesuffix("’s"))
-        entries = [e for e in entries if e.lemma().islower()] or entries  # "sister" before "Sister", the nun
+        small = [e for e in entries if e.lemma().islower()]  # "sister" before "Sister", the nun
+        if word.lower() in LITTLE_WORDS:
+            entries = [e for e in small if len(e.lemma()) >= len(word)]
+        else:
+            entries = small or entries
         if not entries:
             return {"word": word, "sound": "", "meanings": []}
 

@@ -312,6 +312,9 @@ def test_dictionary_finds_base_forms():
     assert define("sisters")["word"] == "sister"
     assert define("acquiesced")["meanings"][0][0] == "verb"
     assert define("whilst")["meanings"] == []
+    for word in ("it", "us", "who", "me", "or"):  # not IT, the US, the WHO, Maine and Oregon
+        assert define(word)["meanings"] == [], word
+    assert define("usa")["meanings"] and define("in")["word"] == "in"
 
 
 def test_dictionary_answers_several_readers_at_once():
