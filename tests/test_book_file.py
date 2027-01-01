@@ -118,10 +118,8 @@ def test_questions_wait_for_the_reader(added_book):
     assert saved.questions("1", 5)["questions"][0] == {"paragraph": 5, "question": "Who found it?"}  # without the answer
 
 
-def test_saved_notes_and_answers_are_found(added_book):
-    assert saved.note("1", "c1", 4) == "Anna finds things."
-    assert saved.note("1", "c1", 0) is None
-    assert saved.note("1", "c2", 4) is None
-    assert saved.answer("1", "Who found it?") == {"answer": "Anna found it.",
+def test_saved_answers_are_found(added_book):
+    assert saved.answer("1", "Who found it?", 5) == {"answer": "Anna found it.",
                                                   "quotes": [{"paragraph": 2, "text": "I found word2 there."}]}
-    assert saved.answer("1", "What else?") is None
+    assert saved.answer("1", "Who found it?", 4) is None  # too early
+    assert saved.answer("1", "What else?", 11) is None

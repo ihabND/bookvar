@@ -15,9 +15,8 @@ lock = Lock()  # all readers share one connection to the dictionary, which can't
 
 @lru_cache(maxsize=1)
 def open_dictionary() -> wn.Wordnet:
-    folder = settings.DATA / "wordnet"
-    folder.mkdir(parents=True, exist_ok=True)
-    wn.config.data_directory = folder
+    settings.DICTIONARY.mkdir(parents=True, exist_ok=True)
+    wn.config.data_directory = settings.DICTIONARY
     wn.config.allow_multithreading = True
     if not any(lexicon.specifier() == LEXICON for lexicon in wn.lexicons()):
         wn.download(LEXICON)

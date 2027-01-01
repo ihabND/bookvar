@@ -30,6 +30,11 @@ def load_index(book_id: str) -> tuple[list[dict], np.ndarray]:
     return build_chunks(load_book(book_id)[0]), np.load(DATA / book_id / "vectors.npy")
 
 
+def ready_books() -> list[int]:
+    last_file = "info.json" if settings.NO_AI else "vectors.npy"  # the last one that is written
+    return sorted(int(path.parent.name) for path in DATA.glob(f"*/{last_file}") if path.parent.name.isdigit())
+
+
 def story_start(book: dict) -> int:
     """The first paragraph after a preface. A preface can give away the whole story, and most readers skip it."""
     chapters = book["chapters"]
@@ -82,6 +87,14 @@ def find_text(book_id: str, name: str, forms: list[str], limit: int) -> list[str
     return [c["text"][:3000] for c in passages(chunks, vectors, query, forms, limit, start)]
 
 
+def saved_note(book_id: str, person_id: str, part_start: int) -> str:
+    """From a book file. Each part of the book has one note for each character whom the reader can click on."""
+    note = read_json(DATA / book_id / "notes.json").get(person_id, {}).get(str(part_start))
+    if not note:
+        raise llm.NotAvailable("There is no note about this person here.")
+    return note
+
+
 def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict:
     """name is a character's id or name, or any text that the reader has selected."""
     book, characters = load_book(book_id)
@@ -93,12 +106,15 @@ def who_is(book_id: str, name: str, paragraph: int, think: bool = False) -> dict
     if person:
         if first_seen is None:
             return {"first_seen": None, "answer": NOT_YET}
+        if settings.NO_AI:
+            return {"first_seen": first_seen, "answer": saved_note(book_id, person["id"], part_start)}
         # The text before the reader's part, or up to the first appearance if the name is new in this part.
         # So each part has one answer for each character, which can be prepared.
         limit = part_start - 1 if first_seen < part_start else first_seen
         found = (find_text(book_id, person["name"], person["forms"], limit) if first_seen < part_start
                  else [get_text(book, part_start, limit)])
     else:
+        llm.refuse_if_offline()
         limit = paragraph
         found = find_text(book_id, name, [name], part_start - 1) + [get_text(book, part_start, limit)[-3000:]]
 

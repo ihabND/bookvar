@@ -9,8 +9,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
-from simplifier import admin, answers, dictionary, llm, people, search, settings, speech, tracing
+from simplifier import answers, dictionary, llm, people, saved, search, settings, speech, tracing
 from simplifier.tools import BookTools
+
+if not settings.NO_AI:  # the admin panel prepares books, for which it loads spaCy
+    from simplifier import admin
 
 
 @asynccontextmanager
@@ -22,8 +25,8 @@ async def lifespan(app: FastAPI):
 
 
 tracing.start()
-app = FastAPI(title="Bookvar", lifespan=None if settings.DEMO else lifespan)
-if not settings.DEMO:
+app = FastAPI(title="Bookvar", lifespan=None if settings.NO_AI else lifespan)
+if not settings.NO_AI:
     app.include_router(admin.router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)
 
@@ -37,8 +40,8 @@ async def only_from_this_page(request, call_next):
 
 
 @app.middleware("http")
-async def no_admin_in_the_demo(request, call_next):
-    if settings.DEMO and request.url.path.startswith(("/api/admin", "/admin")):
+async def no_admin_without_ai(request, call_next):
+    if settings.NO_AI and request.url.path.startswith(("/api/admin", "/admin")):
         return JSONResponse({"detail": "Not found"}, 404)
     return await call_next(request)
 
@@ -70,14 +73,13 @@ async def always_fresh(request, call_next):
 
 @app.get("/api/settings")
 def get_settings() -> dict:
-    """The demo has recorded examples of questions, because it can't answer new ones."""
-    return {"demo": settings.DEMO, "examples": search.read_json(search.DATA / "examples.json") if settings.DEMO else []}
+    """What the pages show depends on this. The Windows starter recognises a running Bookvar by its name."""
+    return {"app": "Bookvar", "version": settings.VERSION, "ai": not settings.NO_AI, "demo": settings.DEMO}
 
 
 @app.get("/api/books")
 def list_books() -> list[dict]:
-    ids = sorted(int(path.parent.name) for path in search.DATA.glob("*/vectors.npy"))  # the last step writes it
-    books = [load(book_id)[0] for book_id in ids]
+    books = [load(book_id)[0] for book_id in search.ready_books()]
     return [{"id": b["id"], "title": b["title"], "author": b["author"], "chapters": len(b["chapters"]),
              "paragraphs": len(b["paragraphs"]), "vocabulary": without_words(b["vocabulary"])} for b in books]
 
@@ -122,6 +124,14 @@ def who(book_id: int, name: Annotated[str, Query(max_length=200)], paragraph: An
     return note
 
 
+@app.get("/api/books/{book_id}/questions")
+def get_questions(book_id: int, read: Annotated[int, Query(ge=0)]) -> dict:
+    """Without AI: the saved questions for the part that has been read."""
+    if book_id not in search.ready_books() or not settings.NO_AI:
+        raise HTTPException(404, "This book has no saved questions.")
+    return saved.questions(str(book_id), None if settings.DEMO else read)
+
+
 class Question(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
     paragraph: Annotated[int, Field(ge=0)]  # the last one that has been read
@@ -132,6 +142,10 @@ def ask(book_id: int, asked: Question) -> dict:
     book, _ = load(book_id)
     if asked.paragraph >= len(book["paragraphs"]):
         raise HTTPException(404, "There is no such paragraph.")
+    if settings.NO_AI:
+        if not (found := saved.answer(str(book_id), asked.question, asked.paragraph)):
+            raise HTTPException(404, "This question was not answered beforehand.")
+        return found
     try:
         tools = BookTools(str(book_id), asked.paragraph)
     except FileNotFoundError:

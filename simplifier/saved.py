@@ -1,11 +1,5 @@
-"""Finds what was prepared for a book: notes about its characters, and questions with their answers."""
+"""The questions of a book file, which were answered beforehand."""
 from simplifier import search
-
-
-def note(book_id: str, person_id: str, part_start: int) -> str | None:
-    """Each part of the book has one note for each character. part_start is the first paragraph of the part."""
-    notes = search.read_json(search.DATA / book_id / "notes.json")
-    return notes.get(person_id, {}).get(str(part_start))
 
 
 def load_questions(book_id: str) -> list[dict]:
@@ -21,6 +15,7 @@ def questions(book_id: str, read: int | None) -> dict:
             "next": min(later, default=None)}
 
 
-def answer(book_id: str, question: str) -> dict | None:
-    found = next((q for q in load_questions(book_id) if q["question"] == question), None)
+def answer(book_id: str, question: str, read: int) -> dict | None:
+    """Only if the reader has come far enough for this question."""
+    found = next((q for q in load_questions(book_id) if q["question"] == question and q["paragraph"] <= read), None)
     return found and {"answer": found["answer"], "quotes": found["quotes"]}

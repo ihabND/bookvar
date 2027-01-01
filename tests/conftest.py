@@ -1,7 +1,13 @@
 import hashlib
 import json
+import os
+import socket
+import subprocess
+import sys
+import time
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pytest
 
@@ -56,3 +62,32 @@ def tiny_book_file(tmp_path_factory) -> Path:
     (folder / "1" / "questions.json").write_text(json.dumps(QUESTIONS), encoding="utf-8")
     info = {"format": 1, "id": 1, "title": "Tiny", "author": "Nobody", "made": "2027-01-01T10:00:00"}
     return book_file.write_book_file(info, folder / "1", folder)
+
+
+@pytest.fixture
+def start_server():
+    """Starts the real server with these settings on a free port. Ollama is out of reach."""
+    servers, clients = [], []
+
+    def start(host: str = "127.0.0.1", **settings: str) -> httpx.Client:
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]
+        command = [sys.executable, "-m", "uvicorn", "app:app", "--port", str(port), "--log-level", "warning"]
+        servers.append(subprocess.Popen(command, env=os.environ | {"OLLAMA_HOST": "127.0.0.1:9"} | settings))
+        client = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={"Host": host}, timeout=10)
+        clients.append(client)
+        for _ in range(100):
+            try:
+                client.get("/api/settings")
+                break
+            except httpx.TransportError:
+                time.sleep(0.1)
+        return client
+
+    yield start
+    for client in clients:
+        client.close()
+    for server in servers:
+        server.terminate()
+        server.wait()
