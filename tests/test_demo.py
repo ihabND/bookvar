@@ -1,5 +1,4 @@
 """Starts the server as the public demo runs: its own data folder, and no AI model."""
-import hashlib
 import json
 import os
 import socket
@@ -11,6 +10,7 @@ from types import SimpleNamespace
 import httpx
 import numpy as np
 import pytest
+from conftest import fingerprints
 
 import make_demo
 from simplifier import answers, llm, search
@@ -20,10 +20,6 @@ from simplifier.tools import BookTools
 ANSWER = {"quotes": [{"paragraph": 2, "text": "I found word2 there."}], "answer": "Anna found it."}
 EXAMPLE = {"book": 1, "paragraph": 5, "question": "Who found it?"}
 FULL_VERSION = "This works in the full version"
-
-
-def fingerprints(folder) -> dict:
-    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.rglob("*") if path.is_file()}
 
 
 @pytest.fixture

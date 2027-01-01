@@ -1,10 +1,19 @@
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from simplifier import llm, search
+from simplifier import book_file, llm, search
+
+ANSWER = {"answer": "Anna found it.", "quotes": [{"paragraph": 2, "text": "I found word2 there."}]}
+QUESTIONS = [{"paragraph": 2, "question": "Where was it?"} | ANSWER, {"paragraph": 5, "question": "Who found it?"} | ANSWER,
+             {"paragraph": 9, "question": "Why there?"} | ANSWER]
+
+
+def fingerprints(folder: Path) -> dict:
+    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.rglob("*") if path.is_file()}
 
 
 def write_tiny_book(data: Path) -> None:
@@ -36,3 +45,14 @@ def tiny_book(tmp_path, monkeypatch):
     yield tmp_path
     search.load_book.cache_clear()
     search.load_index.cache_clear()
+
+
+@pytest.fixture
+def tiny_book_file(tmp_path_factory) -> Path:
+    """The tiny book with one note, about Anna in the second chapter, and three questions."""
+    folder = tmp_path_factory.mktemp("made")
+    write_tiny_book(folder)
+    (folder / "1" / "notes.json").write_text(json.dumps({"c1": {"4": "Anna finds things."}}), encoding="utf-8")
+    (folder / "1" / "questions.json").write_text(json.dumps(QUESTIONS), encoding="utf-8")
+    info = {"format": 1, "id": 1, "title": "Tiny", "author": "Nobody", "made": "2027-01-01T10:00:00"}
+    return book_file.write_book_file(info, folder / "1", folder)
