@@ -110,7 +110,7 @@ def split_text(text: str, is_speech: bool) -> tuple[str, ...]:
             return tuple(mend_quotes(s, goes_on) for s in written)
         question = f"{text}\n\nA first try was wrong: {problem} Avoid this mistake."
     counts["kept"] += 1
-    halves = re.split(r"; ", text)
+    halves = [half[:1].upper() + half[1:] if number else half for number, half in enumerate(text.split("; "))]
     return (*(half + "." for half in halves[:-1]), halves[-1])
 
 

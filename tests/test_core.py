@@ -183,6 +183,9 @@ def test_connected_words_are_not_torn_apart(monkeypatch):
     monkeypatch.setattr(llm, "ask", answer)
     assert split_text("I was so angry that I left.", False) == ("I was very angry.", "So I left.")
     assert asked == ["split", "split", "meaning check"]
+    monkeypatch.setattr(llm, "ask", lambda *_, **__: None)  # a refused sentence is only cut at its semicolons
+    assert split_text("Guest knew the doctor; he knew Poole; he was clever.", False) == (
+        "Guest knew the doctor.", "He knew Poole.", "He was clever.")
 
 
 def test_only_speech_without_a_speaker_needs_one():
@@ -253,6 +256,12 @@ def test_people_without_a_name_and_himself_get_a_hint(monkeypatch):
     for wrong in ("the narrator’s uncle", "he", "wise", "Nick", "", "my father gave me some advice and was"):
         assert mark(father, ("unknown", wrong))[1] == []      # invented, only said later, or already refused
     assert mark(father, ("Nick", "my father"))[1] == []       # the first pass was not sure of that
+    maw = ["Nick slept.", "The child’s aunt knew the man at Maw’s. He was angry."]
+    assert mark(maw, ("unknown", "the man at Maw's"))[1] == [["the man at Maw’s", "unnamed"]]
+    assert mark(maw, ("unknown", "the child's"))[1] == [["the child", "unnamed"]]
+    assert mark(["Nick slept.", "An ivory-faced and very silvery-haired old woman came. She smiled."],
+                ("unknown", "An ivory-faced and very silvery-haired old woman"))[1] == [
+                    ["an ivory-faced and very silvery-haired old woman", "unnamed"]]
     assert mark(["Nick washed himself."], ("Nick", ""))[1] == [["c1", "pronoun"]]
     assert mark(["A porter washed himself.", "Nick left."], ("unknown", "a porter"))[1] == [["a porter", "unnamed"]]
     assert mark(["Somebody washed himself.", "Nick left."], ("Nick", ""))[1] == []  # his name comes later

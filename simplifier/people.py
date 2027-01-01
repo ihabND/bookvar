@@ -45,7 +45,7 @@ WHO_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] ma
 Characters in this chapter: """
 REST_PROMPT = """You resolve who is meant in a novel. In the passage, [n:word] marks a pronoun. Give two things for each of them.
 - "who": the character from the list whom the pronoun refers to. For [n:himself] and [n:herself] it is the person who does it. Use unknown if this person is not in the list or if the text does not make it clear.
-- "words": only if "who" is unknown, and the text before the pronoun says who it is. Copy from that text, exactly and without changes, the two to five words that it uses for this person, such as "the old porter" or "my father". Never use your own words, a pronoun or anything that comes later. Leave it empty if the text does not make it clear.
+- "words": only if "who" is unknown, and the text before the pronoun says who it is. Copy from that text, exactly and without changes, the few words that it uses for this person, together with the "the", "a" or "my" in front of them, such as "the old porter" or "my father". They must name the person, and not something that belongs to the person: "the child", not "the child’s body". Never use your own words, a pronoun or anything that comes later. Leave it empty if the text does not make it clear.
 Characters in this chapter: """
 
 
@@ -330,8 +330,10 @@ def make_rest(paragraphs: list[dict], numbers: range, everyone: list[dict], vers
 
 def copy_words(words: str, before: str, characters: list[dict]) -> str:
     """The words as they stand in the text before, or "" if they don't. So the model can't invent or reveal anything."""
-    words = words.replace("'", "’").strip(" .,;:!?“”‘’\"—").removesuffix("’s")
-    if not 1 <= len(words.split()) <= 5 or REST.fullmatch(words) or is_mentioned(words, [f for c in characters for f in c["forms"]]):
+    words = words.replace("'", "’").strip(" .,;:!?“”‘’\"—")
+    if " at " not in words:  # the man at Maw’s
+        words = words.removesuffix("’s")
+    if not 1 <= len(words.split()) <= 7 or REST.fullmatch(words) or is_mentioned(words, [f for c in characters for f in c["forms"]]):
         return ""
     found = re.search(rf"(?<!\w){re.escape(words)}(?!\w)", before, re.I)
     if not found:
