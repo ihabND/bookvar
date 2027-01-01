@@ -21,6 +21,8 @@ Bookvar.
 
 ## Read
 
+![A page of The Great Gatsby. A click on “her” has opened a short note about Catherine](windows-reading.png)
+
 - Click a **name**, or a word such as "he" or "she", to see who it is. Nothing is said about later parts of the book.
 - Click any **other word** for its meaning.
 - **Ask the book** shows questions with answers. More of them appear as you read.
@@ -46,6 +48,10 @@ Open Windows **Settings**, then **Apps**, find Bookvar and click **Uninstall**. 
 and added books.
 
 ## Questions
+
+**Why can't I click every "he" or "she"?** Sometimes the book hasn't said yet who it is, and the name would give something
+away. Sometimes the person has no name in the book, or Bookvar isn't sure. Then it shows nothing, because a wrong name
+would be worse.
 
 **Where are my notes?** Only on your computer, in the folder `%LOCALAPPDATA%\Bookvar`. Without Microsoft Edge, Bookvar
 opens in your usual browser, which then keeps the notes. In the notes panel you can download them as a text file.
