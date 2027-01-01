@@ -17,6 +17,7 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
   <symbol id="i-ask" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 8.6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .7-1 1.3M12 14v.01"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="m9 14-1-4 9-7 4 4-7 9zM8 14l-4 4h5l2-2M3 21h18"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -34,6 +35,7 @@
     <button id="toggle-sidebar" class="quiet" aria-label="Table of contents" aria-controls="sidebar"><svg><use href="#i-contents"/></svg></button>
     <span id="place"></span>
     <button id="toggle-questions" class="quiet" aria-label="Ask the book" aria-controls="questions"><svg><use href="#i-ask"/></svg><span>Ask the book</span></button>
+    <button id="toggle-notes" class="quiet" aria-label="Notes and highlights" aria-controls="notes"><svg><use href="#i-notes"/></svg><span>Notes</span></button>
     <button id="listen" class="quiet"><svg><use href="#i-play"/></svg><span>Listen</span></button>
     <button id="toggle-settings" class="quiet" aria-label="Settings" aria-controls="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
   </header>
@@ -123,9 +125,21 @@
   </div>
   <div id="answers" aria-live="polite"></div>
 </aside>
+
+<aside id="notes" aria-label="Notes and highlights" hidden>
+  <button id="close-notes" class="quiet" aria-label="Close notes"><svg><use href="#i-close"/></svg></button>
+  <h2>Notes and highlights</h2>
+  <div id="note-filter" role="group" aria-label="Show"></div>
+  <div id="note-list"></div>
+  <button id="download-notes">Download as a text file</button>
+  <p class="note">Saved only in this browser. Clearing its data deletes them.</p>
+</aside>
 <button id="return" class="primary" hidden><svg><use href="#i-back"/></svg>Back to where I was</button>
 
-<button id="ask" class="primary" hidden>Who or what is this?</button>
+<div id="selection" role="toolbar" aria-label="Selected text" hidden>
+  <button id="add-note">Note</button>
+  <button id="ask">Who or what is this?</button>
+</div>
 
 <dialog id="popup" aria-labelledby="popup-title">
   <div>

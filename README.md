@@ -8,7 +8,8 @@ away what comes later.
 Each text is prepared once with a language model. It can be a novel from Project Gutenberg, or a short story or chapter
 that you paste. After that, readers can switch on short sentences, modern words, speaker names and hints about who "he"
 or "she" is. They can click a word for its meaning, have the book read aloud, and ask questions about what they have read
-so far. The original text is always one click away.
+so far. They can highlight passages in four colours and add notes, which stay in their own browser. The original text is
+always one click away.
 
 ## Results
 

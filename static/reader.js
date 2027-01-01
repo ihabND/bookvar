@@ -29,43 +29,60 @@ const VOWEL_SOUND = /^(?!uni|use|usu|eu|one\b)[aeiou]|^(?:hour|honest|hono|heir)
 
 const capitalLike = (word, old) => /^’?\p{Lu}/u.test(old) ? word[0].toUpperCase() + word.slice(1) : word;
 
+// Every piece of text knows its place in the book's sentence, whatever is shown instead of it. Highlights need that.
+const setPlace = (node, at, to) => Object.assign(node, {at, to});
+
+function addText(parent, text, at) {
+  for (const piece of text.split(/(--)/).filter(Boolean)) {
+    parent.append(setPlace(new Text(piece === "--" ? " – " : piece), at, at + piece.length));
+    at += piece.length;
+  }
+}
+
 // Every word becomes a <span class="w">, and old words are replaced if the reader wants that.
-function addWords(parent, text, replacements) {
-  text = text.replaceAll("--", " – ");
+function addWords(parent, text, replacements, at) {
   let position = 0, article = null;
   for (const match of text.matchAll(WORD)) {
-    parent.append(text.slice(position, match.index));
+    addText(parent, text.slice(position, match.index), at + position);
     position = match.index + match[0].length;
     const [, base, ending] = match[0].match(/^(.*?)(’s)?$/u);
     const modern = replacements[base.toLowerCase()];
     const span = make("span", modern ? capitalLike(modern, base) + (ending || "") : match[0], {className: "w"});
+    setPlace(span.firstChild, at + match.index, at + position);
     if (modern) {
       span.classList.add("new");
       span.dataset.old = base;
       span.tabIndex = 0;
-      if (article) article.textContent = capitalLike(VOWEL_SOUND.test(modern) ? "an" : "a", article.textContent);
+      if (article) article.firstChild.data = capitalLike(VOWEL_SOUND.test(modern) ? "an" : "a", article.textContent);
     }
     article = /^an?$/i.test(match[0]) ? span : null;
     parent.append(span);
   }
-  parent.append(text.slice(position));
+  addText(parent, text.slice(position), at + position);
 }
 
 // What the book has called this person so far: "names" for the full name, "usual" for the short one.
 const nameAt = (id, number, kind) => people[id][kind].findLast(([first]) => first <= number)?.[1] ?? "";
 
+function textNodes(parent) {
+  const walker = document.createTreeWalker(parent, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.at !== undefined) nodes.push(walker.currentNode);
+  return nodes;
+}
+
 function addSentence(parent, sentence, marks, replacements, number) {
   let position = 0;
   for (const [, start, end, id, kind] of marks) {
-    addWords(parent, sentence.slice(position, start), replacements);
+    addWords(parent, sentence.slice(position, start), replacements, position);
     const span = make("span", "", {className: "who", tabIndex: 0});
     span.dataset.id = id;
-    const text = settings.names === "same" && kind === "name" && nameAt(id, number, "usual") || sentence.slice(start, end);
-    addWords(span, text, {});
+    const other = settings.names === "same" && kind === "name" && nameAt(id, number, "usual");
+    addWords(span, other || sentence.slice(start, end), {}, start);
+    if (other) for (const node of textNodes(span)) setPlace(node, start, end);  // it stands for the whole name
     parent.append(span);
     position = end;
   }
-  addWords(parent, sentence.slice(position), replacements);
+  addWords(parent, sentence.slice(position), replacements, position);
 }
 
 // “No!” becomes “No!”, John said. If the text goes on after the speech, the name stands in front.
@@ -77,8 +94,10 @@ function addSpeaker(sentences, name) {
   return {index, end, text: `${sentence[end - 2] === "," ? "" : ","} ${name} said.`};
 }
 
+const shownVersion = () => settings.short ? "short" : "original";
+
 function render(paragraph, number) {
-  const version = settings.short ? "short" : "original", sentences = paragraph[version];
+  const version = shownVersion(), sentences = paragraph[version];
   const box = make("div", "", {className: "paragraph"});
   box.dataset.number = number;
   const speaker = settings.speakers && paragraph.speaker ? addSpeaker(sentences, nameAt(paragraph.speaker, number, "usual")) : {};
@@ -87,14 +106,15 @@ function render(paragraph, number) {
     if (index === 0 || (settings.breaks && index % 4 === 0)) box.append(line = make("p"));
     if (index === 0 && speaker.before) line.append(make("span", speaker.before, {className: "added"}));
     const marks = settings.names === "written" ? [] : paragraph.marks[version].filter(m => m[0] === index);
-    const span = make("span", "", {className: "sentence"}), words = settings.modern ? paragraph.words : {};
+    const span = make("span", "", {className: "sentence", index}), words = settings.modern ? paragraph.words : {};
     if (speaker.index === index) {
       addSentence(span, sentence.slice(0, speaker.end), marks.filter(m => m[2] <= speaker.end), words, number);
       span.append(make("span", speaker.text, {className: "added"}));
-      addWords(span, sentence.slice(speaker.end), words);
+      addWords(span, sentence.slice(speaker.end), words, speaker.end);
     } else addSentence(span, sentence, marks, words, number);
     line.append(span, " ");
   });
+  paintHighlights(box, paragraph);
   return box;
 }
 
@@ -249,6 +269,7 @@ function change(values) {
     showSettings();
     if (isPaged()) shown = [partOf(place)];
     showText();
+    showNotes();
   }
   goToParagraph(place);
   fillPage().then(() => { if (current !== place) goToParagraph(place); });
@@ -266,10 +287,14 @@ $("#settings").addEventListener("input", ({target}) => {
 const numberOf = target => Number(target.closest(".paragraph").dataset.number);
 
 function showBubble(target) {
-  const text = target.closest(".new") ? `Original word: ${target.closest(".new").dataset.old}`
+  const notes = marksAround(target).map(h => h.note).filter(Boolean);
+  const hint = target.closest(".new") ? `Original word: ${target.closest(".new").dataset.old}`
     : target.closest(".who") ? nameAt(target.closest(".who").dataset.id, numberOf(target), "names") : "";
-  if (!text) return hideBubble();
-  bubble.textContent = text;
+  const lines = [...notes.map(note => make("p", note, {className: "own"})), ...(hint ? [make("p", hint)] : [])];
+  if (!lines.length) return hideBubble();
+  const isSame = !bubble.hidden && notes.length && lines.map(p => p.textContent).join() === [...bubble.children].map(p => p.textContent).join();
+  if (isSame) return;  // so that a note doesn't jump from word to word
+  bubble.replaceChildren(...lines);
   bubble.hidden = false;
   const place = target.getClientRects()[0], size = bubble.getBoundingClientRect();
   bubble.style.left = `${Math.max(8, Math.min(place.left, innerWidth - size.width - 8))}px`;
@@ -291,15 +316,25 @@ function placePopup(place) {
   const popup = $("#popup"), below = innerHeight - place.bottom > innerHeight / 2;
   popup.style.left = `${Math.max(12, Math.min(place.left, innerWidth - popup.offsetWidth - 12))}px`;
   popup.style.top = below ? `${place.bottom + 10}px` : "auto";
-  popup.style.bottom = below ? "auto" : `${innerHeight - place.top + 10}px`;
+  const highest = innerHeight * 0.52 - 12;  // the popup can take up 48% of the height
+  popup.style.bottom = below ? "auto" : `${Math.max(12, Math.min(innerHeight - place.top + 10, highest))}px`;
 }
-$("#popup").onclick = e => { if (e.target === $("#popup")) $("#popup").close(); };  // a click next to it
+const isWriting = () => { const box = $("#popup textarea"); return box && box.value !== box.defaultValue; };
+$("#popup").onclick = e => { if (e.target === $("#popup") && !isWriting()) $("#popup").close(); };  // a click next to it
 
-async function explain({text, number, person, isSelection, place}) {
+async function explain({text, number, person, isSelection, place, highlight}) {
   const body = make("div"), add = (tag, content, props) => { const e = make(tag, content, props); body.append(e); return e; };
   $("#popup-title").textContent = person ? nameAt(person.id, number, "usual") : text;
   $("#popup-body").replaceChildren(body);
   $("#popup").showModal();
+  if (highlight) {
+    const own = make("div", "", {className: "own-note"});
+    own.dataset.color = highlight.color;
+    if (highlight.note) own.append(make("p", highlight.note));
+    own.append(make("button", highlight.note ? "Change note or colour" : "Add a note or change colour",
+                    {onclick: () => editHighlight(highlight, place)}));
+    body.append(own);
+  }
   placePopup(place);
 
   if (!person && /^[\p{L}’-]+$/u.test(text)) await addDictionary(add, text, number);
@@ -308,7 +343,7 @@ async function explain({text, number, person, isSelection, place}) {
 }
 
 async function addDictionary(add, text, number) {
-  const words = partOf(number).paragraphs[number - partOf(number).first].words, base = text.toLowerCase().replace(/’s$/, "");
+  const words = paragraphAt(number).words, base = text.toLowerCase().replace(/’s$/, "");
   const {word, sound, meanings} = await getJson(`/api/define?${new URLSearchParams({word: base})}`);
   if (sound) add("p", `${word}, said as /${sound}/`);
   if (words[base]) add("p", `Here it means: ${words[base]}`);
@@ -332,26 +367,262 @@ async function addStory(add, name, number) {
 
 function explainWord(target) {
   const word = target.closest(".w"), marked = target.closest(".who");
-  if (!word && !marked) return;
+  const highlight = marksAround(target)[0];
+  if (!word && !marked && !highlight) return;
   hideBubble();
+  if (!word && !marked) return editHighlight(highlight, target.getClientRects()[0]);
   const number = numberOf(target);
   explain({text: target.closest(".new")?.dataset.old || word?.textContent, number, person: marked && people[marked.dataset.id],
-           place: (marked || word).getClientRects()[0]});
+           place: (marked || word).getClientRects()[0], highlight});
 }
 
 page.addEventListener("click", e => { if (getSelection().isCollapsed && e.target.closest(".paragraph")) explainWord(e.target); });
 
-let selected;
-document.addEventListener("selectionchange", () => {
-  const selection = getSelection(), box = selection.anchorNode?.parentElement?.closest(".paragraph"), text = selection.toString().trim();
-  const place = box && selection.getRangeAt(0).getBoundingClientRect(), ask = $("#ask");
-  selected = box && text && text.length <= 200 ? {text, number: Number(box.dataset.number), isSelection: true, place} : null;
-  ask.hidden = !selected;
-  if (!selected) return;
-  ask.style.left = `${Math.max(12, Math.min(place.left, innerWidth - ask.offsetWidth - 12))}px`;
-  ask.style.top = `${Math.min(place.bottom + 10, innerHeight - 60)}px`;
+// ---------- Highlights and notes ----------
+
+// A highlight is {id, version, start, end, color, note, text, source}. Start and end are [paragraph, sentence, character]
+// in the book's own text. "text" is what the reader saw, "source" is the book's text, one line per paragraph.
+const COLORS = ["green", "blue", "pink", "purple"];
+const notesKey = `notes:${bookId}`;
+const readHighlights = () => JSON.parse(localStorage.getItem(notesKey) || "[]");
+let highlights = readHighlights();
+let lastColor = COLORS[0], filter = "all";
+
+const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] ?? 0) - (b[2] ?? 0);
+const paragraphAt = number => partOf(number).paragraphs[number - partOf(number).first];
+const isShown = highlight => ["both", shownVersion()].includes(highlight.version);
+const marksAround = target => {  // the innermost first
+  const found = [];
+  for (let mark = target.closest(".mark"); mark; mark = mark.parentElement.closest(".mark"))
+    found.push(highlights.find(h => h.id === Number(mark.dataset.id)));
+  return found;
+};
+
+// Which characters of a sentence are highlighted.
+function rangeIn({start, end}, number, index) {
+  const limit = place => { const order = compare([number, index], place.slice(0, 2)); return order < 0 ? Infinity : order ? 0 : place[2]; };
+  return [limit(start), limit(end)];
+}
+const sourceOf = (highlight, sentences, number) =>
+  sentences.map((sentence, index) => sentence.slice(...rangeIn(highlight, number, index))).filter(Boolean).join(" ");
+
+// Words, dashes and replaced names are highlighted as a whole.
+const isWhole = node => node.parentElement.closest(".w") || node.length !== node.to - node.at;
+
+function cut(node, at) {
+  const rest = setPlace(node.splitText(at - node.at), at, node.to);
+  node.to = at;
+  return rest;
+}
+
+function paint(box, highlight) {
+  const number = Number(box.dataset.number), marks = [];
+  const wrap = node => {
+    const mark = make("mark", "", {className: "mark"});
+    Object.assign(mark.dataset, {id: highlight.id, color: highlight.color});
+    node.replaceWith(mark);
+    mark.append(node);
+    marks.push(mark);
+  };
+  for (const sentence of box.querySelectorAll(".sentence")) {
+    const [from, to] = rangeIn(highlight, number, sentence.index);
+    for (let node of textNodes(sentence)) {
+      if (node.to <= from || node.at >= to) continue;
+      if (!isWhole(node)) {
+        if (node.at < from) node = cut(node, from);
+        if (node.to > to) cut(node, to);
+      }
+      wrap(node.parentElement.closest(".w") || node);
+    }
+    if (from < Infinity && to === Infinity) wrap(sentence.nextSibling);  // the space before the next sentence
+  }
+  if (number === highlight.start[0] && marks.length) marks[0].tabIndex = 0;
+  if (number === highlight.end[0] && highlight.note) marks.at(-1)?.classList.add("noted");
+}
+
+function paintHighlights(box, paragraph) {
+  const number = Number(box.dataset.number);
+  for (const highlight of highlights) {
+    if (number < highlight.start[0] || number > highlight.end[0] || !isShown(highlight)) continue;
+    // If the book was prepared again, the text can be different. Then only the list shows the highlight.
+    const isUnchanged = sourceOf(highlight, paragraph[shownVersion()], number) === highlight.source[number - highlight.start[0]];
+    if (isUnchanged) paint(box, highlight);
+  }
+}
+
+function showHighlights() {
+  for (const mark of page.querySelectorAll(".mark")) mark.replaceWith(...mark.childNodes);
+  for (const box of page.querySelectorAll(".paragraph")) paintHighlights(box, paragraphAt(Number(box.dataset.number)));
+  showNotes();
+}
+
+function storeHighlights(changed) {
+  highlights = changed.sort((a, b) => compare(a.start, b.start) || compare(b.end, a.end));  // a longer one lies below
+  localStorage.setItem(notesKey, JSON.stringify(highlights));
+  showHighlights();
+}
+function saveHighlight(highlight) {
+  lastColor = highlight.color;
+  storeHighlights([...readHighlights().filter(h => h.id !== highlight.id), highlight]);
+}
+const removeHighlight = id => storeHighlights(readHighlights().filter(h => h.id !== id));
+addEventListener("storage", e => { if (e.key === notesKey && part) { highlights = readHighlights(); showHighlights(); } });  // another tab
+
+const makeColors = (chosen, choose) => COLORS.map(color => {
+  const button = make("button", "", {type: "button", className: "color", title: color, onclick: () => choose(color)});
+  button.dataset.color = color;
+  button.setAttribute("aria-label", color);
+  if (chosen !== undefined) button.setAttribute("aria-pressed", color === chosen);
+  return button;
 });
+
+function makeRemoveButton(highlight, done = () => {}) {
+  const button = make("button", "Remove", {type: "button", className: "quiet"});
+  button.onclick = () => {
+    if (highlight.note && button.textContent === "Remove") { button.textContent = "Remove the note too?"; return; }
+    removeHighlight(highlight.id);
+    done();
+  };
+  return button;
+}
+
+function editHighlight(highlight, place) {
+  const isNew = !highlights.some(h => h.id === highlight.id), popup = $("#popup");
+  const form = make("form", "", {className: "edit"}), colors = make("div", "", {className: "colors"}), buttons = make("div");
+  const text = make("textarea", highlight.note, {rows: 4, maxLength: 2000, placeholder: "Write a note…"});
+  text.setAttribute("aria-label", "Your note");
+  let color = highlight.color;
+  const choose = chosen => { color = chosen; colors.replaceChildren(...makeColors(color, choose)); };
+  choose(color);
+  buttons.append(make("button", "Save", {className: "primary"}));
+  if (!isNew) buttons.append(makeRemoveButton(highlight, () => popup.close()));
+  form.append(text, colors, buttons);
+  form.onsubmit = event => {
+    event.preventDefault();
+    popup.close();
+    saveHighlight({...highlight, color, note: text.value.trim()});
+  };
+  $("#popup-title").textContent = "Your note";
+  $("#popup-body").replaceChildren(form);
+  if (!popup.open) popup.showModal();
+  placePopup(place);
+  text.focus();
+}
+
+// Where the selected text is in the book, or null if nothing in the book is selected.
+function findSelection() {
+  const selection = getSelection();
+  if (selection.isCollapsed || !selection.rangeCount) return null;
+  const range = selection.getRangeAt(0), pieces = [];
+  for (const box of page.querySelectorAll(".paragraph")) {
+    if (!range.intersectsNode(box)) continue;
+    for (const node of textNodes(box)) {
+      if (!range.intersectsNode(node)) continue;
+      const from = node === range.startContainer ? range.startOffset : 0;
+      const to = node === range.endContainer ? range.endOffset : node.length;
+      if (from === to) continue;
+      const place = [Number(box.dataset.number), node.parentElement.closest(".sentence").index];
+      pieces.push(isWhole(node) ? {place, at: node.at, to: node.to, text: node.data}
+        : {place, at: node.at + from, to: node.at + to, text: node.data.slice(from, to)});
+    }
+  }
+  while (pieces.length && !pieces[0].text.trim()) pieces.shift();
+  while (pieces.length && !pieces.at(-1).text.trim()) pieces.pop();
+  if (!pieces.length) return null;
+  const first = pieces[0], last = pieces.at(-1);
+  const start = [...first.place, first.at + first.text.length - first.text.trimStart().length];
+  const end = [...last.place, last.to - last.text.length + last.text.trimEnd().length];
+  const text = pieces.map(({place, text}, i) => {
+    const before = pieces[i - 1]?.place ?? place;
+    return (place[0] !== before[0] ? "\n" : place[1] !== before[1] ? " " : "") + text;
+  }).join("").trim();
+  return {start, end, text, number: start[0], isSelection: true, place: range.getBoundingClientRect()};
+}
+
+function makeHighlight({start, end, text}) {
+  const paragraphs = [];
+  for (let number = start[0]; number <= end[0]; number++) paragraphs.push(paragraphAt(number));
+  const isSame = paragraphs.every(p => p.short.join("\n") === p.original.join("\n"));
+  const version = isSame ? "both" : shownVersion();
+  const existing = highlights.find(h => h.version === version && !compare(h.start, start) && !compare(h.end, end));
+  return existing ?? {id: Date.now(), version, start, end, color: lastColor, note: "", text,
+    source: paragraphs.map((p, i) => sourceOf({start, end}, p[shownVersion()], start[0] + i))};
+}
+
+let selected = null, isDragging = false;
+function showSelection() {
+  const bar = $("#selection");
+  selected = isDragging || $("#popup").open ? null : findSelection();
+  bar.hidden = !selected;
+  if (!selected) return;
+  $("#ask").hidden = selected.text.length > 200;
+  bar.style.left = `${Math.max(12, Math.min(selected.place.left, innerWidth - bar.offsetWidth - 12))}px`;
+  bar.style.top = `${Math.max(12, Math.min(selected.place.bottom + 10, innerHeight - bar.offsetHeight - 12))}px`;
+}
+document.addEventListener("selectionchange", showSelection);
+page.addEventListener("pointerdown", e => { isDragging = e.pointerType === "mouse"; });
+for (const event of ["pointerup", "pointercancel"]) addEventListener(event, () => { isDragging = false; showSelection(); });
+
+$("#selection").onmousedown = event => event.preventDefault();  // so that the text stays selected
+$("#selection").prepend(...makeColors(undefined, color => {
+  saveHighlight({...makeHighlight(selected), color});
+  getSelection().removeAllRanges();
+}));
+$("#add-note").onclick = () => {
+  const {place} = selected, highlight = makeHighlight(selected);
+  getSelection().removeAllRanges();
+  editHighlight(highlight, place);
+};
 $("#ask").onclick = () => explain(selected);
+
+function showNotes() {
+  const choose = name => { filter = name; showNotes(); };
+  const makeFilter = (name, text) => {
+    const button = make("button", text, {onclick: () => choose(name)});
+    button.setAttribute("aria-pressed", filter === name);
+    return button;
+  };
+  const colors = make("div", "", {className: "colors"});
+  colors.append(...makeColors(filter, choose));
+  $("#note-filter").replaceChildren(makeFilter("all", "All"), makeFilter("notes", "With note"), colors);
+  $("#note-filter").hidden = $("#download-notes").hidden = !highlights.length;
+
+  const found = highlights.filter(h => filter === "all" || (filter === "notes" ? h.note : h.color === filter));
+  const list = $("#note-list");
+  list.replaceChildren();
+  if (!found.length) list.append(make("p", highlights.length ? "Nothing here yet." : "Select text in the book to highlight it or to write a note.", {className: "muted"}));
+  let chapter;
+  for (const highlight of found) {
+    const [number] = highlight.start, card = make("article"), buttons = make("div");
+    if (chapter !== chapterOf(number)) list.append(make("h3", chapter = chapterOf(number)));
+    card.dataset.color = highlight.color;
+    const quote = make("button", "", {className: "quote", title: "Show it in the book", onclick: () => showQuote(number, highlight.id)});
+    quote.append(make("span", highlight.text));
+    card.append(quote);
+    if (highlight.note) card.append(make("p", highlight.note));
+    if (!isShown(highlight)) card.append(make("small", highlight.version === "short"
+      ? "Marked while “Short sentences” was on. Turn it on to see the mark."
+      : "Marked while “Short sentences” was off. Turn it off to see the mark."));
+    const edit = make("button", highlight.note ? "Edit" : "Add note", {className: "quiet"});
+    edit.onclick = () => editHighlight(highlight, edit.getBoundingClientRect());
+    buttons.append(edit, makeRemoveButton(highlight));
+    card.append(buttons);
+    list.append(card);
+  }
+}
+
+$("#download-notes").onclick = () => {
+  const lines = [book.title, book.author];
+  let chapter;
+  for (const {start, text, note} of highlights) {
+    if (chapter !== chapterOf(start[0])) lines.push("", "", chapter = chapterOf(start[0]));
+    lines.push("", text);
+    if (note) lines.push(`Note: ${note}`);
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/plain"}));
+  make("a", "", {href: url, download: `${book.title.replace(/[\\/:*?"<>|]/g, "")} - notes.txt`}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 // ---------- Questions ----------
 
@@ -373,14 +644,16 @@ async function goTo(number) {
   else await openPart(parts.findIndex(([first, last]) => first <= number && number <= last), number);
 }
 
-async function showQuote(number) {
+async function showQuote(number, highlightId) {
   returnTo ??= {place: current, read: lastRead()};
   $("#return").hidden = false;
-  if (isNarrow()) openPanel("questions", false);
+  if (isNarrow()) for (const name of ["questions", "notes"]) openPanel(name, false);
   await goTo(number);
-  const box = page.querySelector(`[data-number="${number}"]`);
-  box.classList.add("found");
-  setTimeout(() => box.classList.remove("found"), 3000);
+  const marks = [...page.querySelectorAll(`.mark[data-id="${highlightId}"]`)];
+  if (marks.length && !isVisible(marks[0])) bringIntoView(marks[0]);
+  const found = marks.length ? marks : [page.querySelector(`[data-number="${number}"]`)];
+  for (const element of found) element.classList.add("found");
+  setTimeout(() => { for (const element of found) element.classList.remove("found"); }, marks.length ? 1200 : 3000);
 }
 $("#return").onclick = async () => { $("#return").hidden = true; await goTo(returnTo.place); returnTo = null; };
 
@@ -469,6 +742,11 @@ const play = () => { audio.playbackRate = settings.speed; return audio.play().ca
 const isVisible = span => { const r = span.getClientRects()[0], v = page.getBoundingClientRect();
   return r.left >= v.left - 1 && r.right <= v.right + 1 && r.top >= v.top - 1 && r.bottom <= v.bottom + 1; };
 
+function bringIntoView(span) {
+  if (isPaged()) goToPage(Math.floor((span.getClientRects()[0].left - page.getBoundingClientRect().left + page.scrollLeft + 1) / pageWidth()));
+  else span.scrollIntoView({block: "center"});
+}
+
 function showListen(text) {
   $("#listen span").textContent = text;
   $("#listen").setAttribute("aria-label", text);
@@ -493,10 +771,7 @@ async function read(sentence) {
   reading?.classList.remove("reading");
   reading = sentence;
   sentence.classList.add("reading");
-  if (!isVisible(sentence)) {
-    if (isPaged()) goToPage(Math.floor((sentence.getClientRects()[0].left - page.getBoundingClientRect().left + page.scrollLeft + 1) / pageWidth()));
-    else sentence.scrollIntoView({block: "center"});
-  }
+  if (!isVisible(sentence)) bringIntoView(sentence);
   audio.src = speechUrl(sentence.textContent);
   await play();
   const next = nextSentence(sentence);
@@ -524,8 +799,8 @@ $("#try-voice").onclick = () => say("Hello! This is how I read a book to you.");
 $("#next").onclick = () => turn(1);
 $("#back").onclick = () => turn(-1);
 
-// On small screens the panels lie over the text, one at a time. The settings and the questions share a place.
-const PANELS = ["sidebar", "settings", "questions"];
+// On small screens the panels lie over the text, one at a time. All but the sidebar share a place.
+const PANELS = ["sidebar", "settings", "questions", "notes"];
 const isNarrow = () => innerWidth <= 900;
 function openPanel(name, open) {
   if (open) for (const other of PANELS)
@@ -540,7 +815,7 @@ for (const name of PANELS) $(`#toggle-${name}`).onclick = () => {
   if (name === "questions" && !$("#questions").hidden) $("#question").focus();
   if (!isNarrow()) localStorage.setItem("sidebar", document.documentElement.dataset.sidebar);
 };
-for (const name of ["settings", "questions"]) $(`#close-${name}`).onclick = () => { openPanel(name, false); $(`#toggle-${name}`).focus(); };
+for (const name of PANELS.slice(1)) $(`#close-${name}`).onclick = () => { openPanel(name, false); $(`#toggle-${name}`).focus(); };
 $("#reading").addEventListener("click", event => {  // a tap next to the open panel only closes it
   if (!isNarrow() || event.target.closest("header") || PANELS.every(name => $(`#${name}`).hidden)) return;
   event.stopPropagation();
@@ -549,13 +824,13 @@ $("#reading").addEventListener("click", event => {  // a tap next to the open pa
 
 document.addEventListener("keydown", event => {
   if ($("#popup").open || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.key === "Escape") { hideBubble(); for (const name of ["settings", "questions"]) if (!$(`#${name}`).hidden) $(`#close-${name}`).click(); }
+  if (event.key === "Escape") { hideBubble(); for (const name of PANELS.slice(1)) if (!$(`#${name}`).hidden) $(`#close-${name}`).click(); }
   if (event.target.closest("input, textarea")) return;
   const step = {ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1}[event.key];
   if (step) { event.preventDefault(); turn(step); }
   const lines = {ArrowDown: 1, ArrowUp: -1}[event.key];
   if (lines && !isPaged()) { event.preventDefault(); page.scrollTop += lines * 80; }
-  if (event.key === "Enter" && event.target.closest(".who, .new")) explainWord(event.target);
+  if (event.key === "Enter" && event.target.closest(".who, .new, .mark")) { event.preventDefault(); explainWord(event.target); }
   if (event.key === " " && !event.target.closest("button, a")) { event.preventDefault(); listen(); }
 });
 
@@ -569,7 +844,7 @@ page.addEventListener("pointermove", e => {
   const box = settings.focus && e.target.closest(".paragraph");
   if (box && Number(box.dataset.number) !== current) { current = Number(box.dataset.number); showPlace(); }
 });
-page.addEventListener("scroll", () => { if (!isPaged() && part) { hideBubble(); current = findCurrent(); showPlace(); fillPage(); } });
+page.addEventListener("scroll", () => { if (!isPaged() && part) { hideBubble(); showSelection(); current = findCurrent(); showPlace(); fillPage(); } });
 addEventListener("resize", () => { const place = current; applyLook(); goToParagraph(place); });
 
 // ---------- Start ----------
@@ -599,6 +874,7 @@ try {
   $("#book-title").textContent = book.title;
   $("#book-author").textContent = book.author;
   fillChapters();
+  showNotes();
   showExamples(await getJson("/api/settings"));
   openPanel("sidebar", !isNarrow() && localStorage.getItem("sidebar") !== "closed");
   showSettings();
